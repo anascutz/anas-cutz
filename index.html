@@ -169,7 +169,7 @@ footer a,footer button{color:var(--gold)}
 <label class="chk" id="regChk"><input type="checkbox" id="uok"><span>Ich habe die <a href="#" id="dsLink">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Daten für die Terminbuchung gespeichert werden.</span></label>
 <p class="ferr" id="ferr" hidden role="alert"></p>
 <button class="btn" type="submit" id="asub">ANMELDEN</button>
-<button class="lnk" type="button" id="forgot" style="width:100%">Passwort vergessen?</button>
+<a class="lnk" id="forgot" href="https://ig.me/m/Anas.cutz" rel="noopener" style="display:block;text-align:center">Passwort vergessen? Schreib mir auf Instagram</a>
 <button class="lnk" type="button" id="acancel" style="width:100%">Abbrechen</button>
 </form>
 </dialog>
@@ -415,13 +415,6 @@ function ferr(t){var e=$('ferr');e.textContent=t;e.hidden=false}
 function requireLogin(fn){if(session&&profile)fn();else openLogin(fn)}
 $('tReg').onclick=function(){setMode('reg')};$('tLog').onclick=function(){setMode('log')};
 $('acancel').onclick=function(){pending=null;closeD($('dlg'))};
-$('forgot').onclick=async function(){
- var e=$('ue').value.trim();
- if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e))return ferr('Gib oben deine E-Mail ein, dann schicken wir dir einen Link.');
- var r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});
- if(r.error)return ferr(errText(r.error));
- ferr('Falls ein Konto existiert, bekommst du gleich eine E-Mail mit einem Link.');
-};
 $('af').onsubmit=async function(ev){
  ev.preventDefault();
  var e=$('ue').value.trim(),pw=$('upw').value,b=$('asub');
