@@ -12,7 +12,7 @@
 :root{color-scheme:dark;--bg:#07030F;--card:#140829;--line:#7B2FF7;--glow:#A855F7;--txt:#fff;--soft:#D9C2FF;--gold:#FFC93C;--ok:#7CE0A3;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at 20% 0,#3B1370 0,#12062A 40%,#07030F 100%) fixed,var(--bg);color:var(--txt);font:600 22px/1.3 'Barlow Condensed',sans-serif}
-main{max-width:640px;margin:0 auto;padding:28px 16px 60px}
+main{max-width:640px;margin:0 auto;padding:28px 16px calc(130px + env(safe-area-inset-bottom,0px))}
 h1{font:400 64px/0.95 'Bebas Neue',sans-serif;letter-spacing:2px;margin:0;text-shadow:0 0 30px var(--glow)}
 h1 span{color:var(--glow)}
 h2{font:400 34px/1 'Bebas Neue',sans-serif;letter-spacing:2px;color:var(--soft);margin:34px 0 12px}
@@ -87,21 +87,102 @@ dialog h2{margin:0 0 8px;color:var(--txt)}
 .admin{border-color:var(--gold)}
 footer{text-align:center;color:#8E78B8;font-size:18px;margin-top:40px}
 footer a,footer button{color:var(--gold)}
+.page h2:first-child{margin-top:4px}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 20px),560px);display:flex;gap:4px;background:rgba(20,8,41,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:2px solid var(--line);border-radius:30px;padding:6px;box-shadow:0 0 30px rgba(168,85,247,.45);z-index:40}
+.tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:0;border-radius:24px;background:transparent;color:#B9A3E0;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.3px;cursor:pointer;padding:4px 2px}
+.tab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{background:#3B1370;color:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.tab.on svg{stroke:var(--gold)}
+#err{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),560px);z-index:45;margin:0;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+.stats{display:flex;gap:12px;margin:16px 0}
+.stat{flex:1;text-align:center;padding:12px 8px}
+.stat b{display:block;font:400 40px/1 'Bebas Neue',sans-serif;color:var(--gold);letter-spacing:1px}
+.stat span{color:var(--soft);font-size:18px}
+.price{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #3B1370}
+.price:last-child{border-bottom:0}
+.price b{font-weight:700}.price span{color:#E4D2FF;font:400 28px/1 'Bebas Neue',sans-serif;flex:none}
 </style>
 </head>
 <body>
 <main>
+<div id="setup" class="msg" hidden>Die Website ist noch nicht mit Supabase verbunden. Trag oben im Code bei <b>SUPABASE_URL</b> und <b>SUPABASE_KEY</b> deine Daten ein.</div>
+<div id="err" class="msg" hidden role="alert"></div>
+
+<!-- ============ START ============ -->
+<section class="page" id="p-start">
 <div id="gal" class="gal" role="region" aria-label="Meine Haarschnitte"></div>
 <div id="dots" class="dots"></div>
 <h1>ANAS <span>CUTZ</span></h1>
 <div class="chips"><span class="chip">18 Jahre</span><span class="chip">4 Jahre Erfahrung</span><span class="chip gold">★ Best Barber in Town</span></div>
+<p class="sub" id="hello" hidden></p>
 <p class="sub">Hi, ich bin Anas – Barber, 18 Jahre alt und seit 4 Jahren mit der Schere unterwegs. Sauber, präzise und mit Liebe zum Detail.</p>
-<div id="setup" class="msg" hidden>Die Website ist noch nicht mit Supabase verbunden. Trag oben im Code bei <b>SUPABASE_URL</b> und <b>SUPABASE_KEY</b> deine Daten ein.</div>
-<div class="card acct" id="acct"><span>Lädt …</span></div>
+<div class="stats"><div class="card stat"><b id="sRating">–</b><span>Bewertung</span></div><div class="card stat"><b id="sCount">0</b><span>Bewertungen</span></div></div>
+<button class="btn" type="button" data-go="buchen">TERMIN BUCHEN</button>
+<h2>Preise</h2>
+<div class="card" id="prices"><p class="sub" style="margin:0">Lädt …</p></div>
+<footer>© Anas Cutz · <a href="https://instagram.com/Anas.cutz" rel="noopener">@Anas.cutz</a><br>
+<button class="lnk" type="button" data-legal="imp">Impressum</button> · <button class="lnk" type="button" data-legal="ds">Datenschutz</button></footer>
+</section>
 
-<!-- ============ ADMIN (nur für Anas sichtbar) ============ -->
-<section id="admin" hidden>
-<h2>Nur für dich: Verwaltung</h2>
+<!-- ============ BUCHEN ============ -->
+<section class="page" id="p-buchen" hidden>
+<h2>Termin buchen</h2>
+<p class="sub" style="margin-top:0">Wähle deinen Service und einen freien Slot.</p>
+<h2>1. Service</h2>
+<div id="svcs"><p class="sub">Lädt …</p></div>
+<h2>2. Slot</h2>
+<div id="slots"><p class="sub">Wähle zuerst einen Service.</p></div>
+<div id="form" hidden>
+<h2>3. Bestätigen</h2>
+<div class="card">
+<p class="sub" id="summary" style="margin:0 0 12px"></p>
+<button class="btn" id="book" type="button">TERMIN BUCHEN</button>
+</div>
+</div>
+<div id="done" class="msg ok" hidden>
+<p id="donetxt" style="margin:0"></p>
+<p class="sub small">Du findest deine Termine jederzeit unter „Konto“. Fragen? Schreib mir auf Instagram.</p>
+<div class="acts"><button class="btn sm" type="button" data-go="konto">MEINE TERMINE</button><a class="btn sm ghost" href="https://ig.me/m/Anas.cutz" rel="noopener">INSTAGRAM</a></div>
+</div>
+</section>
+
+<!-- ============ BEWERTUNGEN ============ -->
+<section class="page" id="p-bewertungen" hidden>
+<h2>Bewertungen</h2>
+<p class="sub" id="avg" style="margin-top:0"></p>
+<div class="card" id="revform" style="margin-top:14px">
+<b>Bewerte mich</b>
+<div class="pick" id="pick"></div>
+<label for="rt">Deine Bewertung (optional)</label><textarea id="rt" rows="3" maxlength="300"></textarea>
+<button class="btn" id="rbtn" type="button">BEWERTUNG ABSCHICKEN</button>
+</div>
+<div id="revmine" class="msg ok" hidden></div>
+<div id="revlist" style="margin-top:14px"></div>
+</section>
+
+<!-- ============ KONTO ============ -->
+<section class="page" id="p-konto" hidden>
+<h2>Mein Konto</h2>
+<div id="kout" class="card">
+<p class="sub" style="margin:0 0 12px">Melde dich an, um Termine zu buchen, deine Termine zu sehen oder eine Bewertung abzugeben.</p>
+<div class="acts"><button class="btn sm" type="button" id="kLogin">ANMELDEN</button><button class="btn sm ghost" type="button" id="kReg">REGISTRIEREN</button></div>
+</div>
+<div id="kin" hidden>
+<div class="card"><div id="meinfo" class="sub"></div></div>
+<h2>Meine Termine</h2>
+<div class="card" id="mybook"></div>
+<div class="acts" style="margin-top:18px">
+<button class="btn sm ghost" type="button" id="logout">ABMELDEN</button>
+<button class="btn sm danger" type="button" id="delacc">KONTO LÖSCHEN</button>
+</div>
+</div>
+<footer>© Anas Cutz · <a href="https://instagram.com/Anas.cutz" rel="noopener">@Anas.cutz</a><br>
+<button class="lnk" type="button" data-legal="imp">Impressum</button> · <button class="lnk" type="button" data-legal="ds">Datenschutz</button></footer>
+</section>
+
+<!-- ============ VERWALTUNG (nur für Anas) ============ -->
+<section class="page" id="p-admin" hidden>
+<h2>Verwaltung</h2>
 <div class="card admin">
 <h3 style="margin-top:4px">Gebuchte Termine</h3>
 <div id="abook"></div>
@@ -115,44 +196,8 @@ footer a,footer button{color:var(--gold)}
 <div id="arev"></div>
 </div>
 </section>
-
-<h2>Termin buchen</h2>
-<p class="sub" style="margin-top:0">Wähle deinen Service und einen freien Slot.</p>
-<div id="err" class="msg" hidden role="alert"></div>
-
-<h2>1. Service</h2>
-<div id="svcs"><p class="sub">Lädt …</p></div>
-
-<h2>2. Slot</h2>
-<div id="slots"><p class="sub">Wähle zuerst einen Service.</p></div>
-
-<div id="form" hidden>
-<h2>3. Bestätigen</h2>
-<div class="card">
-<p class="sub" id="summary" style="margin:0 0 12px"></p>
-<button class="btn" id="book" type="button">TERMIN BUCHEN</button>
-</div>
-</div>
-<div id="done" class="msg ok" hidden>
-<p id="donetxt" style="margin:0"></p>
-<p class="sub small">Du findest deine Termine jederzeit unter „Mein Konto“. Fragen? Schreib mir auf Instagram.</p>
-<div class="acts"><a class="btn sm" href="https://ig.me/m/Anas.cutz" rel="noopener">INSTAGRAM</a></div>
-</div>
-
-<h2>Bewertungen</h2>
-<p class="sub" id="avg" style="margin-top:0"></p>
-<div id="revlist" style="margin-top:12px"></div>
-<div class="card" id="revform">
-<b>Bewerte mich</b>
-<div class="pick" id="pick"></div>
-<label for="rt">Deine Bewertung (optional)</label><textarea id="rt" rows="3" maxlength="300"></textarea>
-<button class="btn" id="rbtn" type="button">BEWERTUNG ABSCHICKEN</button>
-</div>
-<div id="revmine" class="msg ok" hidden></div>
-
-<footer>© Anas Cutz · <a href="https://instagram.com/Anas.cutz" rel="noopener">@Anas.cutz</a><br>
-<button class="lnk" type="button" id="openImp">Impressum</button> · <button class="lnk" type="button" id="openDs">Datenschutz</button></footer>
 </main>
+<nav class="tabbar" aria-label="Navigation"><button type="button" class="tab" data-go="start" id="t-start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Start</button><button type="button" class="tab" data-go="buchen" id="t-buchen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>Buchen</button><button type="button" class="tab" data-go="bewertungen" id="t-bewertungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>Bewertungen</button><button type="button" class="tab" data-go="konto" id="t-konto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Konto</button><button type="button" class="tab" data-go="admin" id="t-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Verwaltung</button></nav>
 
 <!-- ============ Anmelden / Registrieren ============ -->
 <dialog id="dlg" aria-labelledby="dlgt">
@@ -184,18 +229,6 @@ footer a,footer button{color:var(--gold)}
 </form>
 </dialog>
 
-<!-- ============ Mein Konto ============ -->
-<dialog id="me" aria-labelledby="met">
-<h2 id="met">MEIN KONTO</h2>
-<div id="meinfo" class="sub"></div>
-<h3>Meine Termine</h3>
-<div id="mybook"></div>
-<div class="acts" style="margin-top:18px">
-<button class="btn sm ghost" type="button" id="logout">ABMELDEN</button>
-<button class="btn sm danger" type="button" id="delacc">KONTO LÖSCHEN</button>
-</div>
-<button class="lnk" type="button" id="meclose" style="width:100%;margin-top:8px">Schließen</button>
-</dialog>
 
 <!-- ============ Impressum / Datenschutz ============ -->
 <dialog id="legal" class="wide" aria-labelledby="legt">
@@ -247,7 +280,7 @@ function dayLabel(d){return new Date(d+'T00:00').toLocaleDateString('de-DE',{wee
 function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function dur(m){var h=Math.floor(m/60),r=m%60;return 'ca. '+(h?h+' Std'+(r?' '+r+' Min':''):r+' Min')}
 function stars(n){return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n)}
-function showErr(t){var e=$('err');e.textContent=t;e.hidden=false;e.scrollIntoView({behavior:'smooth',block:'center'})}
+var errT=null;function showErr(t){var e=$('err');e.textContent=t;e.hidden=false;clearTimeout(errT);errT=setTimeout(hideErr,6000)}
 function hideErr(){$('err').hidden=true}
 function openD(d){if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','')}
 function closeD(d){if(d.close)d.close();else d.removeAttribute('open')}
@@ -302,25 +335,29 @@ async function loadUser(){
   profile=r[0].data;isAdmin=!!r[1].data;myBookings=(r[2].data||[]).filter(function(b){return b.slots});
  }
  renderAcct();renderSummary();renderReviews();
- $('admin').hidden=!isAdmin;if(isAdmin)loadAdmin();
+ if(isAdmin&&location.hash==='#admin'&&curPage!=='admin')showPage('admin',true);
+ if(isAdmin)loadAdmin();
 }
 async function refresh(){await loadPublic();await loadUser()}
 
 /* ---------------- Konto-Leiste ---------------- */
 function renderAcct(){
- var a=$('acct');a.textContent='';
- if(session&&profile){
-  var s=el('span');s.appendChild(document.createTextNode('Hallo '));s.appendChild(el('b',null,profile.name));
-  if(isAdmin)s.appendChild(document.createTextNode(' (Admin)'));
-  a.appendChild(s);a.appendChild(btn('MEIN KONTO','',openMe));
- }else{
-  a.appendChild(el('span',null,'Du bist nicht angemeldet.'));
-  a.appendChild(btn('ANMELDEN','',function(){openLogin(null)}));
- }
+ var inn=!!(session&&profile);
+ $('kout').hidden=inn;$('kin').hidden=!inn;
+ $('t-admin').hidden=!isAdmin;
+ var h=$('hello');h.hidden=!inn;if(inn)h.textContent='Hallo '+profile.name+(isAdmin?' (Admin)':'')+' 👋';
+ if(inn)renderMe();
+ if(!isAdmin&&curPage==='admin')showPage('start');
 }
 
 /* ---------------- Services & Slots ---------------- */
+function renderPrices(){
+ var p=$('prices');p.textContent='';
+ if(!services.length){p.appendChild(el('p','sub','Keine Services gefunden.'));return}
+ services.forEach(function(s){var r=el('div','price'),l=el('div');l.appendChild(el('b',null,s.name));l.appendChild(el('div','sub small',dur(s.minutes)));r.appendChild(l);r.appendChild(el('span',null,s.price+' €'));p.appendChild(r)});
+}
 function renderSvcs(){
+ renderPrices();
  var box=$('svcs');box.textContent='';
  if(!services.length){box.appendChild(el('p','sub','Keine Services gefunden.'));return}
  services.forEach(function(s){
@@ -369,6 +406,7 @@ function renderReviews(){
  var box=$('revlist');box.textContent='';
  var pub=reviews.filter(function(r){return r.approved}),sum=0;
  pub.forEach(function(r){sum+=r.stars});
+ $('sRating').textContent=pub.length?(Math.round(sum/pub.length*10)/10).toString().replace('.',','):'–';$('sCount').textContent=pub.length;
  $('avg').textContent=pub.length?(Math.round(sum/pub.length*10)/10).toString().replace('.',',')+' von 5 · '+pub.length+(pub.length>1?' Bewertungen':' Bewertung'):'Noch keine Bewertungen.';
  pub.forEach(function(r){
   var c=el('div','card rev'),h=el('div','rh');h.appendChild(el('b',null,r.name));h.appendChild(el('span','st',stars(r.stars)));c.appendChild(h);
@@ -452,7 +490,7 @@ $('pwf').onsubmit=async function(ev){
 };
 
 /* ---------------- Mein Konto ---------------- */
-function openMe(){
+function renderMe(){
  var i=$('meinfo');i.textContent='';
  i.appendChild(el('div',null,profile.name));i.appendChild(el('div',null,profile.phone));i.appendChild(el('div',null,profile.email));
  var box=$('mybook');box.textContent='';
@@ -467,19 +505,17 @@ function openMe(){
    if(!confirm('Termin wirklich stornieren?'))return;
    var x=await sb.rpc('cancel_booking',{p_id:b.id});
    if(x.error)return alert(errText(x.error));
-   await refresh();openMe();
+   await refresh();
   }));
   box.appendChild(r);
  });
- openD($('me'));
-}
-$('meclose').onclick=function(){closeD($('me'))};
-$('logout').onclick=async function(){await sb.auth.signOut();session=null;closeD($('me'));$('done').hidden=true;await refresh()};
+ }
+$('logout').onclick=async function(){await sb.auth.signOut();session=null;$('done').hidden=true;await refresh();showPage('start')};
 $('delacc').onclick=async function(){
  if(!confirm('Konto wirklich löschen? Deine Termine und Bewertung werden auch gelöscht. Das kann man nicht rückgängig machen.'))return;
  var r=await sb.rpc('delete_my_account');
  if(r.error)return alert(errText(r.error));
- await sb.auth.signOut();session=null;closeD($('me'));await refresh();
+ await sb.auth.signOut();session=null;await refresh();showPage('start');
 };
 
 /* ---------------- Admin ---------------- */
@@ -560,8 +596,7 @@ function openLegal(which){
  '<h3>6. Deine Rechte</h3><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Dein Konto kannst du jederzeit selbst unter „Mein Konto → Konto löschen“ löschen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>';
  openD($('legal'));
 }
-$('openImp').onclick=function(){openLegal('imp')};
-$('openDs').onclick=function(){openLegal('ds')};
+[].forEach.call(document.querySelectorAll('[data-legal]'),function(b){b.onclick=function(){openLegal(b.getAttribute('data-legal'))}});
 $('dsLink').onclick=function(e){e.preventDefault();openLegal('ds')};
 $('legclose').onclick=function(){closeD($('legal'))};
 
@@ -578,11 +613,25 @@ function renderGallery(){
  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(function(){go((cur+1)%IMGS.length)},4000);
 }
 
+/* ---------------- Seiten-Navigation ---------------- */
+var PAGES=['start','buchen','bewertungen','konto','admin'],curPage='start';
+function showPage(n,noHash){
+ if(PAGES.indexOf(n)<0||(n==='admin'&&!isAdmin))n='start';
+ var changed=n!==curPage;curPage=n;
+ PAGES.forEach(function(k){$('p-'+k).hidden=k!==n;var t=$('t-'+k);t.className='tab'+(k===n?' on':'');if(k===n)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
+ if(!noHash&&location.hash!=='#'+n){try{history.pushState(null,'','#'+n)}catch(e){location.hash=n}}
+ if(changed)window.scrollTo(0,0);
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b){e.preventDefault();showPage(b.getAttribute('data-go'))}});
+window.addEventListener('popstate',function(){showPage(location.hash.slice(1)||'start',true)});
+$('kLogin').onclick=function(){openLogin(null);setMode('log')};
+$('kReg').onclick=function(){openLogin(null)};
+
 /* ---------------- Start ---------------- */
-renderGallery();renderPick();
+renderGallery();renderPick();showPage((location.hash.slice(1)||'start'),true);
 (async function(){
  if(/^HIER_/.test(SUPABASE_URL)||/^HIER_/.test(SUPABASE_KEY)||!window.supabase){
-  $('setup').hidden=false;$('acct').hidden=true;$('svcs').textContent='';$('svcs').appendChild(el('p','sub','Buchung noch nicht verfügbar.'));$('revform').hidden=true;return;
+  $('setup').hidden=false;$('svcs').textContent='';$('svcs').appendChild(el('p','sub','Buchung noch nicht verfügbar.'));$('revform').hidden=true;return;
  }
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  sb.auth.onAuthStateChange(function(ev,s){
