@@ -460,7 +460,9 @@ async function loadUser(){
    sb.rpc('is_admin'),
    sb.from('bookings').select('id,service,price,minutes,slots(day,time)').eq('user_id',uid)
   ]);
-  profile=r[0].data;isAdmin=!!r[1].data;myBookings=(r[2].data||[]).filter(function(b){return b.slots});
+  profile=r[0].data;
+  if(profile&&profile.lang!==undefined&&profile.lang!==LANG){profile.lang=LANG;sb.from('profiles').update({lang:LANG}).eq('id',uid).then(function(){},function(){})}
+  /* Sprache für Push-Benachrichtigungen im Profil merken */isAdmin=!!r[1].data;myBookings=(r[2].data||[]).filter(function(b){return b.slots});
  }
  renderAcct();renderSummary();renderReviews();
  if(isAdmin&&location.hash==='#admin'&&curPage!=='admin')showPage('admin',true);
