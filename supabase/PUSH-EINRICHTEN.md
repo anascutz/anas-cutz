@@ -1,7 +1,10 @@
 # Push-Benachrichtigungen einrichten
 
-Der Code ist fertig und getestet. Es fehlt nur noch das Einrichten in Supabase.
-Dafür braucht Claude einmal einen Supabase-Zugangsschlüssel.
+**Erledigt am 28.11.2026.** Datenbank (push.sql, Vault-Secret), Edge Function `push` (Version 1) und Secrets sind eingerichtet,
+der öffentliche VAPID-Schlüssel steht in `src/template.html`. Bei dieser Gelegenheit wurden auch `chat.sql` und
+`bewertung-nach-termin.sql` nachgeholt (waren nie gelaufen). Getestet: Datenbank → Edge Function → Apple-Push-Server.
+
+Falls die Schlüssel je neu erzeugt werden müssen, gelten die Schritte unten.
 
 ## Was du (Anas) machst
 1. Auf **https://supabase.com/dashboard/account/tokens** → **Generate new token** → Name `Claude` → Token (`sbp_…`) kopieren.

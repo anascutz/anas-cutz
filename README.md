@@ -7,4 +7,4 @@ Website von Anas Cutz – Barber in Düsseldorf: **https://anascutz.github.io/an
 - `supabase/` – Datenbank-Code (in dieser Reihenfolge eingerichtet: setup, chat, bewertung-nach-termin, mitglieder-profilbild, mitgliederzahl) und der Push-Versanddienst
 - `sw.js`, `manifest.webmanifest`, `icons/` – Web-App (installierbar, Offline, Push)
 
-Offen: Push-Benachrichtigungen einrichten → `supabase/PUSH-EINRICHTEN.md`
+Push-Benachrichtigungen: eingerichtet, siehe `supabase/PUSH-EINRICHTEN.md`
