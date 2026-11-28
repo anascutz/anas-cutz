@@ -349,7 +349,7 @@ function dayLabel(d){return new Date(d+'T00:00').toLocaleDateString('de-DE',{wee
 function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function dur(m){var h=Math.floor(m/60),r=m%60;return 'ca. '+(h?h+' Std'+(r?' '+r+' Min':''):r+' Min')}
 function stars(n){return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n)}
-var errT=null;function showErr(t){var e=$('err');e.textContent=t;e.hidden=false;clearTimeout(errT);errT=setTimeout(hideErr,6000)}
+var errT=null;function showErr(t,ms){var e=$('err');e.textContent=t;e.hidden=false;clearTimeout(errT);errT=setTimeout(hideErr,ms||6000)}
 function hideErr(){$('err').hidden=true}
 function openD(d){if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','')}
 function closeD(d){if(d.close)d.close();else d.removeAttribute('open')}
@@ -599,6 +599,15 @@ function renderMe(){
  });
  }
 $('logout').onclick=async function(){await sb.auth.signOut();session=null;chatWith=null;$('done').hidden=true;await refresh();showPage('start')};
+function avErr(e){
+ if(e instanceof Event||(e&&e.message==='decode'))return 'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).';
+ var m=String((e&&(e.message||e.error||e.statusCode))||e||'');
+ if(/bucket not found|avatar_v|does not exist|schema cache/i.test(m))return 'Der Bilder-Speicher fehlt noch in Supabase. Bitte führe die Datei supabase-mitglieder-profilbild.sql im SQL Editor aus. ('+m+')';
+ if(/row-level security|unauthorized|403|permission/i.test(m))return 'Keine Berechtigung zum Hochladen. Bitte führe supabase-mitglieder-profilbild.sql nochmal aus. ('+m+')';
+ if(/too large|maximum allowed size|413/i.test(m))return 'Das Bild ist zu groß.';
+ if(/failed to fetch|network/i.test(m))return 'Keine Verbindung. Prüfe dein Internet.';
+ return 'Das Bild konnte nicht hochgeladen werden. ('+m+')';
+}
 async function shrink(file){
  var url=URL.createObjectURL(file);
  try{
@@ -617,7 +626,7 @@ $('avFile').onchange=async function(){
   if(up.error)throw up.error;
   var u=await sb.from('profiles').update({avatar_v:Date.now()}).eq('id',uid);if(u.error)throw u.error;
   await refresh();
- }catch(e){showErr(e&&e.message==='decode'||e instanceof Event?'Das Bild konnte nicht gelesen werden. Versuch ein anderes (JPG oder PNG).':'Das Bild konnte nicht hochgeladen werden. Bitte versuch es nochmal.')}
+ }catch(e){showErr(avErr(e),15000)}
  if(profile)renderMe();
 };
 $('avDel').onclick=async function(){
