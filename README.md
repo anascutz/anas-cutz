@@ -1,6 +1,6 @@
 # Anas Cutz
 
-Website von Anas Cutz – Barber in Düsseldorf: **https://anascutz.github.io/anas-cutz/**
+Website von Anas Cutz – Barber in Düsseldorf: **https://anascutz.de** (früher anascutz.github.io/anas-cutz – leitet automatisch weiter)
 
 - `index.html` – die fertige Website (wird aus `src/` gebaut, nicht direkt bearbeiten)
 - `src/i18n.js` – englische Übersetzung (Wörterliste EN + Regeln für Sätze mit Namen/Daten); neue deutsche Texte dort ergänzen
