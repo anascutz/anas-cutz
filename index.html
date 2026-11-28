@@ -113,6 +113,7 @@ footer a,footer button{color:var(--gold)}
 .av.md{width:64px;height:64px;font-size:34px;border:2px solid var(--gold)}
 .av.sm{width:44px;height:44px;font-size:24px}
 .brand{display:flex;align-items:center;gap:14px}
+#ownerAv:empty,#chatAv:empty{display:none}
 .mehead{display:flex;align-items:center;gap:16px;margin-bottom:6px}
 .chathead{display:flex;align-items:center;gap:12px;margin:4px 0 4px}
 .chathead h2{margin:0}
@@ -132,8 +133,8 @@ details[open] .mmore{transform:rotate(180deg)}
 .ci .meta{text-align:right;color:var(--soft);font-size:16px;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .udot{min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:#12062A;font-size:15px;text-align:center;line-height:22px;padding:0 6px}
 #err{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),560px);z-index:45;margin:0;box-shadow:0 6px 30px rgba(0,0,0,.6)}
-.stats{display:flex;gap:12px;margin:16px 0}
-.stat{flex:1;text-align:center;padding:12px 8px}
+.stats{display:flex;gap:10px;margin:16px 0}
+.stat{flex:1;min-width:0;text-align:center;padding:12px 4px}
 .stat b{display:block;font:400 40px/1 'Bebas Neue',sans-serif;color:var(--gold);letter-spacing:1px}
 .stat span{color:var(--soft);font-size:18px}
 .price{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #3B1370}
@@ -154,7 +155,7 @@ details[open] .mmore{transform:rotate(180deg)}
 <div class="chips"><span class="chip">18 Jahre</span><span class="chip">4 Jahre Erfahrung</span><span class="chip gold">★ Best Barber in Town</span></div>
 <p class="sub" id="hello" hidden></p>
 <p class="sub">Hi, ich bin Anas – Barber, 18 Jahre alt und seit 4 Jahren mit der Schere unterwegs. Sauber, präzise und mit Liebe zum Detail.</p>
-<div class="stats"><button type="button" class="card stat" data-scroll="bew"><b id="sRating">–</b><span>Bewertung</span></button><button type="button" class="card stat" data-scroll="bew"><b id="sCount">0</b><span>Bewertungen</span></button></div>
+<div class="stats"><button type="button" class="card stat" data-scroll="bew"><b id="sRating">–</b><span>Bewertung</span></button><button type="button" class="card stat" data-scroll="bew"><b id="sCount">0</b><span>Bewertungen</span></button><div class="card stat"><b id="sMembers">–</b><span>Mitglieder</span></div></div>
 <button class="btn" type="button" data-go="buchen">TERMIN BUCHEN</button>
 <h2>Preise</h2>
 <div class="card" id="prices"><p class="sub" style="margin:0">Lädt …</p></div>
@@ -386,8 +387,10 @@ async function loadPublic(){
   sb.from('services').select('*').order('sort'),
   sb.from('slots').select('*').gte('day',todayISO()).order('day').order('time'),
   sb.from('reviews').select('*').order('created_at',{ascending:false}),
-  sb.rpc('owner_profile')
+  sb.rpc('owner_profile'),
+  sb.rpc('member_count')
  ]);
+ $('sMembers').textContent=(r[4]&&!r[4].error&&r[4].data!=null)?String(r[4].data):'–';
  owner=(r[3]&&!r[3].error&&r[3].data&&r[3].data[0])||null;
  setAv('ownerAv',owner&&owner.avatar_v?avatar(owner.name,owner.id,owner.avatar_v,'xl'):null);
  if(r[0].error||r[1].error||r[2].error){showErr('Daten konnten nicht geladen werden. Bitte Seite neu laden.');return}
