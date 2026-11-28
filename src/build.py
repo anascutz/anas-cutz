@@ -21,6 +21,7 @@ for k, v in {
     '__F_B600__': b64(os.path.join(F, 'barlow-condensed/files/barlow-condensed-latin-600-normal.woff2')),
     '__F_B700__': b64(os.path.join(F, 'barlow-condensed/files/barlow-condensed-latin-700-normal.woff2')),
     '__IMGS__': json.dumps(imgs),
+    '__I18N__': open(os.path.join(HERE, 'i18n.js'), encoding='utf-8').read(),
 }.items():
     t = t.replace(k, v)
 

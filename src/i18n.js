@@ -1,0 +1,171 @@
+/* ---------------- Sprache (Deutsch / English) ----------------
+   Deutsch ist die Grundsprache. Für Englisch werden alle Texte der Seite
+   automatisch übersetzt: feste Texte über die Liste EN, Sätze mit Namen,
+   Daten oder Preisen über die Regeln RULES. Inhalte von Nutzern
+   (Chat-Nachrichten, Bewertungstexte) werden nie übersetzt. */
+var LANG=(function(){var l=null;try{l=localStorage.getItem('ac_lang')}catch(e){}
+ if(l==='de'||l==='en')return l;
+ var ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'de']);
+ return ls.some(function(x){return /^de/i.test(x)})?'de':'en'})();
+var LOC=LANG==='en'?'en-GB':'de-DE';
+document.documentElement.lang=LANG;
+function setLang(l){try{localStorage.setItem('ac_lang',l)}catch(e){}location.reload()}
+
+var EN={
+// Navigation & allgemein
+'Start':'Home','Buchen':'Book','Chat':'Chat','Konto':'Account','Verwaltung':'Admin','Navigation':'Navigation',
+'Lädt …':'Loading …','LÄDT …':'LOADING …','Schließen':'Close','SCHLIESSEN':'CLOSE','Abbrechen':'Cancel','Hinweis schließen':'Close notice',
+'Meine Haarschnitte':'My haircuts','18 Jahre':'18 years old','4 Jahre Erfahrung':'4 years of experience','★ Best Barber in Town':'★ Best Barber in Town',
+'Hi, ich bin Anas – Barber, 18 Jahre alt und seit 4 Jahren mit der Schere unterwegs. Sauber, präzise und mit Liebe zum Detail.':'Hi, I’m Anas – an 18-year-old barber who has been cutting hair for 4 years. Clean, precise and with attention to detail.',
+'Bewertung':'Rating','Bewertungen':'Reviews','Mitglieder':'Members','Mitglied':'Member','TERMIN BUCHEN':'BOOK NOW','Preise':'Prices',
+'Hol dir die App':'Get the app','Anas Cutz direkt auf deinem Homescreen':'Anas Cutz right on your home screen','APP INSTALLIEREN':'INSTALL APP',
+// Buchen
+'Termin buchen':'Book an appointment','Wähle deinen Service und einen freien Slot.':'Choose your service and a free slot.',
+'1. Service':'1. Service','2. Slot':'2. Time slot','3. Bestätigen':'3. Confirm','Wähle zuerst einen Service.':'Choose a service first.',
+'Aktuell sind keine Slots frei. Schreib mir auf Instagram oder schau bald wieder vorbei.':'No free slots right now. Message me on Instagram or check back soon.',
+'ausgebucht':'booked','Keine Services gefunden.':'No services found.','Buchung noch nicht verfügbar.':'Booking not available yet.',
+'Du findest deine Termine jederzeit unter „Konto“. Fragen? Schreib mir auf Instagram.':'You can always find your appointments under “Account”. Questions? Message me on Instagram.',
+'MEINE TERMINE':'MY APPOINTMENTS','INSTAGRAM':'INSTAGRAM','Haircut + Bart':'Haircut + Beard',
+// Bewertungen
+'Bewerte mich':'Rate me','Deine Bewertung (optional)':'Your review (optional)','BEWERTUNG ABSCHICKEN':'SUBMIT REVIEW','Noch keine Bewertungen.':'No reviews yet.',
+'Bewerten können nur Kunden, die schon einen Termin bei mir hatten. Melde dich an, um deine Bewertung abzugeben.':'Only customers who have already had an appointment with me can leave a review. Log in to write yours.',
+'Sobald dein erster Termin bei mir vorbei ist, kannst du hier eine Bewertung abgeben.':'Once your first appointment with me is done, you can leave a review here.',
+'Ist freigeschaltet. Danke!':'Published. Thank you!','Wartet noch auf Freischaltung. Danke!':'Waiting for approval. Thank you!',
+'Bewertung wirklich löschen?':'Really delete this review?',
+// Chat
+'Chat mit Anas':'Chat with Anas','Chats':'Chats','‹ Alle Chats':'‹ All chats','Ich antworte so schnell ich kann.':'I’ll reply as soon as I can.',
+'Melde dich an, um mir zu schreiben – z. B. bei Fragen zu deinem Termin.':'Log in to message me – e.g. if you have questions about your appointment.',
+'Nachricht schreiben …':'Write a message …','Nachricht':'Message','SENDEN':'SEND','Heute':'Today','Gestern':'Yesterday',
+'Noch keine Nachrichten. Schreib mir, wenn du Fragen hast – z. B. zu deinem Termin.':'No messages yet. Write to me if you have any questions – e.g. about your appointment.',
+'Noch keine Nachrichten. Schreib die erste!':'No messages yet. Write the first one!',
+'Noch keine Nachrichten. Wenn dir ein Kunde schreibt, erscheint er hier.':'No messages yet. When a customer writes to you, they’ll show up here.',
+'Kunde':'Customer',
+// Konto
+'Mein Konto':'My account','Meine Termine':'My appointments','Keine offenen Termine.':'No upcoming appointments.','STORNIEREN':'CANCEL',
+'Termin wirklich stornieren?':'Really cancel this appointment?','ABMELDEN':'LOG OUT','KONTO LÖSCHEN':'DELETE ACCOUNT',
+'Melde dich an, um Termine zu buchen, deine Termine zu sehen oder eine Bewertung abzugeben.':'Log in to book appointments, see your appointments or leave a review.',
+'ANMELDEN':'LOG IN','REGISTRIEREN':'SIGN UP','PROFILBILD HINZUFÜGEN':'ADD PROFILE PICTURE','BILD ÄNDERN':'CHANGE PICTURE','ENTFERNEN':'REMOVE',
+'Profilbild entfernen?':'Remove profile picture?','Benachrichtigungen':'Notifications',
+'Konto wirklich löschen? Deine Termine und Bewertung werden auch gelöscht. Das kann man nicht rückgängig machen.':'Really delete your account? Your appointments and review will be deleted too. This cannot be undone.',
+// Anmelden
+'Melde dich an, um einen Termin zu buchen oder eine Bewertung abzugeben.':'Log in to book an appointment or leave a review.',
+'Registrieren':'Sign up','Anmelden':'Log in','Name':'Name','Telefonnummer':'Phone number','E-Mail':'Email','Passwort':'Password',
+'Passwort (mind. 8 Zeichen)':'Password (at least 8 characters)','Ich habe die':'I have read the','Datenschutzerklärung':'privacy policy',
+'gelesen und bin einverstanden, dass meine Daten für die Terminbuchung gespeichert werden.':'and agree that my data is stored for booking appointments.',
+'Passwort vergessen? Schreib mir auf Instagram':'Forgot your password? Message me on Instagram',
+'NEUES PASSWORT':'NEW PASSWORD','Neues Passwort (mind. 8 Zeichen)':'New password (at least 8 characters)','SPEICHERN':'SAVE',
+// Menü
+'Einstellungen':'Settings','‹ Einstellungen':'‹ Settings','Einstellungen öffnen':'Open settings','App-Sprache':'App language','Feedback geben':'Give feedback',
+'Problem melden':'Report a problem','Sicherheit':'Security','Rechtliches':'Legal','Abmelden':'Log out','Anmelden / Registrieren':'Log in / Sign up',
+'Impressum':'Legal notice','Datenschutz':'Privacy','IMPRESSUM':'LEGAL NOTICE','DATENSCHUTZ':'PRIVACY POLICY',
+'Was gefällt dir, was kann ich besser machen?':'What do you like, what can I do better?','FEEDBACK SENDEN':'SEND FEEDBACK',
+'Was funktioniert nicht? Beschreib kurz, was du gemacht hast und was passiert ist.':'What isn’t working? Briefly describe what you did and what happened.','PROBLEM MELDEN':'REPORT PROBLEM',
+'Danke! Deine Nachricht ist bei mir angekommen. Meine Antwort findest du im Chat.':'Thanks! Your message has reached me. You’ll find my reply in the chat.',
+'Feedback und Problem-Meldungen deiner Kunden landen bei dir im Chat – markiert mit 💡 bzw. ⚠️.':'Feedback and problem reports from your customers arrive in your chat – marked with 💡 or ⚠️.',
+'Melde dich an, damit ich dir antworten kann.':'Log in so I can reply to you.','Bitte schreib kurz etwas.':'Please write something first.',
+'Passwort ändern':'Change password','Neues Passwort wiederholen':'Repeat new password','PASSWORT SPEICHERN':'SAVE PASSWORD','Passwort geändert ✅':'Password changed ✅',
+'Die beiden Passwörter sind nicht gleich.':'The two passwords don’t match.','Angemeldete Geräte':'Signed-in devices',
+'Meldet dich auf allen Handys und Computern ab, z. B. wenn du ein Gerät verloren hast.':'Logs you out on all phones and computers, e.g. if you lost a device.',
+'ÜBERALL ABMELDEN':'LOG OUT EVERYWHERE','Auf allen Geräten abmelden?':'Log out on all devices?','Konto löschen':'Delete account',
+'Löscht dein Konto mit allen Terminen, Nachrichten, deiner Bewertung und deinem Profilbild. Das kann man nicht rückgängig machen.':'Deletes your account with all appointments, messages, your review and your profile picture. This cannot be undone.',
+'Melde dich an, um dein Passwort und dein Konto zu verwalten.':'Log in to manage your password and account.',
+'Deutsch':'Deutsch','English':'English','Wähle die Sprache der App.':'Choose the app language.',
+'Die rechtlichen Texte (Impressum, Datenschutz) sind auf Deutsch verbindlich.':'The legal texts (legal notice, privacy policy) are binding in German.',
+// Benachrichtigungen
+'Melde dich an, um Benachrichtigungen zu aktivieren.':'Log in to turn on notifications.','AKTIVIEREN':'TURN ON','AUSSCHALTEN':'TURN OFF','TEST SENDEN':'SEND TEST',
+'Test gesendet – die Benachrichtigung sollte gleich kommen.':'Test sent – the notification should arrive shortly.',
+'Du hast Benachrichtigungen blockiert. Erlaube sie in den Einstellungen deines Handys für Anas Cutz.':'You have blocked notifications. Allow them for Anas Cutz in your phone settings.',
+'Auf dem iPhone gehen Benachrichtigungen nur in der installierten App: Auf Teilen → „Zum Home-Bildschirm“ tippen und die App dann über das AC-Icon öffnen.':'On iPhone, notifications only work in the installed app: tap Share → “Add to Home Screen”, then open the app via the AC icon.',
+'Dein Browser unterstützt leider keine Benachrichtigungen. Probier es in Chrome, Safari, Firefox oder Samsung Internet.':'Unfortunately your browser doesn’t support notifications. Try Chrome, Safari, Firefox or Samsung Internet.',
+'Benachrichtigungen sind an ✅ Du bekommst eine Nachricht, bei neuen Buchungen, Stornierungen und Chat-Nachrichten.':'Notifications are on ✅ You’ll be notified about new bookings, cancellations and chat messages.',
+'Benachrichtigungen sind an ✅ Du bekommst eine Nachricht, wenn ich dir im Chat antworte, einen Tag vor deinem Termin oder wenn sich etwas an deinem Termin ändert.':'Notifications are on ✅ You’ll be notified when I reply in the chat, one day before your appointment, or if anything changes about your appointment.',
+'Bekomme eine Benachrichtigung aufs Handy, bei neuen Buchungen, Stornierungen und Chat-Nachrichten.':'Get a notification on your phone for new bookings, cancellations and chat messages.',
+'Bekomme eine Benachrichtigung aufs Handy, wenn ich dir im Chat antworte, einen Tag vor deinem Termin oder wenn sich etwas an deinem Termin ändert.':'Get a notification on your phone when I reply in the chat, one day before your appointment, or if anything changes about your appointment.',
+// Installieren (HTML)
+'Du bist gerade im Browser von Instagram/TikTok. Tippe oben rechts auf <b>⋯</b> und dann auf <b>„Im Browser öffnen“</b> (bzw. „In Safari/Chrome öffnen“). Dort kannst du die App installieren und Benachrichtigungen bekommen.':'You’re in the Instagram/TikTok browser. Tap <b>⋯</b> in the top right and then <b>“Open in browser”</b> (or “Open in Safari/Chrome”). There you can install the app and get notifications.',
+'Tippe unten auf das <b>Menü ☰</b>, dann auf <b>„Seite hinzufügen zu“</b> → <b>„Startbildschirm“</b>.':'Tap the <b>menu ☰</b> at the bottom, then <b>“Add page to”</b> → <b>“Home screen”</b>.',
+'Tippe auf das <b>Menü ⋮</b> und dann auf <b>„Installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>.':'Tap the <b>menu ⋮</b> and then <b>“Install”</b> or <b>“Add to Home screen”</b>.',
+'Tippe oben rechts auf das <b>Menü ⋮</b> und dann auf <b>„App installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>.':'Tap the <b>menu ⋮</b> in the top right and then <b>“Install app”</b> or <b>“Add to Home screen”</b>.',
+// Verwaltung
+'Gebuchte Termine':'Booked appointments','Neue Slots':'New slots','Tag':'Day','Uhrzeiten, mit Komma getrennt (z. B. 14:00, 15:00, 16:15)':'Times, separated by commas (e.g. 14:00, 15:00, 16:15)',
+'SLOTS HINZUFÜGEN':'ADD SLOTS','Alle kommenden Slots':'All upcoming slots','Bewertungen freischalten':'Approve reviews','Noch keine Buchungen.':'No bookings yet.',
+'Keine Slots. Füge oben welche hinzu.':'No slots. Add some above.','Keine neuen Bewertungen.':'No new reviews.','FREISCHALTEN':'APPROVE','LÖSCHEN':'DELETE','NACHRICHT':'MESSAGE',
+'Name suchen …':'Search name …','Mitglied suchen':'Search member','Niemand gefunden.':'Nobody found.','Noch keine Mitglieder.':'No members yet.',
+'Bitte einen Tag wählen.':'Please pick a day.','Bitte Uhrzeiten wie 14:00 eingeben.':'Please enter times like 14:00.',
+// Fehler
+'Bitte melde dich zuerst an.':'Please log in first.','Dieser Slot wurde gerade schon gebucht. Bitte wähle einen anderen.':'This slot was just booked. Please pick another one.',
+'Dieser Slot liegt in der Vergangenheit.':'This slot is in the past.','Du hast schon 2 offene Termine. Storniere einen unter „Mein Konto“, um neu zu buchen.':'You already have 2 upcoming appointments. Cancel one under “Account” to book again.',
+'Diesen Service gibt es nicht mehr. Bitte lade die Seite neu.':'This service no longer exists. Please reload the page.','Das darfst du nicht.':'You’re not allowed to do that.',
+'Nicht gefunden – bitte Seite neu laden.':'Not found – please reload the page.','Du kannst erst bewerten, wenn dein Termin bei mir vorbei ist.':'You can only leave a review once your appointment is over.',
+'Du schreibst zu schnell. Warte kurz und versuch es nochmal.':'You’re writing too fast. Wait a moment and try again.',
+'Diese E-Mail ist schon registriert. Bitte melde dich an.':'This email is already registered. Please log in.','E-Mail oder Passwort ist falsch.':'Wrong email or password.',
+'Bitte bestätige zuerst deine E-Mail (Link im Postfach).':'Please confirm your email first (link in your inbox).','Das Passwort ist zu schwach. Nimm mindestens 8 Zeichen.':'The password is too weak. Use at least 8 characters.',
+'Zu viele Versuche. Bitte warte kurz.':'Too many attempts. Please wait a moment.','Keine Verbindung. Prüfe dein Internet.':'No connection. Check your internet.',
+'Du hast schon eine Bewertung abgegeben.':'You have already left a review.','Etwas ist schiefgelaufen. Bitte versuch es nochmal.':'Something went wrong. Please try again.',
+'Daten konnten nicht geladen werden. Bitte Seite neu laden.':'Data could not be loaded. Please reload the page.',
+'Bitte wähle einen Service und einen Slot.':'Please choose a service and a slot.','Bitte wähle zuerst die Sterne.':'Please choose the stars first.',
+'Bitte gib eine gültige E-Mail-Adresse ein.':'Please enter a valid email address.','Bitte gib deinen Namen ein.':'Please enter your name.',
+'Bitte gib eine gültige Telefonnummer ein, z. B. +49 151 2345678.':'Please enter a valid phone number, e.g. +49 151 2345678.','Das Passwort braucht mindestens 8 Zeichen.':'The password needs at least 8 characters.',
+'Bitte bestätige die Datenschutzerklärung.':'Please accept the privacy policy.','Bitte gib dein Passwort ein.':'Please enter your password.',
+'Fast geschafft! Wir haben dir eine E-Mail geschickt. Klick auf den Link darin, dann bist du angemeldet.':'Almost done! We sent you an email. Click the link in it and you’re logged in.',
+'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).':'The picture couldn’t be read. Try another photo (JPG or PNG).','Das Bild ist zu groß.':'The picture is too large.'
+};
+var RULES=[
+ [/^Hallo (.+?)( \(Admin\))? 👋$/,function(m,n,a){return 'Hi '+n+(a||'')+' 👋'}],
+ [/^Termin gebucht! (.+) am (.+) um (\d\d:\d\d) Uhr\. Bis dann!$/,'Booked! $1 on $2 at $3. See you then!'],
+ [/^(.+) am (.+) um (\d\d:\d\d) Uhr – für (.+)\.$/,'$1 on $2 at $3 – for $4.'],
+ [/^(.+) am (.+) um (\d\d:\d\d) Uhr\. Zum Buchen musst du angemeldet sein\.$/,'$1 on $2 at $3. You need to log in to book.'],
+ [/^ca\. (\d+) Std (\d+) Min$/,'approx. $1 h $2 min'],[/^ca\. (\d+) Std$/,'approx. $1 h'],[/^ca\. (\d+) Min$/,'approx. $1 min'],
+ [/^bis (\d\d:\d\d)$/,'until $1'],
+ [/^(.+ · \d\d:\d\d) Uhr$/,'$1'],[/^(.+ · \d\d:\d\d) – gebucht$/,'$1 – booked'],
+ [/^(\d+),(\d) von 5 · (\d+) Bewertungen?$/,function(m,a,b,n){return a+'.'+b+' of 5 · '+n+(n==='1'?' review':' reviews')}],
+ [/^(\d+) von 5 · (\d+) Bewertungen?$/,function(m,a,n){return a+' of 5 · '+n+(n==='1'?' review':' reviews')}],
+ [/^(\d),(\d)$/,'$1.$2'],
+ [/^Mitglied seit (.+) · (\d+) Termine?$/,function(m,d,n){return 'Member since '+d+' · '+n+(n==='1'?' appointment':' appointments')}],
+ [/^(\d+) Termine?$/,function(m,n){return n+(n==='1'?' appointment':' appointments')}],
+ [/^Deine Bewertung: /,'Your review: '],
+ [/^Du: /,'You: '],
+ [/^(\d\d:\d\d) · gelesen$/,'$1 · read'],
+ [/^Chat, (\d+) ungelesen$/,'Chat, $1 unread'],
+ [/^Haarschnitt (\d+)$/,'Haircut $1'],[/^Bild (\d+)$/,'Image $1'],[/^(\d) Sterne$/,'$1 stars'],
+ [/^Termin von (.+) stornieren\? Sag dem Kunden am besten vorher Bescheid\.$/,'Cancel the appointment of $1? Best let the customer know first.'],
+ [/^Benachrichtigungen konnten nicht aktiviert werden\. /,'Notifications could not be turned on. '],
+ [/^Das Bild konnte nicht hochgeladen werden\. /,'The picture could not be uploaded. '],
+ [/^Tippe auf <b>Teilen<\/b> (.*) \(in Safari unten, in Chrome oben\) und dann auf <b>„Zum Home-Bildschirm“<\/b>\.$/,'Tap <b>Share</b> $1 (at the bottom in Safari, at the top in Chrome) and then <b>“Add to Home Screen”</b>.']
+];
+function T(s){
+ if(LANG!=='en'||typeof s!=='string')return s;
+ var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),core=m[2];if(!core)return s;
+ var r=EN[core];
+ if(r===undefined){for(var i=0;i<RULES.length;i++){if(RULES[i][0].test(core)){r=core.replace(RULES[i][0],RULES[i][1]);break}}}
+ if(r!==undefined)r=r.replace(/Haircut \+ Bart/g,'Haircut + Beard');
+ return r===undefined?s:m[1]+r+m[3];
+}
+(function(){
+ if(LANG!=='en')return;
+ var ATTR=['placeholder','aria-label','alt','title'];
+ function skip(node){var p=node.parentElement;if(!p)return true;
+  if(p.closest('script,style,textarea,[data-notr]'))return true;
+  if(p.closest('.bub')&&p.tagName!=='TIME')return true;
+  if(p.closest('.rev')&&p.tagName==='P')return true;
+  if(p.closest('#legbody'))return true;
+  return false}
+ function tText(n){if(skip(n))return;var v=n.nodeValue,t=T(v);if(t!==v)n.nodeValue=t}
+ function tEl(e){for(var i=0;i<ATTR.length;i++){var a=e.getAttribute&&e.getAttribute(ATTR[i]);if(a){var t=T(a);if(t!==a)e.setAttribute(ATTR[i],t)}}}
+ function walk(root){
+  if(root.nodeType===3)return tText(root);
+  if(root.nodeType!==1)return;
+  tEl(root);
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT),n;
+  while((n=w.nextNode())){if(n.nodeType===3)tText(n);else tEl(n)}
+ }
+ function start(){
+  walk(document.body);
+  new MutationObserver(function(ms){ms.forEach(function(m){
+   if(m.type==='characterData')tText(m.target);
+   else if(m.type==='attributes')tEl(m.target);
+   else m.addedNodes.forEach(walk);
+  })}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});
+ }
+ if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();

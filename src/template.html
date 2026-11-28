@@ -311,7 +311,7 @@ details[open] .mmore{transform:rotate(180deg)}
 <div class="mgroup" id="mIn" hidden><button type="button" class="mi" id="mLogin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="mt">Anmelden / Registrieren</span><span class="chev">›</span></button></div>
 </section>
 <section data-view="notif" hidden><h2>Benachrichtigungen</h2><div class="card"><p class="sub small" id="pushTxt" style="margin:0">…</p><div class="acts" id="pushActs"></div></div></section>
-<section data-view="lang" hidden><h2>App-Sprache</h2><div class="mgroup"><button type="button" class="mi" aria-pressed="true"><span class="mt">Deutsch</span><span class="chev" style="color:var(--gold)">✓</span></button></div><p class="sub small">Die App ist aktuell auf Deutsch verfügbar.</p></section>
+<section data-view="lang" hidden><h2>App-Sprache</h2><p class="sub small" style="margin-top:-6px">Wähle die Sprache der App.</p><div class="mgroup"><button type="button" class="mi" data-lang="de"><span class="mt">🇩🇪 Deutsch</span><span class="chev">✓</span></button><button type="button" class="mi" data-lang="en"><span class="mt">🇬🇧 English</span><span class="chev">✓</span></button></div><p class="sub small">Die rechtlichen Texte (Impressum, Datenschutz) sind auf Deutsch verbindlich.</p></section>
 <section data-view="feedback" hidden><h2>Feedback geben</h2><div id="fbBox"></div></section>
 <section data-view="problem" hidden><h2>Problem melden</h2><div id="pbBox"></div></section>
 <section data-view="security" hidden><h2>Sicherheit</h2><div id="secBox"></div></section>
@@ -357,6 +357,7 @@ details[open] .mmore{transform:rotate(180deg)}
 </dialog>
 
 <script>__SUPABASE_LIB__</script>
+<script>__I18N__</script>
 <script>
 /* =====================================================================
    HIER EINTRAGEN
@@ -396,7 +397,7 @@ function pad(n){return (n<10?'0':'')+n}
 function hm(t){return String(t).slice(0,5)}
 function when(d,t){return new Date(d+'T'+hm(t))}
 function endTime(t,m){var p=hm(t).split(':'),x=(+p[0])*60+(+p[1])+m;return pad(Math.floor(x/60)%24)+':'+pad(x%60)}
-function dayLabel(d){return new Date(d+'T00:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}
+function dayLabel(d){return new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})}
 function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function dur(m){var h=Math.floor(m/60),r=m%60;return 'ca. '+(h?h+' Std'+(r?' '+r+' Min':''):r+' Min')}
 function stars(n){return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n)}
@@ -484,6 +485,7 @@ function menuShow(v){
 function openMenu(v){var inn=!!(session&&profile);$('mOut').hidden=!inn;$('mIn').hidden=inn;menuShow(v||'main');openD($('menu'))}
 function closeMenu(){closeD($('menu'))}
 $('burger').onclick=function(){openMenu()};
+[].forEach.call(document.querySelectorAll('[data-lang]'),function(b){var on=b.getAttribute('data-lang')===LANG;b.setAttribute('aria-pressed',on?'true':'false');b.querySelector('.chev').style.visibility=on?'visible':'hidden';b.querySelector('.chev').style.color='var(--gold)';b.onclick=function(){if(!on)setLang(b.getAttribute('data-lang'))}});
 $('menuX').onclick=closeMenu;
 $('menuBack').onclick=function(){menuShow('main')};
 $('menu').addEventListener('click',function(e){if(e.target===$('menu'))closeMenu()});
@@ -527,7 +529,7 @@ function renderSec(){
  var c2=el('div','card');c2.style.marginTop='14px';c2.appendChild(el('b',null,'Angemeldete Geräte'));
  c2.appendChild(el('p','sub small','Meldet dich auf allen Handys und Computern ab, z. B. wenn du ein Gerät verloren hast.'));
  var a2=el('div','acts');a2.appendChild(btn('ÜBERALL ABMELDEN','ghost',async function(){
-  if(!confirm('Auf allen Geräten abmelden?'))return;
+  if(!confirm(T('Auf allen Geräten abmelden?')))return;
   await pushOff();try{await sb.auth.signOut({scope:'global'})}catch(e){await sb.auth.signOut()}
   session=null;chatWith=null;closeMenu();await refresh();showPage('start');
  }));c2.appendChild(a2);box.appendChild(c2);
@@ -635,7 +637,7 @@ $('rbtn').onclick=function(){
  });
 };
 async function delReview(id){
- if(!confirm('Bewertung wirklich löschen?'))return;
+ if(!confirm(T('Bewertung wirklich löschen?')))return;
  var r=await sb.from('reviews').delete().eq('id',id);
  if(r.error)return showErr(errText(r.error));
  await loadPublic();if(isAdmin)loadAdmin();
@@ -708,9 +710,9 @@ function renderMe(){
   info.appendChild(el('b',null,dayLabel(b.slots.day)+' · '+hm(b.slots.time)+' Uhr'));
   info.appendChild(el('span',null,b.service+' · '+b.price+' €'));r.appendChild(info);
   r.appendChild(btn('STORNIEREN','ghost',async function(){
-   if(!confirm('Termin wirklich stornieren?'))return;
+   if(!confirm(T('Termin wirklich stornieren?')))return;
    var x=await sb.rpc('cancel_booking',{p_id:b.id});
-   if(x.error)return alert(errText(x.error));
+   if(x.error)return alert(T(errText(x.error)));
    await refresh();
   }));
   box.appendChild(r);
@@ -748,18 +750,18 @@ $('avFile').onchange=async function(){
  if(profile)renderMe();
 };
 $('avDel').onclick=async function(){
- if(!confirm('Profilbild entfernen?'))return;
+ if(!confirm(T('Profilbild entfernen?')))return;
  var uid=session.user.id;
  await sb.storage.from('avatars').remove([uid+'/avatar.jpg']);
  var u=await sb.from('profiles').update({avatar_v:null}).eq('id',uid);if(u.error)return showErr(errText(u.error));
  await refresh();
 };
 $('delacc').onclick=async function(){
- if(!confirm('Konto wirklich löschen? Deine Termine und Bewertung werden auch gelöscht. Das kann man nicht rückgängig machen.'))return;
+ if(!confirm(T('Konto wirklich löschen? Deine Termine und Bewertung werden auch gelöscht. Das kann man nicht rückgängig machen.')))return;
  try{await sb.storage.from('avatars').remove([session.user.id+'/avatar.jpg'])}catch(e){}
  await pushOff();
  var r=await sb.rpc('delete_my_account');
- if(r.error)return alert(errText(r.error));
+ if(r.error)return alert(T(errText(r.error)));
  await sb.auth.signOut();session=null;await refresh();showPage('start');
 };
 
@@ -774,7 +776,7 @@ function renderMembers(){
   b.appendChild(avatar(m.name,m.id,m.avatar_v));
   var mid=el('span','mid');mid.appendChild(el('b',null,m.name));
   var n=bookCount[m.id]||0;
-  mid.appendChild(el('span','last wrap',(m.created_at?'Mitglied seit '+new Date(m.created_at).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})+' · ':'')+n+(n===1?' Termin':' Termine')));
+  mid.appendChild(el('span','last wrap',(m.created_at?'Mitglied seit '+new Date(m.created_at).toLocaleDateString(LOC,{day:'numeric',month:'short',year:'numeric'})+' · ':'')+n+(n===1?' Termin':' Termine')));
   b.appendChild(mid);b.onclick=function(){openMember=openMember===m.id?null:m.id;renderMembers()};box.appendChild(b);
   if(openMember===m.id){
    var d=el('div','mdet');
@@ -811,7 +813,7 @@ async function loadAdmin(){
   var ba=el('div','acts');
   ba.appendChild(btn('NACHRICHT','',function(){openChatWith(b.user_id,p)}));
   ba.appendChild(btn('STORNIEREN','ghost',async function(){
-   if(!confirm('Termin von '+(p.name||'Kunde')+' stornieren? Sag dem Kunden am besten vorher Bescheid.'))return;
+   if(!confirm(T('Termin von '+(p.name||'Kunde')+' stornieren? Sag dem Kunden am besten vorher Bescheid.')))return;
    var x=await sb.rpc('cancel_booking',{p_id:b.id});if(x.error)return showErr(errText(x.error));await refresh();
   }));
   row.appendChild(ba);box.appendChild(row);
@@ -868,6 +870,7 @@ function openLegal(which){
  '<p>Links zu Instagram oder WhatsApp führen zu den Diensten von Meta; erst beim Anklicken werden dort Daten verarbeitet.</p>'+
  '<h3>5. Speicherdauer</h3><p>Deine Kontodaten, Chat-Nachrichten und dein Profilbild speichere ich, bis du dein Konto löschst oder das Bild entfernst. Vergangene Termine lösche ich regelmäßig, spätestens nach 12 Monaten.</p>'+
  '<h3>6. Deine Rechte</h3><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Dein Konto kannst du jederzeit selbst unter „Mein Konto → Konto löschen“ löschen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>';
+ if(LANG==='en')$('legbody').insertAdjacentHTML('afterbegin','<p><i>This page is only available in German, which is the legally binding version.</i></p>');
  openD($('legal'));
 }
 [].forEach.call(document.querySelectorAll('[data-legal]'),function(b){b.onclick=function(){openLegal(b.getAttribute('data-legal'))}});
@@ -888,11 +891,11 @@ function renderGallery(){
 }
 
 /* ---------------- Chat ---------------- */
-function fmtTime(ts){return new Date(ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
+function fmtTime(ts){return new Date(ts).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})}
 function fmtDay(ts){var d=new Date(ts),n=new Date(),y=new Date(Date.now()-86400000);
  if(d.toDateString()===n.toDateString())return 'Heute';if(d.toDateString()===y.toDateString())return 'Gestern';
- return d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}
-function fmtShort(ts){var d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()?fmtTime(ts):d.toLocaleDateString('de-DE',{day:'numeric',month:'short'})}
+ return d.toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'long'})}
+function fmtShort(ts){var d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()?fmtTime(ts):d.toLocaleDateString(LOC,{day:'numeric',month:'short'})}
 function isUnreadForMe(m){return !m.read_at&&(isAdmin?!m.from_admin:m.from_admin)}
 async function loadMsgs(){
  if(!sb||!session||!profile){msgs=[];renderChat();return}
@@ -1002,11 +1005,11 @@ var IS_MOBILE=IS_IOS||IS_ANDROID||/Mobi/i.test(UA);
 var SHARE_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-3px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 var INAPP_TXT='Du bist gerade im Browser von Instagram/TikTok. Tippe oben rechts auf <b>⋯</b> und dann auf <b>„Im Browser öffnen“</b> (bzw. „In Safari/Chrome öffnen“). Dort kannst du die App installieren und Benachrichtigungen bekommen.';
 function installHowTo(){
- if(IS_INAPP)return INAPP_TXT;
- if(IS_IOS)return 'Tippe auf <b>Teilen</b> '+SHARE_ICON+' (in Safari unten, in Chrome oben) und dann auf <b>„Zum Home-Bildschirm“</b>.';
- if(IS_SAMSUNG)return 'Tippe unten auf das <b>Menü ☰</b>, dann auf <b>„Seite hinzufügen zu“</b> → <b>„Startbildschirm“</b>.';
- if(IS_FIREFOX)return 'Tippe auf das <b>Menü ⋮</b> und dann auf <b>„Installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>.';
- if(IS_ANDROID)return 'Tippe oben rechts auf das <b>Menü ⋮</b> und dann auf <b>„App installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>.';
+ if(IS_INAPP)return T(INAPP_TXT);
+ if(IS_IOS)return T('Tippe auf <b>Teilen</b> '+SHARE_ICON+' (in Safari unten, in Chrome oben) und dann auf <b>„Zum Home-Bildschirm“</b>.');
+ if(IS_SAMSUNG)return T('Tippe unten auf das <b>Menü ☰</b>, dann auf <b>„Seite hinzufügen zu“</b> → <b>„Startbildschirm“</b>.');
+ if(IS_FIREFOX)return T('Tippe auf das <b>Menü ⋮</b> und dann auf <b>„Installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>.');
+ if(IS_ANDROID)return T('Tippe oben rechts auf das <b>Menü ⋮</b> und dann auf <b>„App installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>.');
  return '';
 }
 function u8(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
@@ -1018,7 +1021,7 @@ async function renderPush(){
  t.parentNode.hidden=/^HIER_/.test(VAPID_PUBLIC);if(t.parentNode.hidden)return;
  var who=isAdmin?'bei neuen Buchungen, Stornierungen und Chat-Nachrichten':'wenn ich dir im Chat antworte, einen Tag vor deinem Termin oder wenn sich etwas an deinem Termin ändert';
  if(!(session&&profile)){t.textContent='Melde dich an, um Benachrichtigungen zu aktivieren.';a.appendChild(btn('ANMELDEN','',function(){closeMenu();openLogin(null);setMode('log')}));return}
- if(IS_INAPP){t.innerHTML=INAPP_TXT;return}
+ if(IS_INAPP){t.innerHTML=T(INAPP_TXT);return}
  if(!pushSupported()){t.textContent=IS_IOS&&!IS_STANDALONE?'Auf dem iPhone gehen Benachrichtigungen nur in der installierten App: Auf Teilen → „Zum Home-Bildschirm“ tippen und die App dann über das AC-Icon öffnen.':'Dein Browser unterstützt leider keine Benachrichtigungen. Probier es in Chrome, Safari, Firefox oder Samsung Internet.';return}
  if(Notification.permission==='denied'){t.textContent='Du hast Benachrichtigungen blockiert. Erlaube sie in den Einstellungen deines Handys für Anas Cutz.';return}
  var s=null;try{s=await pushSub()}catch(e){}
