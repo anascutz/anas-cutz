@@ -107,10 +107,28 @@ footer a,footer button{color:var(--gold)}
 .composer .btn{flex:none;min-height:52px;border-radius:26px}
 .ci{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid #3B1370;color:var(--txt);text-align:left;padding:12px 0;cursor:pointer;font:inherit;min-height:72px}
 .ci:last-child{border-bottom:0}
-.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:400 28px/1 'Bebas Neue',sans-serif;background:var(--line);color:#fff;flex:none}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:400 28px/1 'Bebas Neue',sans-serif;background:var(--line);color:#fff;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.xl{width:92px;height:92px;font-size:46px;border:3px solid var(--gold);box-shadow:0 0 24px rgba(168,85,247,.55)}
+.av.md{width:64px;height:64px;font-size:34px;border:2px solid var(--gold)}
+.av.sm{width:44px;height:44px;font-size:24px}
+.brand{display:flex;align-items:center;gap:14px}
+.mehead{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.chathead{display:flex;align-items:center;gap:12px;margin:4px 0 4px}
+.chathead h2{margin:0}
+label.btn{display:inline-flex;align-items:center;justify-content:center;color:#12062A}
+.msum{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px}
+.msum::-webkit-details-marker{display:none}
+.mcount{font:400 56px/1 'Bebas Neue',sans-serif;color:var(--gold)}
+.mlabel{font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:2px}
+.mmore{margin-left:auto;color:var(--soft);font-size:18px}
+details[open] .mmore{transform:rotate(180deg)}
+.mdet{padding:0 0 12px 64px;color:var(--soft);font-size:19px}
+.mdet a{color:var(--gold)}
 .ci .mid{min-width:0;flex:1}
 .ci .last{display:block;color:var(--soft);font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ci.new .last{color:#fff}
+.ci .last.wrap{white-space:normal}
 .ci .meta{text-align:right;color:var(--soft);font-size:16px;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .udot{min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:#12062A;font-size:15px;text-align:center;line-height:22px;padding:0 6px}
 #err{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),560px);z-index:45;margin:0;box-shadow:0 6px 30px rgba(0,0,0,.6)}
@@ -132,7 +150,7 @@ footer a,footer button{color:var(--gold)}
 <section class="page" id="p-start">
 <div id="gal" class="gal" role="region" aria-label="Meine Haarschnitte"></div>
 <div id="dots" class="dots"></div>
-<h1>ANAS <span>CUTZ</span></h1>
+<div class="brand"><span id="ownerAv"></span><h1>ANAS <span>CUTZ</span></h1></div>
 <div class="chips"><span class="chip">18 Jahre</span><span class="chip">4 Jahre Erfahrung</span><span class="chip gold">★ Best Barber in Town</span></div>
 <p class="sub" id="hello" hidden></p>
 <p class="sub">Hi, ich bin Anas – Barber, 18 Jahre alt und seit 4 Jahren mit der Schere unterwegs. Sauber, präzise und mit Liebe zum Detail.</p>
@@ -180,8 +198,7 @@ footer a,footer button{color:var(--gold)}
 <!-- ============ CHAT ============ -->
 <section class="page" id="p-chat" hidden>
 <button class="lnk" type="button" id="chatBack" hidden>‹ Alle Chats</button>
-<h2 id="chatTitle">Chat mit Anas</h2>
-<p class="sub small" id="chatSub" style="margin-top:-6px"></p>
+<div class="chathead"><span id="chatAv"></span><div><h2 id="chatTitle">Chat mit Anas</h2><p class="sub small" id="chatSub" style="margin:2px 0 0"></p></div></div>
 <div id="chatOut" class="card">
 <p class="sub" style="margin:0 0 12px">Melde dich an, um mir zu schreiben – z. B. bei Fragen zu deinem Termin.</p>
 <div class="acts"><button class="btn sm" type="button" id="cLogin">ANMELDEN</button><button class="btn sm ghost" type="button" id="cReg">REGISTRIEREN</button></div>
@@ -203,7 +220,9 @@ footer a,footer button{color:var(--gold)}
 <div class="acts"><button class="btn sm" type="button" id="kLogin">ANMELDEN</button><button class="btn sm ghost" type="button" id="kReg">REGISTRIEREN</button></div>
 </div>
 <div id="kin" hidden>
-<div class="card"><div id="meinfo" class="sub"></div></div>
+<div class="card"><div class="mehead"><span id="meAv"></span><div id="meinfo" class="sub"></div></div>
+<div class="acts"><label class="btn sm" for="avFile" id="avLabel">PROFILBILD HINZUFÜGEN</label><button class="btn sm ghost" type="button" id="avDel" hidden>ENTFERNEN</button></div>
+<input type="file" id="avFile" accept="image/*" hidden></div>
 <h2>Meine Termine</h2>
 <div class="card" id="mybook"></div>
 <div class="acts" style="margin-top:18px">
@@ -218,6 +237,11 @@ footer a,footer button{color:var(--gold)}
 <!-- ============ VERWALTUNG (nur für Anas) ============ -->
 <section class="page" id="p-admin" hidden>
 <h2>Verwaltung</h2>
+<details class="card admin" id="members" style="margin-bottom:16px">
+<summary class="msum"><span class="mcount" id="mCount">0</span><span class="mlabel" id="mLabel">Mitglieder</span><span class="mmore" aria-hidden="true">▾</span></summary>
+<label for="mSearch" style="position:absolute;left:-9999px">Mitglied suchen</label><input id="mSearch" type="search" placeholder="Name suchen …" style="margin-top:12px">
+<div id="mList"></div>
+</details>
 <div class="card admin">
 <h3 style="margin-top:4px">Gebuchte Termine</h3>
 <div id="abook"></div>
@@ -308,6 +332,14 @@ var svc=null,chosen=null,rating=0,cur=0,timer=null,pending=null,mode='log';
 
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var owner=null,members=[],bookCount={},openMember=null;
+function avUrl(id,v){return v?SUPABASE_URL+'/storage/v1/object/public/avatars/'+id+'/avatar.jpg?v='+v:null}
+function avatar(name,id,v,cls){
+ var w=el('span','av'+(cls?' '+cls:'')),ini=(name||'?').trim().charAt(0).toUpperCase()||'?',u=avUrl(id,v);
+ if(u){var im=document.createElement('img');im.alt='';im.loading='lazy';im.onerror=function(){w.textContent=ini};im.src=u;w.appendChild(im)}else w.textContent=ini;
+ return w;
+}
+function setAv(slot,node){var s=$(slot);s.textContent='';if(node)s.appendChild(node)}
 function pad(n){return (n<10?'0':'')+n}
 function hm(t){return String(t).slice(0,5)}
 function when(d,t){return new Date(d+'T'+hm(t))}
@@ -353,8 +385,11 @@ async function loadPublic(){
  var r=await Promise.all([
   sb.from('services').select('*').order('sort'),
   sb.from('slots').select('*').gte('day',todayISO()).order('day').order('time'),
-  sb.from('reviews').select('*').order('created_at',{ascending:false})
+  sb.from('reviews').select('*').order('created_at',{ascending:false}),
+  sb.rpc('owner_profile')
  ]);
+ owner=(r[3]&&!r[3].error&&r[3].data&&r[3].data[0])||null;
+ setAv('ownerAv',owner&&owner.avatar_v?avatar(owner.name,owner.id,owner.avatar_v,'xl'):null);
  if(r[0].error||r[1].error||r[2].error){showErr('Daten konnten nicht geladen werden. Bitte Seite neu laden.');return}
  services=r[0].data;slots=r[1].data;reviews=r[2].data;
  if(svc)svc=services.find(function(s){return s.id===svc.id})||null;
@@ -539,6 +574,8 @@ $('pwf').onsubmit=async function(ev){
 
 /* ---------------- Mein Konto ---------------- */
 function renderMe(){
+ setAv('meAv',avatar(profile.name,profile.id,profile.avatar_v,'md'));
+ $('avLabel').textContent=profile.avatar_v?'BILD ÄNDERN':'PROFILBILD HINZUFÜGEN';$('avDel').hidden=!profile.avatar_v;
  var i=$('meinfo');i.textContent='';
  i.appendChild(el('div',null,profile.name));i.appendChild(el('div',null,profile.phone));i.appendChild(el('div',null,profile.email));
  var box=$('mybook');box.textContent='';
@@ -559,18 +596,74 @@ function renderMe(){
  });
  }
 $('logout').onclick=async function(){await sb.auth.signOut();session=null;chatWith=null;$('done').hidden=true;await refresh();showPage('start')};
+async function shrink(file){
+ var url=URL.createObjectURL(file);
+ try{
+  var img=await new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=rej;i.src=url});
+  var w=img.naturalWidth,h=img.naturalHeight,q=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=320;
+  c.getContext('2d').drawImage(img,(w-q)/2,(h-q)/2,q,q,0,0,320,320);
+  return await new Promise(function(res){c.toBlob(res,'image/jpeg',0.85)});
+ }finally{URL.revokeObjectURL(url)}
+}
+$('avFile').onchange=async function(){
+ var f=this.files&&this.files[0];this.value='';if(!f||!session)return;
+ var lab=$('avLabel');lab.textContent='LÄDT …';
+ try{
+  var blob=await shrink(f);if(!blob)throw new Error('decode');
+  var uid=session.user.id,up=await sb.storage.from('avatars').upload(uid+'/avatar.jpg',blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
+  if(up.error)throw up.error;
+  var u=await sb.from('profiles').update({avatar_v:Date.now()}).eq('id',uid);if(u.error)throw u.error;
+  await refresh();
+ }catch(e){showErr(e&&e.message==='decode'||e instanceof Event?'Das Bild konnte nicht gelesen werden. Versuch ein anderes (JPG oder PNG).':'Das Bild konnte nicht hochgeladen werden. Bitte versuch es nochmal.')}
+ if(profile)renderMe();
+};
+$('avDel').onclick=async function(){
+ if(!confirm('Profilbild entfernen?'))return;
+ var uid=session.user.id;
+ await sb.storage.from('avatars').remove([uid+'/avatar.jpg']);
+ var u=await sb.from('profiles').update({avatar_v:null}).eq('id',uid);if(u.error)return showErr(errText(u.error));
+ await refresh();
+};
 $('delacc').onclick=async function(){
  if(!confirm('Konto wirklich löschen? Deine Termine und Bewertung werden auch gelöscht. Das kann man nicht rückgängig machen.'))return;
+ try{await sb.storage.from('avatars').remove([session.user.id+'/avatar.jpg'])}catch(e){}
  var r=await sb.rpc('delete_my_account');
  if(r.error)return alert(errText(r.error));
  await sb.auth.signOut();session=null;await refresh();showPage('start');
 };
+
+/* ---------------- Mitglieder (Admin) ---------------- */
+function renderMembers(){
+ $('mCount').textContent=members.length;$('mLabel').textContent=members.length===1?'Mitglied':'Mitglieder';
+ var q=$('mSearch').value.trim().toLowerCase(),box=$('mList');box.textContent='';
+ var list=members.filter(function(m){return !q||m.name.toLowerCase().indexOf(q)>-1});
+ if(!list.length){box.appendChild(el('p','sub',members.length?'Niemand gefunden.':'Noch keine Mitglieder.'));return}
+ list.forEach(function(m){
+  var b=el('button','ci');b.type='button';b.setAttribute('aria-expanded',openMember===m.id?'true':'false');
+  b.appendChild(avatar(m.name,m.id,m.avatar_v));
+  var mid=el('span','mid');mid.appendChild(el('b',null,m.name));
+  var n=bookCount[m.id]||0;
+  mid.appendChild(el('span','last wrap',(m.created_at?'Mitglied seit '+new Date(m.created_at).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})+' · ':'')+n+(n===1?' Termin':' Termine')));
+  b.appendChild(mid);b.onclick=function(){openMember=openMember===m.id?null:m.id;renderMembers()};box.appendChild(b);
+  if(openMember===m.id){
+   var d=el('div','mdet');
+   var t=el('a',null,m.phone);t.href='tel:'+m.phone;d.appendChild(t);d.appendChild(el('br'));
+   var e=el('a',null,m.email);e.href='mailto:'+m.email;d.appendChild(e);
+   var a=el('div','acts');a.appendChild(btn('NACHRICHT','',function(){openChatWith(m.id,m)}));d.appendChild(a);
+   box.appendChild(d);
+  }
+ });
+}
+$('mSearch').addEventListener('input',renderMembers);
 
 /* ---------------- Admin ---------------- */
 async function loadAdmin(){
  var old=new Date(Date.now()-365*86400000),oldISO=old.getFullYear()+'-'+pad(old.getMonth()+1)+'-'+pad(old.getDate());
  sb.from('slots').delete().lt('day',oldISO).then(function(){},function(){}); // Termine älter als 12 Monate löschen (DSGVO)
  var r=await sb.from('bookings').select('id,user_id,service,price,minutes,slots(day,time),profiles(name,phone,email)');
+ var mp=await sb.from('profiles').select('id,name,phone,email,avatar_v,created_at').order('created_at',{ascending:false});
+ bookCount={};(r.data||[]).forEach(function(b){bookCount[b.user_id]=(bookCount[b.user_id]||0)+1});
+ members=(mp.data||[]).filter(function(m){return m.id!==session.user.id});renderMembers();
  var box=$('abook');box.textContent='';
  var now=Date.now()-3600000,list=(r.data||[]).filter(function(b){return b.slots&&when(b.slots.day,b.slots.time)>now})
   .sort(function(a,b){return (a.slots.day+a.slots.time)<(b.slots.day+b.slots.time)?-1:1});
@@ -636,13 +729,13 @@ function openLegal(which){
  '<h3>Verbraucherstreitbeilegung</h3><p>Ich bin nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>'
  :
  '<h3>1. Verantwortlicher</h3><p>'+adr+'<br>'+kontakt+'</p>'+
- '<h3>2. Welche Daten ich speichere</h3><p>Wenn du ein Konto anlegst: Name, Telefonnummer, E-Mail-Adresse und ein verschlüsseltes Passwort. Wenn du buchst: gewählter Service, Datum und Uhrzeit. Wenn du bewertest: Sterne, Text und dein Name (der Name wird nach Freischaltung öffentlich angezeigt). Wenn du mir im Chat schreibst: deine Nachrichten und wann sie gelesen wurden.</p>'+
+ '<h3>2. Welche Daten ich speichere</h3><p>Wenn du ein Konto anlegst: Name, Telefonnummer, E-Mail-Adresse und ein verschlüsseltes Passwort. Wenn du buchst: gewählter Service, Datum und Uhrzeit. Wenn du bewertest: Sterne, Text und dein Name (der Name wird nach Freischaltung öffentlich angezeigt). Wenn du mir im Chat schreibst: deine Nachrichten und wann sie gelesen wurden. Wenn du ein Profilbild hochlädst: das Bild, verkleinert auf 320 × 320 Pixel (dabei werden Zusatzdaten wie der Aufnahmeort entfernt). Das Bild ist über einen nicht veröffentlichten Link abrufbar und wird mir im Chat und in meiner Mitgliederliste angezeigt.</p>'+
  '<h3>3. Zweck und Rechtsgrundlage</h3><p>Die Daten nutze ich nur, um deine Termine zu verwalten, deine Chat-Nachrichten zu beantworten und dich bei Fragen zum Termin zu kontaktieren (Art. 6 Abs. 1 lit. b DSGVO – Vertrag bzw. Vertragsanbahnung). Bewertungen veröffentliche ich auf Grundlage deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Ich gebe deine Daten nicht an Dritte für Werbung weiter.</p>'+
  '<h3>4. Dienstleister</h3><p><b>Supabase</b> (Supabase Inc., USA) speichert Konten, Termine, Bewertungen und Chat-Nachrichten. Die Datenbank liegt in einem Rechenzentrum in der EU (Frankfurt). Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung inkl. EU-Standardvertragsklauseln.</p>'+
  '<p><b>Netlify</b> (Netlify Inc., USA) hostet diese Website. Beim Aufruf werden technisch notwendige Daten (z. B. IP-Adresse, Zeitpunkt) verarbeitet (Art. 6 Abs. 1 lit. f DSGVO). Auch hier gelten EU-Standardvertragsklauseln.</p>'+
  '<p>Schriftarten werden direkt von dieser Seite geladen, nicht von Google. Es gibt keine Werbe- oder Tracking-Cookies. Für die Anmeldung wird nur ein technisch notwendiger Eintrag im Speicher deines Browsers abgelegt.</p>'+
  '<p>Links zu Instagram oder WhatsApp führen zu den Diensten von Meta; erst beim Anklicken werden dort Daten verarbeitet.</p>'+
- '<h3>5. Speicherdauer</h3><p>Deine Kontodaten und Chat-Nachrichten speichere ich, bis du dein Konto löschst. Vergangene Termine lösche ich regelmäßig, spätestens nach 12 Monaten.</p>'+
+ '<h3>5. Speicherdauer</h3><p>Deine Kontodaten, Chat-Nachrichten und dein Profilbild speichere ich, bis du dein Konto löschst oder das Bild entfernst. Vergangene Termine lösche ich regelmäßig, spätestens nach 12 Monaten.</p>'+
  '<h3>6. Deine Rechte</h3><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Dein Konto kannst du jederzeit selbst unter „Mein Konto → Konto löschen“ löschen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>';
  openD($('legal'));
 }
@@ -672,7 +765,7 @@ function fmtShort(ts){var d=new Date(ts),n=new Date();return d.toDateString()===
 function isUnreadForMe(m){return !m.read_at&&(isAdmin?!m.from_admin:m.from_admin)}
 async function loadMsgs(){
  if(!sb||!session||!profile){msgs=[];renderChat();return}
- var r=await sb.from('messages').select('id,customer_id,from_admin,body,created_at,read_at,profiles(name,phone)').order('created_at',{ascending:true}).limit(1000);
+ var r=await sb.from('messages').select('id,customer_id,from_admin,body,created_at,read_at,profiles(name,phone,avatar_v)').order('created_at',{ascending:true}).limit(1000);
  if(!r.error)msgs=r.data||[];
  renderChat();
 }
@@ -705,7 +798,7 @@ function renderChatList(){
  if(!list.length){box.appendChild(el('p','sub','Noch keine Nachrichten. Wenn dir ein Kunde schreibt, erscheint er hier.'));return}
  list.forEach(function(c){
   var b=el('button','ci'+(c.unread?' new':''));b.type='button';
-  b.appendChild(el('span','av',(c.p.name||'?').trim().charAt(0).toUpperCase()));
+  b.appendChild(avatar(c.p.name,c.id,c.p.avatar_v));
   var mid=el('span','mid');mid.appendChild(el('b',null,c.p.name||'Kunde'));mid.appendChild(el('span','last',(c.last.from_admin?'Du: ':'')+c.last.body));b.appendChild(mid);
   var meta=el('span','meta');meta.appendChild(el('span',null,fmtShort(c.last.created_at)));if(c.unread)meta.appendChild(el('span','udot',String(c.unread)));b.appendChild(meta);
   b.onclick=function(){openChatWith(c.id,c.p)};box.appendChild(b);
@@ -716,13 +809,14 @@ function renderChat(){
  var inn=!!(session&&profile),listMode=inn&&isAdmin&&!chatWith;
  $('chatOut').hidden=inn;$('chatList').hidden=!listMode;$('thread').hidden=!inn||listMode;$('composer').hidden=!inn||listMode;$('chatBack').hidden=!(inn&&isAdmin&&chatWith);
  var sub=$('chatSub');sub.textContent='';
+ if(!inn||listMode)setAv('chatAv',null);
  if(!inn){$('chatTitle').textContent='Chat mit Anas';return}
  if(listMode){$('chatTitle').textContent='Chats';renderChatList();return}
  var cid=isAdmin?chatWith:session.user.id,th=msgs.filter(function(m){return m.customer_id===cid});
  if(isAdmin){
-  var p=(th[0]&&th[0].profiles)||chatProfile||{};$('chatTitle').textContent=p.name||'Kunde';
+  var p=(th[0]&&th[0].profiles)||chatProfile||{};$('chatTitle').textContent=p.name||'Kunde';setAv('chatAv',avatar(p.name,cid,p.avatar_v,'sm'));
   if(p.phone){var a=el('a',null,p.phone);a.href='tel:'+p.phone;a.style.color='var(--gold)';sub.appendChild(a)}
- }else{$('chatTitle').textContent='Chat mit Anas';sub.textContent='Ich antworte so schnell ich kann.'}
+ }else{$('chatTitle').textContent='Chat mit Anas';sub.textContent='Ich antworte so schnell ich kann.';setAv('chatAv',owner?avatar(owner.name,owner.id,owner.avatar_v,'sm'):null)}
  var box=$('thread'),atBottom=(window.innerHeight+window.scrollY)>=document.body.scrollHeight-80,had=box.childElementCount;
  box.textContent='';
  if(!th.length)box.appendChild(el('p','sub',isAdmin?'Noch keine Nachrichten. Schreib die erste!':'Noch keine Nachrichten. Schreib mir, wenn du Fragen hast – z. B. zu deinem Termin.'));
