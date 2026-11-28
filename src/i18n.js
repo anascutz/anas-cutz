@@ -41,6 +41,7 @@ var EN={
 // Konto
 'Mein Konto':'My account','Meine Termine':'My appointments','Keine offenen Termine.':'No upcoming appointments.','STORNIEREN':'CANCEL',
 'Termin wirklich stornieren?':'Really cancel this appointment?','ABMELDEN':'LOG OUT','KONTO LÖSCHEN':'DELETE ACCOUNT',
+'Verbinde … Du bleibst angemeldet, sobald die Internetverbindung steht.':'Connecting … You’ll stay logged in as soon as the internet connection is back.',
 'Melde dich an, um Termine zu buchen, deine Termine zu sehen oder eine Bewertung abzugeben.':'Log in to book appointments, see your appointments or leave a review.',
 'ANMELDEN':'LOG IN','REGISTRIEREN':'SIGN UP','PROFILBILD HINZUFÜGEN':'ADD PROFILE PICTURE','BILD ÄNDERN':'CHANGE PICTURE','ENTFERNEN':'REMOVE',
 'Profilbild entfernen?':'Remove profile picture?','Benachrichtigungen':'Notifications',

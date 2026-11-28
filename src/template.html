@@ -255,7 +255,8 @@ details[open] .mmore{transform:rotate(180deg)}
 <section class="page" id="p-konto" hidden>
 <h2>Mein Konto</h2>
 <div id="kout" class="card">
-<p class="sub" style="margin:0 0 12px">Melde dich an, um Termine zu buchen, deine Termine zu sehen oder eine Bewertung abzugeben.</p>
+<p class="sub" id="kConn" hidden style="margin:0">Verbinde … Du bleibst angemeldet, sobald die Internetverbindung steht.</p>
+<p class="sub" id="kOutTxt" style="margin:0 0 12px">Melde dich an, um Termine zu buchen, deine Termine zu sehen oder eine Bewertung abzugeben.</p>
 <div class="acts"><button class="btn sm" type="button" id="kLogin">ANMELDEN</button><button class="btn sm ghost" type="button" id="kReg">REGISTRIEREN</button></div>
 </div>
 <div id="kin" hidden>
@@ -453,8 +454,29 @@ async function loadPublic(){
  if(chosen)chosen=slots.find(function(s){return s.id===chosen.id&&!s.booked})||null;
  renderSvcs();renderSlots();renderReviews();
 }
+/* ---------------- Angemeldet bleiben ----------------
+   Wenn beim Öffnen der App kurz kein Internet da ist, kann die Anmeldung nicht
+   verlängert werden. Sie bleibt aber auf dem Handy gespeichert: dann zeigen wir
+   „Verbinde …“ und versuchen es automatisch erneut. */
+var connecting=false,reconnT=null,reconnN=0;
+var SB_KEY='sb-'+String(SUPABASE_URL).replace(/^https?:\/\//,'').split('.')[0]+'-auth-token';
+function hasStoredSession(){try{var s=JSON.parse(localStorage.getItem(SB_KEY));return !!(s&&(s.refresh_token||(s.currentSession&&s.currentSession.refresh_token)))}catch(e){return false}}
+function scheduleReconnect(){clearTimeout(reconnT);var d=[1000,2000,4000,8000,15000,30000][Math.min(reconnN++,5)];reconnT=setTimeout(tryReconnect,d)}
+async function tryReconnect(){
+ clearTimeout(reconnT);if(!sb)return;
+ if(hasStoredSession()&&!connecting){connecting=true;renderAcct()}
+ try{var g=await sb.auth.getSession();if(g.data&&g.data.session){session=g.data.session;await refresh();return}}catch(e){}
+ if(hasStoredSession()){connecting=true;renderAcct();scheduleReconnect()}else if(connecting){connecting=false;renderAcct()}
+}
+function onResume(){if(!sb)return;if(!session||!profile){reconnN=0;tryReconnect()}else sb.auth.getSession().then(function(g){if(!(g.data&&g.data.session)&&hasStoredSession()){session=null;profile=null;tryReconnect()}},function(){})}
+window.addEventListener('online',onResume);
+window.addEventListener('pageshow',function(e){if(e.persisted)onResume()});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')onResume()});
+
 async function loadUser(){
  profile=null;isAdmin=false;myBookings=[];
+ if(!session&&hasStoredSession()){connecting=true;scheduleReconnect()}
+ else if(!session)connecting=false;
  if(session){
   var uid=session.user.id;
   var r=await Promise.all([
@@ -463,6 +485,7 @@ async function loadUser(){
    sb.from('bookings').select('id,service,price,minutes,slots(day,time)').eq('user_id',uid)
   ]);
   profile=r[0].data;
+  if(!profile&&(r[0].error||hasStoredSession())){connecting=true;scheduleReconnect()}else{connecting=false;reconnN=0}
   if(profile&&profile.lang!==undefined&&profile.lang!==LANG){profile.lang=LANG;sb.from('profiles').update({lang:LANG}).eq('id',uid).then(function(){},function(){})}
   /* Sprache für Push-Benachrichtigungen im Profil merken */isAdmin=!!r[1].data;myBookings=(r[2].data||[]).filter(function(b){return b.slots});
  }
@@ -545,6 +568,7 @@ function renderSec(){
 function renderAcct(){
  var inn=!!(session&&profile);
  $('kout').hidden=inn;$('kin').hidden=!inn;
+ $('kConn').hidden=!connecting;$('kOutTxt').hidden=connecting;$('kLogin').parentNode.hidden=connecting;
  $('t-admin').hidden=!isAdmin;
  var h=$('hello');h.hidden=!inn;if(inn)h.textContent='Hallo '+profile.name+(isAdmin?' (Admin)':'')+' 👋';
  if(inn)renderMe();
@@ -1079,6 +1103,7 @@ renderGallery();renderPick();showPage((location.hash.slice(1)||'start'),true);
   if(ev==='PASSWORD_RECOVERY'){openD($('pwdlg'))}
   if(changed)setTimeout(refresh,0);
  });
+ if(hasStoredSession()){connecting=true;renderAcct()}
  var g=await sb.auth.getSession();session=g.data.session;
  await refresh();
 })();
