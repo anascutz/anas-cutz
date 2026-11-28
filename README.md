@@ -4,7 +4,7 @@ Website von Anas Cutz – Barber in Düsseldorf: **https://anascutz.github.io/an
 
 - `index.html` – die fertige Website (wird aus `src/` gebaut, nicht direkt bearbeiten)
 - `src/` – Vorlage, Bilder, Bau-Skript (`cd src && npm install && python3 build.py`), Test-Nachbau von Supabase
-- `supabase/` – Datenbank-Code (in dieser Reihenfolge eingerichtet: setup, chat, bewertung-nach-termin, mitglieder-profilbild, mitgliederzahl) und der Push-Versanddienst
+- `supabase/` – Datenbank-Code (in dieser Reihenfolge eingerichtet: setup, chat, bewertung-nach-termin, mitglieder-profilbild, mitgliederzahl, push, erinnerung) und der Push-Versanddienst
 - `sw.js`, `manifest.webmanifest`, `icons/` – Web-App (installierbar, Offline, Push)
 
 Push-Benachrichtigungen: eingerichtet, siehe `supabase/PUSH-EINRICHTEN.md`

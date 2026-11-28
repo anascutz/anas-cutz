@@ -896,7 +896,7 @@ async function savePush(s){var j=s.toJSON();var r=await sb.rpc('save_push_subscr
 async function renderPush(){
  var t=$('pushTxt'),a=$('pushActs');a.textContent='';
  t.parentNode.hidden=/^HIER_/.test(VAPID_PUBLIC);if(t.parentNode.hidden)return;
- var who=isAdmin?'bei neuen Buchungen, Stornierungen und Chat-Nachrichten':'wenn ich dir im Chat antworte oder sich etwas an deinem Termin ändert';
+ var who=isAdmin?'bei neuen Buchungen, Stornierungen und Chat-Nachrichten':'wenn ich dir im Chat antworte, einen Tag vor deinem Termin oder wenn sich etwas an deinem Termin ändert';
  if(!pushSupported()){t.textContent=IS_IOS&&!IS_STANDALONE?'Auf dem iPhone gehen Benachrichtigungen nur in der installierten App: In Safari auf Teilen → „Zum Home-Bildschirm“ tippen und die App dann über das AC-Icon öffnen.':'Dein Browser unterstützt leider keine Benachrichtigungen.';return}
  if(Notification.permission==='denied'){t.textContent='Du hast Benachrichtigungen blockiert. Erlaube sie in den Einstellungen deines Handys für Anas Cutz.';return}
  var s=null;try{s=await pushSub()}catch(e){}
