@@ -101,6 +101,24 @@ dialog h2{margin:0 0 8px;color:var(--txt)}
 .admin{border-color:var(--gold)}
 footer{text-align:center;color:#8E78B8;font-size:18px;margin-top:40px}
 footer a,footer button{color:var(--gold)}
+.burger{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,calc(50% - 308px));z-index:30;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:rgba(20,8,41,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 18px rgba(168,85,247,.45)}
+.burger svg,.mi svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+dialog.drawer{position:fixed;inset:0 0 0 auto;margin:0;height:100%;max-height:100%;width:min(88vw,400px);max-width:none;border:0;border-left:2px solid var(--line);border-radius:24px 0 0 24px;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));background:#0E0520;box-shadow:-10px 0 40px rgba(0,0,0,.6)}
+dialog.drawer[open]{animation:slidein .22s ease-out}
+@keyframes slidein{from{transform:translateX(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){dialog.drawer[open]{animation:none}}
+.dhead{display:flex;align-items:center;min-height:44px}
+.dhead .x{margin-left:auto;align-self:center}
+.drawer h2{margin:8px 0 16px;color:var(--txt);font-size:40px}
+.mgroup{background:var(--card);border:2px solid #2A1150;border-radius:18px;margin-bottom:14px;overflow:hidden}
+.mi{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:0 16px;background:none;border:0;border-bottom:1px solid #2A1150;color:var(--txt);font:600 21px 'Barlow Condensed',sans-serif;text-align:left;cursor:pointer}
+.mgroup .mi:last-child{border-bottom:0}
+button.card.mi{border:3px solid var(--line);border-radius:18px;padding:0 18px}
+.mi .mt{flex:1}
+.mi .chev{color:var(--soft);font-size:26px;line-height:1}
+.mi:active{background:#1E0B3D}
+#secBox label{display:block;margin-top:12px}
+#secBox b{display:block}
 .page h2:first-child{margin-top:4px}
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 20px),560px);display:flex;gap:4px;background:rgba(20,8,41,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:2px solid var(--line);border-radius:30px;padding:6px;box-shadow:0 0 30px rgba(168,85,247,.45);z-index:40}
 .tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:0;border-radius:24px;background:transparent;color:#B9A3E0;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.3px;cursor:pointer;padding:4px 2px}
@@ -244,7 +262,7 @@ details[open] .mmore{transform:rotate(180deg)}
 <div class="card"><div class="mehead"><span id="meAv"></span><div id="meinfo" class="sub"></div></div>
 <div class="acts"><label class="btn sm" for="avFile" id="avLabel">PROFILBILD HINZUFÜGEN</label><button class="btn sm ghost" type="button" id="avDel" hidden>ENTFERNEN</button></div>
 <input type="file" id="avFile" accept="image/*" hidden></div>
-<div class="card" style="margin-top:14px"><b>🔔 Benachrichtigungen</b><p class="sub small" id="pushTxt" style="margin:6px 0 0">…</p><div class="acts" id="pushActs"></div></div>
+<button type="button" class="card mi" style="margin-top:14px" data-menu="notif"><span>🔔</span><span class="mt">Benachrichtigungen</span><span class="chev">›</span></button>
 <h2>Meine Termine</h2>
 <div class="card" id="mybook"></div>
 <div class="acts" style="margin-top:18px">
@@ -279,6 +297,26 @@ details[open] .mmore{transform:rotate(180deg)}
 </section>
 </main>
 <nav class="tabbar" aria-label="Navigation"><button type="button" class="tab" data-go="start" id="t-start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Start</button><button type="button" class="tab" data-go="buchen" id="t-buchen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>Buchen</button><button type="button" class="tab" data-go="chat" id="t-chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>Chat</button><button type="button" class="tab" data-go="konto" id="t-konto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Konto</button><button type="button" class="tab" data-go="admin" id="t-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Verwaltung</button></nav>
+
+<!-- ============ Menü / Einstellungen ============ -->
+<button type="button" class="burger" id="burger" aria-label="Einstellungen öffnen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="menu" class="drawer" aria-labelledby="menuTitle">
+<div class="dhead"><button type="button" class="lnk" id="menuBack" hidden>‹ Einstellungen</button><button type="button" class="x" id="menuX" aria-label="Schließen">✕</button></div>
+<section data-view="main">
+<h2 id="menuTitle">Einstellungen</h2>
+<div class="mgroup"><button type="button" class="mi" data-menu="notif"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="mt">Benachrichtigungen</span><span class="chev">›</span></button><button type="button" class="mi" data-menu="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg><span class="mt">App-Sprache</span><span class="chev">›</span></button></div>
+<div class="mgroup"><button type="button" class="mi" data-menu="feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span class="mt">Feedback geben</span><span class="chev">›</span></button><button type="button" class="mi" data-menu="problem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg><span class="mt">Problem melden</span><span class="chev">›</span></button></div>
+<div class="mgroup"><button type="button" class="mi" data-menu="security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span class="mt">Sicherheit</span><span class="chev">›</span></button><button type="button" class="mi" data-menu="legal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="mt">Rechtliches</span><span class="chev">›</span></button></div>
+<div class="mgroup" id="mOut"><button type="button" class="mi" data-menu="logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></svg><span class="mt">Abmelden</span><span class="chev">›</span></button></div>
+<div class="mgroup" id="mIn" hidden><button type="button" class="mi" id="mLogin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="mt">Anmelden / Registrieren</span><span class="chev">›</span></button></div>
+</section>
+<section data-view="notif" hidden><h2>Benachrichtigungen</h2><div class="card"><p class="sub small" id="pushTxt" style="margin:0">…</p><div class="acts" id="pushActs"></div></div></section>
+<section data-view="lang" hidden><h2>App-Sprache</h2><div class="mgroup"><button type="button" class="mi" aria-pressed="true"><span class="mt">Deutsch</span><span class="chev" style="color:var(--gold)">✓</span></button></div><p class="sub small">Die App ist aktuell auf Deutsch verfügbar.</p></section>
+<section data-view="feedback" hidden><h2>Feedback geben</h2><div id="fbBox"></div></section>
+<section data-view="problem" hidden><h2>Problem melden</h2><div id="pbBox"></div></section>
+<section data-view="security" hidden><h2>Sicherheit</h2><div id="secBox"></div></section>
+<section data-view="legal" hidden><h2>Rechtliches</h2><div class="mgroup"><button type="button" class="mi" data-legal="imp"><span class="mt">Impressum</span><span class="chev">›</span></button><button type="button" class="mi" data-legal="ds"><span class="mt">Datenschutzerklärung</span><span class="chev">›</span></button></div></section>
+</dialog>
 
 <!-- ============ Anmelden / Registrieren ============ -->
 <dialog id="dlg" aria-labelledby="dlgt">
@@ -432,6 +470,72 @@ async function loadUser(){
 async function refresh(){await loadPublic();await loadUser()}
 
 /* ---------------- Konto-Leiste ---------------- */
+/* ---------------- Menü ---------------- */
+var menuView='main';
+function menuShow(v){
+ menuView=v;[].forEach.call($('menu').querySelectorAll('[data-view]'),function(sec){sec.hidden=sec.getAttribute('data-view')!==v});
+ $('menuBack').hidden=v==='main';
+ if(v==='notif')renderPush();
+ if(v==='feedback')renderFb('fbBox','💡 Feedback','Was gefällt dir, was kann ich besser machen?','FEEDBACK SENDEN');
+ if(v==='problem')renderFb('pbBox','⚠️ Problem','Was funktioniert nicht? Beschreib kurz, was du gemacht hast und was passiert ist.','PROBLEM MELDEN');
+ if(v==='security')renderSec();
+ $('menu').scrollTop=0;
+}
+function openMenu(v){var inn=!!(session&&profile);$('mOut').hidden=!inn;$('mIn').hidden=inn;menuShow(v||'main');openD($('menu'))}
+function closeMenu(){closeD($('menu'))}
+$('burger').onclick=function(){openMenu()};
+$('menuX').onclick=closeMenu;
+$('menuBack').onclick=function(){menuShow('main')};
+$('menu').addEventListener('click',function(e){if(e.target===$('menu'))closeMenu()});
+$('mLogin').onclick=function(){closeMenu();openLogin(null)};
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-menu]');if(!b)return;var v=b.getAttribute('data-menu');
+ if(v==='logout'){closeMenu();$('logout').click();return}
+ if($('menu').open)menuShow(v);else openMenu(v);
+});
+function needLogin(box,txt){box.textContent='';var c=el('div','card');c.appendChild(el('p','sub small',txt));var a=el('div','acts');a.appendChild(btn('ANMELDEN','',function(){closeMenu();openLogin(null);setMode('log')}));c.appendChild(a);box.appendChild(c)}
+function deviceInfo(){return (IS_IOS?'iPhone':IS_ANDROID?'Android':'Computer')+(IS_INAPP?', In-App-Browser':IS_SAMSUNG?', Samsung Internet':IS_FIREFOX?', Firefox':'')+(IS_STANDALONE?', App installiert':', Browser')}
+function renderFb(id,prefix,ph,label){
+ var box=$(id);box.textContent='';
+ if(isAdmin){var c=el('div','card');c.appendChild(el('p','sub small','Feedback und Problem-Meldungen deiner Kunden landen bei dir im Chat – markiert mit 💡 bzw. ⚠️.'));box.appendChild(c);return}
+ if(!(session&&profile))return needLogin(box,'Melde dich an, damit ich dir antworten kann.');
+ var c=el('div','card'),ta=el('textarea');ta.rows=5;ta.maxLength=800;ta.placeholder=ph;ta.setAttribute('aria-label',ph);c.appendChild(ta);
+ var ok=el('p','sub small');ok.hidden=true;
+ c.appendChild(btn(label,'',async function(){
+  var t=ta.value.trim();if(!t)return showErr('Bitte schreib kurz etwas.');
+  var body=prefix+': '+t+(prefix.indexOf('Problem')>-1?'\n('+deviceInfo()+')':'');
+  var r=await sb.from('messages').insert({customer_id:session.user.id,from_admin:false,body:body.slice(0,1000)});
+  if(r.error)return showErr(errText(r.error));
+  ta.value='';ok.textContent='Danke! Deine Nachricht ist bei mir angekommen. Meine Antwort findest du im Chat.';ok.hidden=false;loadMsgs();
+ }));
+ c.appendChild(ok);box.appendChild(c);
+}
+function renderSec(){
+ var box=$('secBox');box.textContent='';
+ if(!(session&&profile))return needLogin(box,'Melde dich an, um dein Passwort und dein Konto zu verwalten.');
+ var c=el('div','card');c.appendChild(el('b',null,'Passwort ändern'));
+ var l1=el('label',null,'Neues Passwort (mind. 8 Zeichen)'),p1=el('input');p1.type='password';p1.autocomplete='new-password';p1.maxLength=72;p1.id='np1';l1.htmlFor='np1';
+ var l2=el('label',null,'Neues Passwort wiederholen'),p2=el('input');p2.type='password';p2.autocomplete='new-password';p2.maxLength=72;p2.id='np2';l2.htmlFor='np2';
+ [l1,p1,l2,p2].forEach(function(x){c.appendChild(x)});
+ var ok=el('p','sub small');ok.hidden=true;
+ c.appendChild(btn('PASSWORT SPEICHERN','',async function(){
+  if(p1.value.length<8)return showErr('Das Passwort braucht mindestens 8 Zeichen.');
+  if(p1.value!==p2.value)return showErr('Die beiden Passwörter sind nicht gleich.');
+  var r=await sb.auth.updateUser({password:p1.value});if(r.error)return showErr(errText(r.error));
+  p1.value=p2.value='';ok.textContent='Passwort geändert ✅';ok.hidden=false;
+ }));c.appendChild(ok);box.appendChild(c);
+ var c2=el('div','card');c2.style.marginTop='14px';c2.appendChild(el('b',null,'Angemeldete Geräte'));
+ c2.appendChild(el('p','sub small','Meldet dich auf allen Handys und Computern ab, z. B. wenn du ein Gerät verloren hast.'));
+ var a2=el('div','acts');a2.appendChild(btn('ÜBERALL ABMELDEN','ghost',async function(){
+  if(!confirm('Auf allen Geräten abmelden?'))return;
+  await pushOff();try{await sb.auth.signOut({scope:'global'})}catch(e){await sb.auth.signOut()}
+  session=null;chatWith=null;closeMenu();await refresh();showPage('start');
+ }));c2.appendChild(a2);box.appendChild(c2);
+ var c3=el('div','card');c3.style.marginTop='14px';c3.appendChild(el('b',null,'Konto löschen'));
+ c3.appendChild(el('p','sub small','Löscht dein Konto mit allen Terminen, Nachrichten, deiner Bewertung und deinem Profilbild. Das kann man nicht rückgängig machen.'));
+ var a3=el('div','acts');a3.appendChild(btn('KONTO LÖSCHEN','danger',function(){closeMenu();$('delacc').click()}));c3.appendChild(a3);box.appendChild(c3);
+}
+
 function renderAcct(){
  var inn=!!(session&&profile);
  $('kout').hidden=inn;$('kin').hidden=!inn;
@@ -913,6 +1017,7 @@ async function renderPush(){
  var t=$('pushTxt'),a=$('pushActs');a.textContent='';
  t.parentNode.hidden=/^HIER_/.test(VAPID_PUBLIC);if(t.parentNode.hidden)return;
  var who=isAdmin?'bei neuen Buchungen, Stornierungen und Chat-Nachrichten':'wenn ich dir im Chat antworte, einen Tag vor deinem Termin oder wenn sich etwas an deinem Termin ändert';
+ if(!(session&&profile)){t.textContent='Melde dich an, um Benachrichtigungen zu aktivieren.';a.appendChild(btn('ANMELDEN','',function(){closeMenu();openLogin(null);setMode('log')}));return}
  if(IS_INAPP){t.innerHTML=INAPP_TXT;return}
  if(!pushSupported()){t.textContent=IS_IOS&&!IS_STANDALONE?'Auf dem iPhone gehen Benachrichtigungen nur in der installierten App: Auf Teilen → „Zum Home-Bildschirm“ tippen und die App dann über das AC-Icon öffnen.':'Dein Browser unterstützt leider keine Benachrichtigungen. Probier es in Chrome, Safari, Firefox oder Samsung Internet.';return}
  if(Notification.permission==='denied'){t.textContent='Du hast Benachrichtigungen blockiert. Erlaube sie in den Einstellungen deines Handys für Anas Cutz.';return}
