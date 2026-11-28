@@ -244,6 +244,7 @@ details[open] .mmore{transform:rotate(180deg)}
 <div class="card"><div class="mehead"><span id="meAv"></span><div id="meinfo" class="sub"></div></div>
 <div class="acts"><label class="btn sm" for="avFile" id="avLabel">PROFILBILD HINZUFÜGEN</label><button class="btn sm ghost" type="button" id="avDel" hidden>ENTFERNEN</button></div>
 <input type="file" id="avFile" accept="image/*" hidden></div>
+<div class="card" style="margin-top:14px"><b>🔔 Benachrichtigungen</b><p class="sub small" id="pushTxt" style="margin:6px 0 0">…</p><div class="acts" id="pushActs"></div></div>
 <h2>Meine Termine</h2>
 <div class="card" id="mybook"></div>
 <div class="acts" style="margin-top:18px">
@@ -335,6 +336,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 // Aus Supabase: Project Settings -> API  ("Project URL" und "anon public" Key)
 var SUPABASE_URL = 'https://grnpodeijxjksjqhpjcj.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_87Zn_pf4rx-Riap80spacw_Xa4JFFyA';
+// Öffentlicher Schlüssel für Push-Benachrichtigungen (darf öffentlich sein)
+var VAPID_PUBLIC = 'HIER_VAPID_PUBLIC';
 
 // Für Impressum & Datenschutz (in Deutschland Pflicht)
 var IMPRESSUM = {
@@ -432,7 +435,7 @@ async function loadUser(){
  }
  renderAcct();renderSummary();renderReviews();
  if(isAdmin&&location.hash==='#admin'&&curPage!=='admin')showPage('admin',true);
- var u=session&&session.user.id;if(u!==chatUid){chatUid=u;chatWith=null;subscribeChat()}
+ var u=session&&session.user.id;if(u!==chatUid){chatUid=u;chatWith=null;subscribeChat();syncPush()}
  loadMsgs();
  if(isAdmin)loadAdmin();
 }
@@ -599,6 +602,7 @@ $('pwf').onsubmit=async function(ev){
 function renderMe(){
  setAv('meAv',avatar(profile.name,profile.id,profile.avatar_v,'md'));
  $('avLabel').textContent=profile.avatar_v?'BILD ÄNDERN':'PROFILBILD HINZUFÜGEN';$('avDel').hidden=!profile.avatar_v;
+ renderPush();
  var i=$('meinfo');i.textContent='';
  i.appendChild(el('div',null,profile.name));i.appendChild(el('div',null,profile.phone));i.appendChild(el('div',null,profile.email));
  var box=$('mybook');box.textContent='';
@@ -618,7 +622,7 @@ function renderMe(){
   box.appendChild(r);
  });
  }
-$('logout').onclick=async function(){await sb.auth.signOut();session=null;chatWith=null;$('done').hidden=true;await refresh();showPage('start')};
+$('logout').onclick=async function(){await pushOff();await sb.auth.signOut();session=null;chatWith=null;$('done').hidden=true;await refresh();showPage('start')};
 function avErr(e){
  if(e instanceof Event||(e&&e.message==='decode'))return 'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).';
  var m=String((e&&(e.message||e.error||e.statusCode))||e||'');
@@ -659,6 +663,7 @@ $('avDel').onclick=async function(){
 $('delacc').onclick=async function(){
  if(!confirm('Konto wirklich löschen? Deine Termine und Bewertung werden auch gelöscht. Das kann man nicht rückgängig machen.'))return;
  try{await sb.storage.from('avatars').remove([session.user.id+'/avatar.jpg'])}catch(e){}
+ await pushOff();
  var r=await sb.rpc('delete_my_account');
  if(r.error)return alert(errText(r.error));
  await sb.auth.signOut();session=null;await refresh();showPage('start');
@@ -761,7 +766,7 @@ function openLegal(which){
  '<h3>Verbraucherstreitbeilegung</h3><p>Ich bin nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>'
  :
  '<h3>1. Verantwortlicher</h3><p>'+adr+'<br>'+kontakt+'</p>'+
- '<h3>2. Welche Daten ich speichere</h3><p>Wenn du ein Konto anlegst: Name, Telefonnummer, E-Mail-Adresse und ein verschlüsseltes Passwort. Wenn du buchst: gewählter Service, Datum und Uhrzeit. Wenn du bewertest: Sterne, Text und dein Name (der Name wird nach Freischaltung öffentlich angezeigt). Wenn du mir im Chat schreibst: deine Nachrichten und wann sie gelesen wurden. Wenn du ein Profilbild hochlädst: das Bild, verkleinert auf 320 × 320 Pixel (dabei werden Zusatzdaten wie der Aufnahmeort entfernt). Das Bild ist über einen nicht veröffentlichten Link abrufbar und wird mir im Chat und in meiner Mitgliederliste angezeigt.</p>'+
+ '<h3>2. Welche Daten ich speichere</h3><p>Wenn du ein Konto anlegst: Name, Telefonnummer, E-Mail-Adresse und ein verschlüsseltes Passwort. Wenn du buchst: gewählter Service, Datum und Uhrzeit. Wenn du bewertest: Sterne, Text und dein Name (der Name wird nach Freischaltung öffentlich angezeigt). Wenn du mir im Chat schreibst: deine Nachrichten und wann sie gelesen wurden. Wenn du Benachrichtigungen aktivierst: eine technische Geräte-Adresse deines Browsers bzw. Handys, über die Apple, Google oder Mozilla dir die Benachrichtigung zustellen (der Inhalt ist dabei verschlüsselt). Wenn du ein Profilbild hochlädst: das Bild, verkleinert auf 320 × 320 Pixel (dabei werden Zusatzdaten wie der Aufnahmeort entfernt). Das Bild ist über einen nicht veröffentlichten Link abrufbar und wird mir im Chat und in meiner Mitgliederliste angezeigt.</p>'+
  '<h3>3. Zweck und Rechtsgrundlage</h3><p>Die Daten nutze ich nur, um deine Termine zu verwalten, deine Chat-Nachrichten zu beantworten und dich bei Fragen zum Termin zu kontaktieren (Art. 6 Abs. 1 lit. b DSGVO – Vertrag bzw. Vertragsanbahnung). Bewertungen veröffentliche ich auf Grundlage deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Ich gebe deine Daten nicht an Dritte für Werbung weiter.</p>'+
  '<h3>4. Dienstleister</h3><p><b>Supabase</b> (Supabase Inc., USA) speichert Konten, Termine, Bewertungen und Chat-Nachrichten. Die Datenbank liegt in einem Rechenzentrum in der EU (Frankfurt). Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung inkl. EU-Standardvertragsklauseln.</p>'+
  '<p><b>Netlify</b> (Netlify Inc., USA) hostet diese Website. Beim Aufruf werden technisch notwendige Daten (z. B. IP-Adresse, Zeitpunkt) verarbeitet (Art. 6 Abs. 1 lit. f DSGVO). Auch hier gelten EU-Standardvertragsklauseln.</p>'+
@@ -890,6 +895,44 @@ document.addEventListener('click',function(e){var sc=e.target.closest('[data-scr
 window.addEventListener('popstate',function(){showPage(location.hash.slice(1)||'start',true)});
 $('kLogin').onclick=function(){openLogin(null);setMode('log')};
 $('kReg').onclick=function(){openLogin(null)};
+
+/* ---------------- Push-Benachrichtigungen ---------------- */
+var IS_IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var IS_STANDALONE=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+function u8(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+async function pushSub(){if(!('serviceWorker' in navigator))return null;var r=await navigator.serviceWorker.getRegistration();return r?await r.pushManager.getSubscription():null}
+async function savePush(s){var j=s.toJSON();var r=await sb.rpc('save_push_subscription',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(r.error)throw r.error}
+async function renderPush(){
+ var t=$('pushTxt'),a=$('pushActs');a.textContent='';
+ t.parentNode.hidden=/^HIER_/.test(VAPID_PUBLIC);if(t.parentNode.hidden)return;
+ var who=isAdmin?'bei neuen Buchungen, Stornierungen und Chat-Nachrichten':'wenn ich dir im Chat antworte oder sich etwas an deinem Termin ändert';
+ if(!pushSupported()){t.textContent=IS_IOS&&!IS_STANDALONE?'Auf dem iPhone gehen Benachrichtigungen nur in der installierten App: In Safari auf Teilen → „Zum Home-Bildschirm“ tippen und die App dann über das AC-Icon öffnen.':'Dein Browser unterstützt leider keine Benachrichtigungen.';return}
+ if(Notification.permission==='denied'){t.textContent='Du hast Benachrichtigungen blockiert. Erlaube sie in den Einstellungen deines Handys für Anas Cutz.';return}
+ var s=null;try{s=await pushSub()}catch(e){}
+ a.textContent='';
+ if(s&&Notification.permission==='granted'){
+  t.textContent='Benachrichtigungen sind an ✅ Du bekommst eine Nachricht, '+who+'.';
+  a.appendChild(btn('TEST SENDEN','',pushTest));a.appendChild(btn('AUSSCHALTEN','ghost',function(){pushOff().then(renderPush)}));
+ }else{
+  t.textContent='Bekomme eine Benachrichtigung aufs Handy, '+who+'.';
+  a.appendChild(btn('AKTIVIEREN','',pushOn));
+ }
+}
+async function pushOn(){
+ try{
+  var perm=await Notification.requestPermission();
+  if(perm!=='granted'){renderPush();return}
+  if(!(await navigator.serviceWorker.getRegistration()))await navigator.serviceWorker.register('sw.js');
+  var reg=await navigator.serviceWorker.ready;
+  var s=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC)}));
+  await savePush(s);
+ }catch(e){showErr('Benachrichtigungen konnten nicht aktiviert werden. ('+((e&&e.message)||e)+')',12000)}
+ renderPush();
+}
+async function pushOff(){try{var s=await pushSub();if(s){if(session)await sb.rpc('delete_push_subscription',{p_endpoint:s.endpoint});await s.unsubscribe()}}catch(e){}}
+async function pushTest(){var r=await sb.rpc('push_test');if(r.error)return showErr(errText(r.error));showErr('Test gesendet – die Benachrichtigung sollte gleich kommen.')}
+async function syncPush(){try{if(!session||!pushSupported()||Notification.permission!=='granted')return;var s=await pushSub();if(s)await savePush(s)}catch(e){}}
 
 /* ---------------- App installieren ---------------- */
 (function(){

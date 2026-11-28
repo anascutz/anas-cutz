@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anas Cutz – Termin buchen</title>
+<meta name="description" content="Anas Cutz – Barber. Termin online buchen, Preise und Bewertungen.">
+<meta name="theme-color" content="#07030F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Anas Cutz">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<style>
+@font-face{font-family:'Bebas Neue';font-weight:400;font-display:swap;src:url(data:font/woff2;base64,__F_BEBAS__) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:500;font-display:swap;src:url(data:font/woff2;base64,__F_B500__) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(data:font/woff2;base64,__F_B600__) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(data:font/woff2;base64,__F_B700__) format('woff2')}
+:root{color-scheme:dark;--bg:#07030F;--card:#140829;--line:#7B2FF7;--glow:#A855F7;--txt:#fff;--soft:#D9C2FF;--gold:#FFC93C;--ok:#7CE0A3;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 0,#3B1370 0,#12062A 40%,#07030F 100%) fixed,var(--bg);color:var(--txt);font:600 22px/1.3 'Barlow Condensed',sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 16px calc(130px + env(safe-area-inset-bottom,0px))}
+h1{font:400 64px/0.95 'Bebas Neue',sans-serif;letter-spacing:2px;margin:0;text-shadow:0 0 30px var(--glow)}
+h1 span{color:var(--glow)}
+h2{font:400 34px/1 'Bebas Neue',sans-serif;letter-spacing:2px;color:var(--soft);margin:34px 0 12px}
+h3{font:400 26px/1 'Bebas Neue',sans-serif;letter-spacing:2px;color:var(--gold);margin:22px 0 8px}
+.sub{color:var(--soft);margin:8px 0 0}
+.small{font-size:18px}
+.card{border:3px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 0 28px rgba(168,85,247,.4);padding:14px 18px}
+.svc{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;color:var(--txt);font:inherit;cursor:pointer;margin-bottom:12px;min-height:64px}
+.svc b{font:400 32px/1 'Bebas Neue',sans-serif;letter-spacing:2px;display:block}
+.svc i{font-style:normal;color:var(--soft);font-size:20px}
+.svc .p{font:400 48px/1 'Bebas Neue',sans-serif;color:#E4D2FF;flex:none}
+.sel{background:#3B1370;border-color:var(--gold)}
+.day{font-weight:700;letter-spacing:2px;color:var(--gold);margin:18px 0 8px;text-transform:uppercase}
+.slots{display:flex;flex-wrap:wrap;gap:10px}
+.slot{min-height:48px;min-width:92px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--txt);font:700 22px 'Barlow Condensed',sans-serif;cursor:pointer;padding:6px 12px}
+.slot small{display:block;font-size:15px;color:var(--soft);font-weight:600}
+.slot.on{background:var(--glow);color:#12062A;border-color:var(--gold)}
+.slot.on small{color:#12062A}
+.slot:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+input,textarea{width:100%;min-height:48px;margin:6px 0 12px;border-radius:12px;border:2px solid var(--line);background:#0C041A;color:var(--txt);font:600 22px 'Barlow Condensed',sans-serif;padding:8px 14px}
+label{color:var(--soft)}
+.btn{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--glow);color:#12062A;font:400 34px 'Bebas Neue',sans-serif;letter-spacing:3px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.sm{width:auto;min-height:44px;font-size:24px;padding:0 18px}
+.btn.ghost{background:transparent;color:var(--soft);border:2px solid var(--line)}
+.btn.danger{background:transparent;color:#FF8FA3;border:2px solid #FF8FA3}
+a.btn{display:inline-block;line-height:44px;text-decoration:none;text-align:center}
+.msg{border-radius:12px;padding:12px 16px;margin:14px 0;background:#2A0A4A;border:2px solid var(--gold)}
+.ok{border-color:var(--ok)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #3B1370;padding:10px 0}
+.row:last-child{border-bottom:0}
+.row .info{min-width:0;flex:1 1 220px}
+.row .info span{display:block;color:var(--soft);font-size:19px;overflow-wrap:anywhere}
+.row a{color:var(--gold)}
+[hidden]{display:none!important}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:18px;border:3px solid var(--line);box-shadow:0 0 28px rgba(168,85,247,.4);scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:center;display:block}
+.gal img.fit{object-fit:contain;background:#000}
+.dots{display:flex;justify-content:center;margin:6px 0 14px}
+.dot{width:28px;height:28px;border:0;background:transparent;padding:0;position:relative;cursor:pointer}
+.dot::after{content:'';position:absolute;inset:8px;border-radius:50%;background:#4C1D95}
+.dot.on::after{background:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.chip{border:2px solid var(--line);border-radius:999px;padding:6px 16px;background:var(--card);color:var(--soft)}
+.chip.gold{border-color:var(--gold);color:var(--gold)}
+.rev{margin-bottom:12px}.rev p{margin:8px 0 0;overflow-wrap:anywhere}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.st{color:var(--gold);letter-spacing:2px;flex:none}
+.tag{display:inline-block;font-size:16px;color:#12062A;background:var(--gold);border-radius:8px;padding:0 8px;margin-top:6px}
+.pick{display:flex;gap:6px;margin:8px 0 12px}
+.pick button{min-width:48px;min-height:48px;font-size:30px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:#8E78B8;cursor:pointer;padding:0}
+.pick button.on{color:var(--gold);border-color:var(--gold)}
+.install{margin-top:16px;border-color:var(--gold)}
+.ih{display:flex;align-items:center;gap:12px}
+.ih img{border-radius:14px;flex:none}
+.ih b{font:400 26px/1 'Bebas Neue',sans-serif;letter-spacing:1.5px}
+.x{margin-left:auto;align-self:flex-start;background:none;border:0;color:var(--soft);font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+.acct span{color:var(--soft)}.acct b{color:var(--txt)}
+.lnk{background:none;border:0;color:var(--gold);font:700 20px 'Barlow Condensed',sans-serif;cursor:pointer;text-decoration:underline;padding:8px 0;min-height:44px}
+dialog{width:min(94vw,460px);max-height:90vh;overflow:auto;border:3px solid var(--gold);border-radius:18px;background:var(--card);color:var(--txt);padding:20px;box-shadow:0 0 40px rgba(168,85,247,.6)}
+dialog.wide{width:min(94vw,640px)}
+dialog::backdrop{background:rgba(7,3,15,.85)}
+dialog h2{margin:0 0 8px;color:var(--txt)}
+.legal{font:500 18px/1.45 'Barlow Condensed',sans-serif;color:var(--soft)}
+.legal h3{font-size:22px;margin:18px 0 4px}
+.legal p{margin:6px 0}
+.todo{background:#FFC93C;color:#12062A;padding:0 4px;border-radius:4px}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tabs button{flex:1;min-height:44px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--soft);font:700 20px 'Barlow Condensed',sans-serif;cursor:pointer}
+.tabs button.on{background:var(--line);color:#fff}
+.ferr{color:var(--gold);margin:0 0 10px;font-size:19px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:18px;margin-bottom:14px}
+.chk input{width:24px;min-height:24px;height:24px;margin:2px 0 0;flex:none}
+.chk a{color:var(--gold)}
+.admin{border-color:var(--gold)}
+footer{text-align:center;color:#8E78B8;font-size:18px;margin-top:40px}
+footer a,footer button{color:var(--gold)}
+.page h2:first-child{margin-top:4px}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 20px),560px);display:flex;gap:4px;background:rgba(20,8,41,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:2px solid var(--line);border-radius:30px;padding:6px;box-shadow:0 0 30px rgba(168,85,247,.45);z-index:40}
+.tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:0;border-radius:24px;background:transparent;color:#B9A3E0;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.3px;cursor:pointer;padding:4px 2px}
+.tab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{background:#3B1370;color:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.tab.on svg{stroke:var(--gold)}
+.tab{position:relative}
+.badge{position:absolute;top:3px;left:calc(50% + 6px);min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#12062A;font:700 13px/20px 'Barlow Condensed',sans-serif;padding:0 5px}
+.stat{cursor:pointer;color:inherit;font:inherit}
+.thread{padding-bottom:8px}
+.bub{max-width:82%;width:fit-content;padding:10px 14px;border-radius:18px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap;font-weight:600;font-size:21px;line-height:1.3}
+.bub.me{margin-left:auto;background:var(--glow);color:#12062A;border-bottom-right-radius:6px}
+.bub.them{background:var(--card);border:2px solid var(--line);border-bottom-left-radius:6px}
+.bub time{display:block;font-size:14px;opacity:.75;margin-top:3px;text-align:right}
+.chatday{text-align:center;color:#8E78B8;font-size:16px;margin:16px 0 4px}
+.composer{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:flex-end;background:linear-gradient(rgba(7,3,15,0),#0B0418 30%);padding:14px 0 8px;z-index:5}
+.composer textarea{margin:0;min-height:52px;max-height:150px;resize:none;border-radius:26px;padding:12px 18px}
+.composer .btn{flex:none;min-height:52px;border-radius:26px}
+.ci{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid #3B1370;color:var(--txt);text-align:left;padding:12px 0;cursor:pointer;font:inherit;min-height:72px}
+.ci:last-child{border-bottom:0}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:400 28px/1 'Bebas Neue',sans-serif;background:var(--line);color:#fff;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.xl{width:92px;height:92px;font-size:46px;border:3px solid var(--gold);box-shadow:0 0 24px rgba(168,85,247,.55)}
+.av.md{width:64px;height:64px;font-size:34px;border:2px solid var(--gold)}
+.av.sm{width:44px;height:44px;font-size:24px}
+.brand{display:flex;align-items:center;gap:14px}
+#ownerAv:empty,#chatAv:empty{display:none}
+.mehead{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.chathead{display:flex;align-items:center;gap:12px;margin:4px 0 4px}
+.chathead h2{margin:0}
+label.btn{display:inline-flex;align-items:center;justify-content:center;color:#12062A}
+.msum{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px}
+.msum::-webkit-details-marker{display:none}
+.mcount{font:400 56px/1 'Bebas Neue',sans-serif;color:var(--gold)}
+.mlabel{font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:2px}
+.mmore{margin-left:auto;color:var(--soft);font-size:18px}
+details[open] .mmore{transform:rotate(180deg)}
+.mdet{padding:0 0 12px 64px;color:var(--soft);font-size:19px}
+.mdet a{color:var(--gold)}
+.ci .mid{min-width:0;flex:1}
+.ci .last{display:block;color:var(--soft);font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci.new .last{color:#fff}
+.ci .last.wrap{white-space:normal}
+.ci .meta{text-align:right;color:var(--soft);font-size:16px;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.udot{min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:#12062A;font-size:15px;text-align:center;line-height:22px;padding:0 6px}
+#err{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),560px);z-index:45;margin:0;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+.stats{display:flex;gap:10px;margin:16px 0}
+.stat{flex:1;min-width:0;text-align:center;padding:12px 4px}
+.stat b{display:block;font:400 40px/1 'Bebas Neue',sans-serif;color:var(--gold);letter-spacing:1px}
+.stat span{color:var(--soft);font-size:18px}
+.price{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #3B1370}
+.price:last-child{border-bottom:0}
+.price b{font-weight:700}.price span{color:#E4D2FF;font:400 28px/1 'Bebas Neue',sans-serif;flex:none}
+</style>
+</head>
+<body>
+<main>
+<div id="setup" class="msg" hidden>Die Website ist noch nicht mit Supabase verbunden. Trag oben im Code bei <b>SUPABASE_URL</b> und <b>SUPABASE_KEY</b> deine Daten ein.</div>
+<div id="err" class="msg" hidden role="alert"></div>
+
+<!-- ============ START ============ -->
+<section class="page" id="p-start">
+<div id="gal" class="gal" role="region" aria-label="Meine Haarschnitte"></div>
+<div id="dots" class="dots"></div>
+<div class="brand"><span id="ownerAv"></span><h1>ANAS <span>CUTZ</span></h1></div>
+<div class="chips"><span class="chip">18 Jahre</span><span class="chip">4 Jahre Erfahrung</span><span class="chip gold">★ Best Barber in Town</span></div>
+<p class="sub" id="hello" hidden></p>
+<p class="sub">Hi, ich bin Anas – Barber, 18 Jahre alt und seit 4 Jahren mit der Schere unterwegs. Sauber, präzise und mit Liebe zum Detail.</p>
+<div class="stats"><button type="button" class="card stat" data-scroll="bew"><b id="sRating">–</b><span>Bewertung</span></button><button type="button" class="card stat" data-scroll="bew"><b id="sCount">0</b><span>Bewertungen</span></button><div class="card stat"><b id="sMembers">–</b><span>Mitglieder</span></div></div>
+<button class="btn" type="button" data-go="buchen">TERMIN BUCHEN</button>
+<div id="install" class="card install" hidden>
+<div class="ih"><img src="icons/icon-192.png" alt="" width="56" height="56"><div><b>Hol dir die App</b><div class="sub small" style="margin:2px 0 0">Anas Cutz direkt auf deinem Homescreen</div></div>
+<button type="button" class="x" id="instX" aria-label="Hinweis schließen">✕</button></div>
+<p class="sub small" id="instIos" hidden style="margin:12px 0 0">Tippe in Safari unten auf <b>Teilen</b> <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-3px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> und dann auf <b>„Zum Home-Bildschirm“</b>.</p>
+<div class="acts" id="instBtnWrap" hidden><button class="btn sm" type="button" id="instBtn">APP INSTALLIEREN</button></div>
+</div>
+<h2>Preise</h2>
+<div class="card" id="prices"><p class="sub" style="margin:0">Lädt …</p></div>
+<h2 id="bew">Bewertungen</h2>
+<p class="sub" id="avg" style="margin-top:0"></p>
+<div class="card" id="revform" style="margin-top:14px">
+<b>Bewerte mich</b>
+<div class="pick" id="pick"></div>
+<label for="rt">Deine Bewertung (optional)</label><textarea id="rt" rows="3" maxlength="300"></textarea>
+<button class="btn" id="rbtn" type="button">BEWERTUNG ABSCHICKEN</button>
+</div>
+<div id="revmine" class="msg ok" hidden></div>
+<div id="revlock" class="card" hidden style="margin-top:14px"><b>Bewerte mich</b><p class="sub" id="revlocktxt" style="margin:8px 0 12px"></p><div class="acts" id="revlockacts"></div></div>
+<div id="revlist" style="margin-top:14px"></div>
+<footer>© Anas Cutz · <a href="https://instagram.com/Anas.cutz" rel="noopener">@Anas.cutz</a><br>
+<button class="lnk" type="button" data-legal="imp">Impressum</button> · <button class="lnk" type="button" data-legal="ds">Datenschutz</button></footer>
+</section>
+
+<!-- ============ BUCHEN ============ -->
+<section class="page" id="p-buchen" hidden>
+<h2>Termin buchen</h2>
+<p class="sub" style="margin-top:0">Wähle deinen Service und einen freien Slot.</p>
+<h2>1. Service</h2>
+<div id="svcs"><p class="sub">Lädt …</p></div>
+<h2>2. Slot</h2>
+<div id="slots"><p class="sub">Wähle zuerst einen Service.</p></div>
+<div id="form" hidden>
+<h2>3. Bestätigen</h2>
+<div class="card">
+<p class="sub" id="summary" style="margin:0 0 12px"></p>
+<button class="btn" id="book" type="button">TERMIN BUCHEN</button>
+</div>
+</div>
+<div id="done" class="msg ok" hidden>
+<p id="donetxt" style="margin:0"></p>
+<p class="sub small">Du findest deine Termine jederzeit unter „Konto“. Fragen? Schreib mir auf Instagram.</p>
+<div class="acts"><button class="btn sm" type="button" data-go="konto">MEINE TERMINE</button><a class="btn sm ghost" href="https://ig.me/m/Anas.cutz" rel="noopener">INSTAGRAM</a></div>
+</div>
+</section>
+
+<!-- ============ CHAT ============ -->
+<section class="page" id="p-chat" hidden>
+<button class="lnk" type="button" id="chatBack" hidden>‹ Alle Chats</button>
+<div class="chathead"><span id="chatAv"></span><div><h2 id="chatTitle">Chat mit Anas</h2><p class="sub small" id="chatSub" style="margin:2px 0 0"></p></div></div>
+<div id="chatOut" class="card">
+<p class="sub" style="margin:0 0 12px">Melde dich an, um mir zu schreiben – z. B. bei Fragen zu deinem Termin.</p>
+<div class="acts"><button class="btn sm" type="button" id="cLogin">ANMELDEN</button><button class="btn sm ghost" type="button" id="cReg">REGISTRIEREN</button></div>
+</div>
+<div id="chatList" class="card" hidden></div>
+<div id="thread" class="thread" hidden></div>
+<form id="composer" class="composer" hidden novalidate>
+<label for="msg" class="sr" style="position:absolute;left:-9999px">Nachricht</label>
+<textarea id="msg" rows="1" maxlength="1000" placeholder="Nachricht schreiben …"></textarea>
+<button class="btn sm" type="submit" id="send">SENDEN</button>
+</form>
+</section>
+
+<!-- ============ KONTO ============ -->
+<section class="page" id="p-konto" hidden>
+<h2>Mein Konto</h2>
+<div id="kout" class="card">
+<p class="sub" style="margin:0 0 12px">Melde dich an, um Termine zu buchen, deine Termine zu sehen oder eine Bewertung abzugeben.</p>
+<div class="acts"><button class="btn sm" type="button" id="kLogin">ANMELDEN</button><button class="btn sm ghost" type="button" id="kReg">REGISTRIEREN</button></div>
+</div>
+<div id="kin" hidden>
+<div class="card"><div class="mehead"><span id="meAv"></span><div id="meinfo" class="sub"></div></div>
+<div class="acts"><label class="btn sm" for="avFile" id="avLabel">PROFILBILD HINZUFÜGEN</label><button class="btn sm ghost" type="button" id="avDel" hidden>ENTFERNEN</button></div>
+<input type="file" id="avFile" accept="image/*" hidden></div>
+<div class="card" style="margin-top:14px"><b>🔔 Benachrichtigungen</b><p class="sub small" id="pushTxt" style="margin:6px 0 0">…</p><div class="acts" id="pushActs"></div></div>
+<h2>Meine Termine</h2>
+<div class="card" id="mybook"></div>
+<div class="acts" style="margin-top:18px">
+<button class="btn sm ghost" type="button" id="logout">ABMELDEN</button>
+<button class="btn sm danger" type="button" id="delacc">KONTO LÖSCHEN</button>
+</div>
+</div>
+<footer>© Anas Cutz · <a href="https://instagram.com/Anas.cutz" rel="noopener">@Anas.cutz</a><br>
+<button class="lnk" type="button" data-legal="imp">Impressum</button> · <button class="lnk" type="button" data-legal="ds">Datenschutz</button></footer>
+</section>
+
+<!-- ============ VERWALTUNG (nur für Anas) ============ -->
+<section class="page" id="p-admin" hidden>
+<h2>Verwaltung</h2>
+<details class="card admin" id="members" style="margin-bottom:16px">
+<summary class="msum"><span class="mcount" id="mCount">0</span><span class="mlabel" id="mLabel">Mitglieder</span><span class="mmore" aria-hidden="true">▾</span></summary>
+<label for="mSearch" style="position:absolute;left:-9999px">Mitglied suchen</label><input id="mSearch" type="search" placeholder="Name suchen …" style="margin-top:12px">
+<div id="mList"></div>
+</details>
+<div class="card admin">
+<h3 style="margin-top:4px">Gebuchte Termine</h3>
+<div id="abook"></div>
+<h3>Neue Slots</h3>
+<label for="ad">Tag</label><input id="ad" type="date">
+<label for="at">Uhrzeiten, mit Komma getrennt (z. B. 14:00, 15:00, 16:15)</label><input id="at" placeholder="14:00, 15:00">
+<button class="btn sm" id="addslots" type="button">SLOTS HINZUFÜGEN</button>
+<h3>Alle kommenden Slots</h3>
+<div id="aslots"></div>
+<h3>Bewertungen freischalten</h3>
+<div id="arev"></div>
+</div>
+</section>
+</main>
+<nav class="tabbar" aria-label="Navigation"><button type="button" class="tab" data-go="start" id="t-start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Start</button><button type="button" class="tab" data-go="buchen" id="t-buchen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>Buchen</button><button type="button" class="tab" data-go="chat" id="t-chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>Chat</button><button type="button" class="tab" data-go="konto" id="t-konto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Konto</button><button type="button" class="tab" data-go="admin" id="t-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Verwaltung</button></nav>
+
+<!-- ============ Anmelden / Registrieren ============ -->
+<dialog id="dlg" aria-labelledby="dlgt">
+<form id="af" novalidate>
+<h2 id="dlgt">ANMELDEN</h2>
+<p class="sub small" id="dlgsub" style="margin:0">Melde dich an, um einen Termin zu buchen oder eine Bewertung abzugeben.</p>
+<div class="tabs" id="tabs"><button type="button" id="tReg">Registrieren</button><button type="button" id="tLog" class="on">Anmelden</button></div>
+<div id="regOnly">
+<label for="un">Name</label><input id="un" autocomplete="name" maxlength="60">
+<label for="up">Telefonnummer</label><input id="up" type="tel" autocomplete="tel" maxlength="25" placeholder="+49 151 2345678">
+</div>
+<label for="ue">E-Mail</label><input id="ue" type="email" autocomplete="email" maxlength="120">
+<div id="pwWrap"><label for="upw">Passwort</label><input id="upw" type="password" autocomplete="current-password" maxlength="72"></div>
+<label class="chk" id="regChk"><input type="checkbox" id="uok"><span>Ich habe die <a href="#" id="dsLink">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Daten für die Terminbuchung gespeichert werden.</span></label>
+<p class="ferr" id="ferr" hidden role="alert"></p>
+<button class="btn" type="submit" id="asub">ANMELDEN</button>
+<a class="lnk" id="forgot" href="https://ig.me/m/Anas.cutz" rel="noopener" style="display:block;text-align:center">Passwort vergessen? Schreib mir auf Instagram</a>
+<button class="lnk" type="button" id="acancel" style="width:100%">Abbrechen</button>
+</form>
+</dialog>
+
+<!-- ============ Neues Passwort ============ -->
+<dialog id="pwdlg" aria-labelledby="pwt">
+<form id="pwf" novalidate>
+<h2 id="pwt">NEUES PASSWORT</h2>
+<label for="npw">Neues Passwort (mind. 8 Zeichen)</label><input id="npw" type="password" autocomplete="new-password" maxlength="72">
+<p class="ferr" id="pwerr" hidden role="alert"></p>
+<button class="btn" type="submit">SPEICHERN</button>
+</form>
+</dialog>
+
+
+<!-- ============ Impressum / Datenschutz ============ -->
+<dialog id="legal" class="wide" aria-labelledby="legt">
+<h2 id="legt"></h2>
+<div id="legbody" class="legal"></div>
+<button class="btn sm" type="button" id="legclose" style="margin-top:16px">SCHLIESSEN</button>
+</dialog>
+
+<script>__SUPABASE_LIB__</script>
+<script>
+/* =====================================================================
+   HIER EINTRAGEN
+   ===================================================================== */
+// Aus Supabase: Project Settings -> API  ("Project URL" und "anon public" Key)
+var SUPABASE_URL = 'https://grnpodeijxjksjqhpjcj.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_87Zn_pf4rx-Riap80spacw_Xa4JFFyA';
+// Öffentlicher Schlüssel für Push-Benachrichtigungen (darf öffentlich sein)
+var VAPID_PUBLIC = 'HIER_VAPID_PUBLIC';
+
+// Für Impressum & Datenschutz (in Deutschland Pflicht)
+var IMPRESSUM = {
+  name:    'Anas Haddou',
+  strasse: 'Max-Halbe-Straße 17',
+  ort:     '40470 Düsseldorf',
+  email:   'anas@haddou.net',
+  telefon: '+49 176 76766303'
+};
+/* ===================== ab hier nichts ändern ========================= */
+var IMGS=__IMGS__;
+var sb=null,session=null,profile=null,isAdmin=false;
+var services=[],slots=[],reviews=[],myBookings=[];
+var msgs=[],chatWith=null,chatProfile=null,chatCh=null,chatUid=null;
+var svc=null,chosen=null,rating=0,cur=0,timer=null,pending=null,mode='log';
+
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var owner=null,members=[],bookCount={},openMember=null;
+function avUrl(id,v){return v?SUPABASE_URL+'/storage/v1/object/public/avatars/'+id+'/avatar.jpg?v='+v:null}
+function avatar(name,id,v,cls){
+ var w=el('span','av'+(cls?' '+cls:'')),ini=(name||'?').trim().charAt(0).toUpperCase()||'?',u=avUrl(id,v);
+ if(u){var im=document.createElement('img');im.alt='';im.loading='lazy';im.onerror=function(){w.textContent=ini};im.src=u;w.appendChild(im)}else w.textContent=ini;
+ return w;
+}
+function setAv(slot,node){var s=$(slot);s.textContent='';if(node)s.appendChild(node)}
+function pad(n){return (n<10?'0':'')+n}
+function hm(t){return String(t).slice(0,5)}
+function when(d,t){return new Date(d+'T'+hm(t))}
+function endTime(t,m){var p=hm(t).split(':'),x=(+p[0])*60+(+p[1])+m;return pad(Math.floor(x/60)%24)+':'+pad(x%60)}
+function dayLabel(d){return new Date(d+'T00:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function dur(m){var h=Math.floor(m/60),r=m%60;return 'ca. '+(h?h+' Std'+(r?' '+r+' Min':''):r+' Min')}
+function stars(n){return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n)}
+var errT=null;function showErr(t,ms){var e=$('err');e.textContent=t;e.hidden=false;clearTimeout(errT);errT=setTimeout(hideErr,ms||6000)}
+function hideErr(){$('err').hidden=true}
+function openD(d){if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','')}
+function closeD(d){if(d.close)d.close();else d.removeAttribute('open')}
+function btn(txt,cls,fn){var b=el('button','btn sm '+(cls||''),txt);b.type='button';b.onclick=fn;return b}
+function busy(b,on){if(b)b.disabled=on}
+
+var ERR={
+ not_logged_in:'Bitte melde dich zuerst an.',
+ slot_taken:'Dieser Slot wurde gerade schon gebucht. Bitte wähle einen anderen.',
+ slot_past:'Dieser Slot liegt in der Vergangenheit.',
+ too_many:'Du hast schon 2 offene Termine. Storniere einen unter „Mein Konto“, um neu zu buchen.',
+ bad_service:'Diesen Service gibt es nicht mehr. Bitte lade die Seite neu.',
+ forbidden:'Das darfst du nicht.',
+ no_past_booking:'Du kannst erst bewerten, wenn dein Termin bei mir vorbei ist.',
+ too_fast:'Du schreibst zu schnell. Warte kurz und versuch es nochmal.',
+ not_found:'Nicht gefunden – bitte Seite neu laden.'
+};
+function errText(e){
+ var m=(e&&(e.message||e.error_description))||String(e||'');
+ for(var k in ERR)if(m.indexOf(k)>-1)return ERR[k];
+ if(/already registered|already been registered|already exists/i.test(m))return 'Diese E-Mail ist schon registriert. Bitte melde dich an.';
+ if(/invalid login credentials/i.test(m))return 'E-Mail oder Passwort ist falsch.';
+ if(/email not confirmed/i.test(m))return 'Bitte bestätige zuerst deine E-Mail (Link im Postfach).';
+ if(/password should be|weak password/i.test(m))return 'Das Passwort ist zu schwach. Nimm mindestens 8 Zeichen.';
+ if(/rate limit|too many/i.test(m))return 'Zu viele Versuche. Bitte warte kurz.';
+ if(/failed to fetch|network/i.test(m))return 'Keine Verbindung. Prüfe dein Internet.';
+ if(/duplicate key.*reviews/i.test(m))return 'Du hast schon eine Bewertung abgegeben.';
+ return 'Etwas ist schiefgelaufen. Bitte versuch es nochmal.';
+}
+function normPhone(p){return p.trim().replace(/[\s\-\/().]/g,'').replace(/^00/,'+')}
+
+/* ---------------- Laden ---------------- */
+async function loadPublic(){
+ var r=await Promise.all([
+  sb.from('services').select('*').order('sort'),
+  sb.from('slots').select('*').gte('day',todayISO()).order('day').order('time'),
+  sb.from('reviews').select('*').order('created_at',{ascending:false}),
+  sb.rpc('owner_profile'),
+  sb.rpc('member_count')
+ ]);
+ $('sMembers').textContent=(r[4]&&!r[4].error&&r[4].data!=null)?String(r[4].data):'–';
+ owner=(r[3]&&!r[3].error&&r[3].data&&r[3].data[0])||null;
+ setAv('ownerAv',owner&&owner.avatar_v?avatar(owner.name,owner.id,owner.avatar_v,'xl'):null);
+ if(r[0].error||r[1].error||r[2].error){showErr('Daten konnten nicht geladen werden. Bitte Seite neu laden.');return}
+ services=r[0].data;slots=r[1].data;reviews=r[2].data;
+ if(svc)svc=services.find(function(s){return s.id===svc.id})||null;
+ if(chosen)chosen=slots.find(function(s){return s.id===chosen.id&&!s.booked})||null;
+ renderSvcs();renderSlots();renderReviews();
+}
+async function loadUser(){
+ profile=null;isAdmin=false;myBookings=[];
+ if(session){
+  var uid=session.user.id;
+  var r=await Promise.all([
+   sb.from('profiles').select('*').eq('id',uid).maybeSingle(),
+   sb.rpc('is_admin'),
+   sb.from('bookings').select('id,service,price,minutes,slots(day,time)').eq('user_id',uid)
+  ]);
+  profile=r[0].data;isAdmin=!!r[1].data;myBookings=(r[2].data||[]).filter(function(b){return b.slots});
+ }
+ renderAcct();renderSummary();renderReviews();
+ if(isAdmin&&location.hash==='#admin'&&curPage!=='admin')showPage('admin',true);
+ var u=session&&session.user.id;if(u!==chatUid){chatUid=u;chatWith=null;subscribeChat();syncPush()}
+ loadMsgs();
+ if(isAdmin)loadAdmin();
+}
+async function refresh(){await loadPublic();await loadUser()}
+
+/* ---------------- Konto-Leiste ---------------- */
+function renderAcct(){
+ var inn=!!(session&&profile);
+ $('kout').hidden=inn;$('kin').hidden=!inn;
+ $('t-admin').hidden=!isAdmin;
+ var h=$('hello');h.hidden=!inn;if(inn)h.textContent='Hallo '+profile.name+(isAdmin?' (Admin)':'')+' 👋';
+ if(inn)renderMe();
+ if(!isAdmin&&curPage==='admin')showPage('start');
+}
+
+/* ---------------- Services & Slots ---------------- */
+function renderPrices(){
+ var p=$('prices');p.textContent='';
+ if(!services.length){p.appendChild(el('p','sub','Keine Services gefunden.'));return}
+ services.forEach(function(s){var r=el('div','price'),l=el('div');l.appendChild(el('b',null,s.name));l.appendChild(el('div','sub small',dur(s.minutes)));r.appendChild(l);r.appendChild(el('span',null,s.price+' €'));p.appendChild(r)});
+}
+function renderSvcs(){
+ renderPrices();
+ var box=$('svcs');box.textContent='';
+ if(!services.length){box.appendChild(el('p','sub','Keine Services gefunden.'));return}
+ services.forEach(function(s){
+  var b=el('button','card svc'+(svc&&svc.id===s.id?' sel':''));b.type='button';
+  var l=el('div');l.appendChild(el('b',null,s.name));l.appendChild(el('i',null,dur(s.minutes)));
+  b.appendChild(l);b.appendChild(el('span','p',s.price+' €'));
+  b.onclick=function(){svc=s;chosen=null;$('done').hidden=true;hideErr();renderSvcs();renderSlots()};
+  box.appendChild(b);
+ });
+}
+function renderSlots(){
+ var box=$('slots');box.textContent='';$('form').hidden=!chosen;renderSummary();
+ if(!svc){box.appendChild(el('p','sub','Wähle zuerst einen Service.'));return}
+ var now=Date.now(),list=slots.filter(function(s){return when(s.day,s.time)>now});
+ if(!list.length){box.appendChild(el('p','sub','Aktuell sind keine Slots frei. Schreib mir auf Instagram oder schau bald wieder vorbei.'));return}
+ var day=null,wrap=null;
+ list.forEach(function(s){
+  if(s.day!==day){day=s.day;box.appendChild(el('div','day',dayLabel(s.day)));wrap=el('div','slots');box.appendChild(wrap)}
+  var b=el('button','slot'+(chosen&&chosen.id===s.id?' on':''));b.type='button';
+  b.appendChild(document.createTextNode(hm(s.time)));b.appendChild(el('small',null,s.booked?'ausgebucht':'bis '+endTime(s.time,svc.minutes)));
+  b.disabled=!!s.booked;b.onclick=function(){chosen=s;$('done').hidden=true;hideErr();renderSlots()};wrap.appendChild(b);
+ });
+}
+function renderSummary(){
+ if(!svc||!chosen)return;
+ $('summary').textContent=svc.name+' ('+svc.price+' €) am '+dayLabel(chosen.day)+' um '+hm(chosen.time)+' Uhr'+(profile?' – für '+profile.name+'.':'. Zum Buchen musst du angemeldet sein.');
+}
+$('book').onclick=function(){
+ if(!svc||!chosen)return showErr('Bitte wähle einen Service und einen Slot.');
+ requireLogin(async function(){
+  var b=$('book');busy(b,true);hideErr();
+  var r=await sb.rpc('book_slot',{p_slot:chosen.id,p_service:svc.id});
+  busy(b,false);
+  if(r.error){showErr(errText(r.error));await refresh();return}
+  $('donetxt').textContent='Termin gebucht! '+svc.name+' am '+dayLabel(chosen.day)+' um '+hm(chosen.time)+' Uhr. Bis dann!';
+  $('done').hidden=false;chosen=null;await refresh();$('done').scrollIntoView({behavior:'smooth',block:'center'});
+ });
+};
+
+/* ---------------- Bewertungen ---------------- */
+function renderPick(){
+ var b=$('pick');b.textContent='';
+ for(var i=1;i<=5;i++)(function(n){var x=el('button',n<=rating?'on':'','★');x.type='button';x.setAttribute('aria-label',n+' Sterne');x.onclick=function(){rating=n;renderPick()};b.appendChild(x)})(i);
+}
+function renderReviews(){
+ var box=$('revlist');box.textContent='';
+ var pub=reviews.filter(function(r){return r.approved}),sum=0;
+ pub.forEach(function(r){sum+=r.stars});
+ $('sRating').textContent=pub.length?(Math.round(sum/pub.length*10)/10).toString().replace('.',','):'–';$('sCount').textContent=pub.length;
+ $('avg').textContent=pub.length?(Math.round(sum/pub.length*10)/10).toString().replace('.',',')+' von 5 · '+pub.length+(pub.length>1?' Bewertungen':' Bewertung'):'Noch keine Bewertungen.';
+ pub.forEach(function(r){
+  var c=el('div','card rev'),h=el('div','rh');h.appendChild(el('b',null,r.name));h.appendChild(el('span','st',stars(r.stars)));c.appendChild(h);
+  if(r.text)c.appendChild(el('p',null,r.text));
+  if(isAdmin){var a=el('div','acts');a.appendChild(btn('LÖSCHEN','ghost',function(){delReview(r.id)}));c.appendChild(a)}
+  box.appendChild(c);
+ });
+ var inn=!!(session&&profile),mine=inn&&reviews.find(function(r){return r.user_id===session.user.id});
+ var now=Date.now(),hadAppt=myBookings.some(function(b){return b.slots&&when(b.slots.day,b.slots.time).getTime()+b.minutes*60000<=now});
+ var canWrite=inn&&!mine&&hadAppt;
+ $('revform').hidden=!canWrite;$('revmine').hidden=!mine;
+ var lock=$('revlock');lock.hidden=!!(mine||canWrite||!sb);
+ if(!lock.hidden){
+  var tx=$('revlocktxt'),ac=$('revlockacts');ac.textContent='';
+  if(!inn){tx.textContent='Bewerten können nur Kunden, die schon einen Termin bei mir hatten. Melde dich an, um deine Bewertung abzugeben.';ac.appendChild(btn('ANMELDEN','',function(){openLogin(null);setMode('log')}))}
+  else{tx.textContent='Sobald dein erster Termin bei mir vorbei ist, kannst du hier eine Bewertung abgeben.';ac.appendChild(btn('TERMIN BUCHEN','',function(){showPage('buchen')}))}
+ }
+ if(mine){var m=$('revmine');m.textContent='';m.appendChild(el('div',null,'Deine Bewertung: '+stars(mine.stars)+(mine.text?' – '+mine.text:'')));
+  m.appendChild(el('div','sub small',mine.approved?'Ist freigeschaltet. Danke!':'Wartet noch auf Freischaltung. Danke!'));
+  var a=el('div','acts');a.appendChild(btn('LÖSCHEN','ghost',function(){delReview(mine.id)}));m.appendChild(a)}
+}
+$('rbtn').onclick=function(){
+ if(!rating)return showErr('Bitte wähle zuerst die Sterne.');
+ requireLogin(async function(){
+  if(reviews.some(function(r){return r.user_id===session.user.id}))return renderReviews();
+  var b=$('rbtn');busy(b,true);hideErr();
+  var r=await sb.from('reviews').insert({stars:rating,text:$('rt').value.trim()});
+  busy(b,false);
+  if(r.error)return showErr(errText(r.error));
+  $('rt').value='';rating=0;renderPick();await loadPublic();
+ });
+};
+async function delReview(id){
+ if(!confirm('Bewertung wirklich löschen?'))return;
+ var r=await sb.from('reviews').delete().eq('id',id);
+ if(r.error)return showErr(errText(r.error));
+ await loadPublic();if(isAdmin)loadAdmin();
+}
+
+/* ---------------- Anmelden / Registrieren ---------------- */
+function setMode(m){
+ mode=m;$('tReg').className=m==='reg'?'on':'';$('tLog').className=m==='log'?'on':'';
+ $('regOnly').hidden=m!=='reg';$('regChk').hidden=m!=='reg';$('forgot').hidden=m!=='log';
+ $('tabs').hidden=false;$('pwWrap').hidden=false;$('dlgt').textContent=m==='reg'?'REGISTRIEREN':'ANMELDEN';
+ $('asub').textContent=m==='reg'?'REGISTRIEREN':'ANMELDEN';
+ $('upw').autocomplete=m==='reg'?'new-password':'current-password';
+ $('upw').previousElementSibling.textContent=m==='reg'?'Passwort (mind. 8 Zeichen)':'Passwort';
+ $('ferr').hidden=true;
+}
+function openLogin(next){pending=next;setMode('reg');openD($('dlg'));setTimeout(function(){$('un').focus()},50)}
+function ferr(t){var e=$('ferr');e.textContent=t;e.hidden=false}
+function requireLogin(fn){if(session&&profile)fn();else openLogin(fn)}
+$('tReg').onclick=function(){setMode('reg')};$('tLog').onclick=function(){setMode('log')};
+$('acancel').onclick=function(){pending=null;closeD($('dlg'))};
+$('af').onsubmit=async function(ev){
+ ev.preventDefault();
+ var e=$('ue').value.trim(),pw=$('upw').value,b=$('asub');
+ if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e))return ferr('Bitte gib eine gültige E-Mail-Adresse ein.');
+ var r;
+ if(mode==='reg'){
+  var n=$('un').value.trim(),p=normPhone($('up').value);
+  if(n.length<2)return ferr('Bitte gib deinen Namen ein.');
+  if(!/^\+?\d{8,15}$/.test(p))return ferr('Bitte gib eine gültige Telefonnummer ein, z. B. +49 151 2345678.');
+  if(pw.length<8)return ferr('Das Passwort braucht mindestens 8 Zeichen.');
+  if(!$('uok').checked)return ferr('Bitte bestätige die Datenschutzerklärung.');
+  busy(b,true);
+  r=await sb.auth.signUp({email:e,password:pw,options:{data:{name:n,phone:p},emailRedirectTo:location.origin+location.pathname}});
+  busy(b,false);
+  if(r.error)return ferr(errText(r.error));
+  if(r.data&&r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)return ferr('Diese E-Mail ist schon registriert. Bitte melde dich an.');
+  if(!r.data.session){pending=null;return ferr('Fast geschafft! Wir haben dir eine E-Mail geschickt. Klick auf den Link darin, dann bist du angemeldet.')}
+ }else{
+  if(!pw)return ferr('Bitte gib dein Passwort ein.');
+  busy(b,true);
+  r=await sb.auth.signInWithPassword({email:e,password:pw});
+  busy(b,false);
+  if(r.error)return ferr(errText(r.error));
+ }
+ session=r.data.session;$('upw').value='';
+ await refresh();closeD($('dlg'));
+ var f=pending;pending=null;if(f&&profile)f();
+};
+$('pwf').onsubmit=async function(ev){
+ ev.preventDefault();var pw=$('npw').value;
+ if(pw.length<8){$('pwerr').textContent='Mindestens 8 Zeichen.';$('pwerr').hidden=false;return}
+ var r=await sb.auth.updateUser({password:pw});
+ if(r.error){$('pwerr').textContent=errText(r.error);$('pwerr').hidden=false;return}
+ $('npw').value='';closeD($('pwdlg'));
+};
+
+/* ---------------- Mein Konto ---------------- */
+function renderMe(){
+ setAv('meAv',avatar(profile.name,profile.id,profile.avatar_v,'md'));
+ $('avLabel').textContent=profile.avatar_v?'BILD ÄNDERN':'PROFILBILD HINZUFÜGEN';$('avDel').hidden=!profile.avatar_v;
+ renderPush();
+ var i=$('meinfo');i.textContent='';
+ i.appendChild(el('div',null,profile.name));i.appendChild(el('div',null,profile.phone));i.appendChild(el('div',null,profile.email));
+ var box=$('mybook');box.textContent='';
+ var now=Date.now(),list=myBookings.filter(function(b){return when(b.slots.day,b.slots.time)>now})
+  .sort(function(a,b){return (a.slots.day+a.slots.time)<(b.slots.day+b.slots.time)?-1:1});
+ if(!list.length)box.appendChild(el('p','sub','Keine offenen Termine.'));
+ list.forEach(function(b){
+  var r=el('div','row'),info=el('div','info');
+  info.appendChild(el('b',null,dayLabel(b.slots.day)+' · '+hm(b.slots.time)+' Uhr'));
+  info.appendChild(el('span',null,b.service+' · '+b.price+' €'));r.appendChild(info);
+  r.appendChild(btn('STORNIEREN','ghost',async function(){
+   if(!confirm('Termin wirklich stornieren?'))return;
+   var x=await sb.rpc('cancel_booking',{p_id:b.id});
+   if(x.error)return alert(errText(x.error));
+   await refresh();
+  }));
+  box.appendChild(r);
+ });
+ }
+$('logout').onclick=async function(){await pushOff();await sb.auth.signOut();session=null;chatWith=null;$('done').hidden=true;await refresh();showPage('start')};
+function avErr(e){
+ if(e instanceof Event||(e&&e.message==='decode'))return 'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).';
+ var m=String((e&&(e.message||e.error||e.statusCode))||e||'');
+ if(/bucket not found|avatar_v|does not exist|schema cache/i.test(m))return 'Der Bilder-Speicher fehlt noch in Supabase. Bitte führe die Datei supabase-mitglieder-profilbild.sql im SQL Editor aus. ('+m+')';
+ if(/row-level security|unauthorized|403|permission/i.test(m))return 'Keine Berechtigung zum Hochladen. Bitte führe supabase-mitglieder-profilbild.sql nochmal aus. ('+m+')';
+ if(/too large|maximum allowed size|413/i.test(m))return 'Das Bild ist zu groß.';
+ if(/failed to fetch|network/i.test(m))return 'Keine Verbindung. Prüfe dein Internet.';
+ return 'Das Bild konnte nicht hochgeladen werden. ('+m+')';
+}
+async function shrink(file){
+ var url=URL.createObjectURL(file);
+ try{
+  var img=await new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=rej;i.src=url});
+  var w=img.naturalWidth,h=img.naturalHeight,q=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=320;
+  c.getContext('2d').drawImage(img,(w-q)/2,(h-q)/2,q,q,0,0,320,320);
+  return await new Promise(function(res){c.toBlob(res,'image/jpeg',0.85)});
+ }finally{URL.revokeObjectURL(url)}
+}
+$('avFile').onchange=async function(){
+ var f=this.files&&this.files[0];this.value='';if(!f||!session)return;
+ var lab=$('avLabel');lab.textContent='LÄDT …';
+ try{
+  var blob=await shrink(f);if(!blob)throw new Error('decode');
+  var uid=session.user.id,up=await sb.storage.from('avatars').upload(uid+'/avatar.jpg',blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
+  if(up.error)throw up.error;
+  var u=await sb.from('profiles').update({avatar_v:Date.now()}).eq('id',uid);if(u.error)throw u.error;
+  await refresh();
+ }catch(e){showErr(avErr(e),15000)}
+ if(profile)renderMe();
+};
+$('avDel').onclick=async function(){
+ if(!confirm('Profilbild entfernen?'))return;
+ var uid=session.user.id;
+ await sb.storage.from('avatars').remove([uid+'/avatar.jpg']);
+ var u=await sb.from('profiles').update({avatar_v:null}).eq('id',uid);if(u.error)return showErr(errText(u.error));
+ await refresh();
+};
+$('delacc').onclick=async function(){
+ if(!confirm('Konto wirklich löschen? Deine Termine und Bewertung werden auch gelöscht. Das kann man nicht rückgängig machen.'))return;
+ try{await sb.storage.from('avatars').remove([session.user.id+'/avatar.jpg'])}catch(e){}
+ await pushOff();
+ var r=await sb.rpc('delete_my_account');
+ if(r.error)return alert(errText(r.error));
+ await sb.auth.signOut();session=null;await refresh();showPage('start');
+};
+
+/* ---------------- Mitglieder (Admin) ---------------- */
+function renderMembers(){
+ $('mCount').textContent=members.length;$('mLabel').textContent=members.length===1?'Mitglied':'Mitglieder';
+ var q=$('mSearch').value.trim().toLowerCase(),box=$('mList');box.textContent='';
+ var list=members.filter(function(m){return !q||m.name.toLowerCase().indexOf(q)>-1});
+ if(!list.length){box.appendChild(el('p','sub',members.length?'Niemand gefunden.':'Noch keine Mitglieder.'));return}
+ list.forEach(function(m){
+  var b=el('button','ci');b.type='button';b.setAttribute('aria-expanded',openMember===m.id?'true':'false');
+  b.appendChild(avatar(m.name,m.id,m.avatar_v));
+  var mid=el('span','mid');mid.appendChild(el('b',null,m.name));
+  var n=bookCount[m.id]||0;
+  mid.appendChild(el('span','last wrap',(m.created_at?'Mitglied seit '+new Date(m.created_at).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})+' · ':'')+n+(n===1?' Termin':' Termine')));
+  b.appendChild(mid);b.onclick=function(){openMember=openMember===m.id?null:m.id;renderMembers()};box.appendChild(b);
+  if(openMember===m.id){
+   var d=el('div','mdet');
+   var t=el('a',null,m.phone);t.href='tel:'+m.phone;d.appendChild(t);d.appendChild(el('br'));
+   var e=el('a',null,m.email);e.href='mailto:'+m.email;d.appendChild(e);
+   var a=el('div','acts');a.appendChild(btn('NACHRICHT','',function(){openChatWith(m.id,m)}));d.appendChild(a);
+   box.appendChild(d);
+  }
+ });
+}
+$('mSearch').addEventListener('input',renderMembers);
+
+/* ---------------- Admin ---------------- */
+async function loadAdmin(){
+ var old=new Date(Date.now()-365*86400000),oldISO=old.getFullYear()+'-'+pad(old.getMonth()+1)+'-'+pad(old.getDate());
+ sb.from('slots').delete().lt('day',oldISO).then(function(){},function(){}); // Termine älter als 12 Monate löschen (DSGVO)
+ var r=await sb.from('bookings').select('id,user_id,service,price,minutes,slots(day,time),profiles(name,phone,email)');
+ var mp=await sb.from('profiles').select('id,name,phone,email,avatar_v,created_at').order('created_at',{ascending:false});
+ bookCount={};(r.data||[]).forEach(function(b){bookCount[b.user_id]=(bookCount[b.user_id]||0)+1});
+ members=(mp.data||[]).filter(function(m){return m.id!==session.user.id});renderMembers();
+ var box=$('abook');box.textContent='';
+ var now=Date.now()-3600000,list=(r.data||[]).filter(function(b){return b.slots&&when(b.slots.day,b.slots.time)>now})
+  .sort(function(a,b){return (a.slots.day+a.slots.time)<(b.slots.day+b.slots.time)?-1:1});
+ if(!list.length)box.appendChild(el('p','sub','Noch keine Buchungen.'));
+ list.forEach(function(b){
+  var row=el('div','row'),info=el('div','info'),p=b.profiles||{};
+  info.appendChild(el('b',null,dayLabel(b.slots.day)+' · '+hm(b.slots.time)+' Uhr'));
+  info.appendChild(el('span',null,b.service+' · '+b.price+' € · '+(p.name||'?')));
+  var c=el('span');
+  if(p.phone){var t=el('a',null,p.phone);t.href='tel:'+p.phone;c.appendChild(t);c.appendChild(document.createTextNode(' · '));
+   var w=el('a',null,'WhatsApp');w.href='https://wa.me/'+p.phone.replace(/^\+/,'').replace(/^0/,'49');w.rel='noopener';c.appendChild(w);c.appendChild(document.createTextNode(' · '))}
+  if(p.email){var m=el('a',null,p.email);m.href='mailto:'+p.email;c.appendChild(m)}
+  info.appendChild(c);row.appendChild(info);
+  var ba=el('div','acts');
+  ba.appendChild(btn('NACHRICHT','',function(){openChatWith(b.user_id,p)}));
+  ba.appendChild(btn('STORNIEREN','ghost',async function(){
+   if(!confirm('Termin von '+(p.name||'Kunde')+' stornieren? Sag dem Kunden am besten vorher Bescheid.'))return;
+   var x=await sb.rpc('cancel_booking',{p_id:b.id});if(x.error)return showErr(errText(x.error));await refresh();
+  }));
+  row.appendChild(ba);box.appendChild(row);
+ });
+ var sbox=$('aslots');sbox.textContent='';
+ var fut=slots.filter(function(s){return when(s.day,s.time)>Date.now()-86400000});
+ if(!fut.length)sbox.appendChild(el('p','sub','Keine Slots. Füge oben welche hinzu.'));
+ fut.forEach(function(s){
+  var row=el('div','row');row.appendChild(el('div','info',dayLabel(s.day)+' · '+hm(s.time)+(s.booked?' – gebucht':'')));
+  if(!s.booked)row.appendChild(btn('LÖSCHEN','ghost',async function(){
+   var x=await sb.from('slots').delete().eq('id',s.id);if(x.error)return showErr(errText(x.error));await refresh();
+  }));
+  sbox.appendChild(row);
+ });
+ var rbox=$('arev');rbox.textContent='';
+ var pend=reviews.filter(function(r){return !r.approved});
+ if(!pend.length)rbox.appendChild(el('p','sub','Keine neuen Bewertungen.'));
+ pend.forEach(function(rv){
+  var row=el('div','row'),info=el('div','info');
+  info.appendChild(el('b',null,rv.name+' '+stars(rv.stars)));if(rv.text)info.appendChild(el('span',null,rv.text));row.appendChild(info);
+  var a=el('div','acts');
+  a.appendChild(btn('FREISCHALTEN','',async function(){var x=await sb.from('reviews').update({approved:true}).eq('id',rv.id);if(x.error)return showErr(errText(x.error));await loadPublic();loadAdmin()}));
+  a.appendChild(btn('LÖSCHEN','ghost',function(){delReview(rv.id)}));
+  row.appendChild(a);rbox.appendChild(row);
+ });
+}
+$('addslots').onclick=async function(){
+ var d=$('ad').value,ts=$('at').value.split(','),rows=[];
+ if(!d)return showErr('Bitte einen Tag wählen.');
+ ts.forEach(function(t){var m=/^(\d{1,2}):(\d{2})$/.exec(t.trim());if(m&&+m[1]<24&&+m[2]<60)rows.push({day:d,time:pad(+m[1])+':'+m[2]})});
+ if(!rows.length)return showErr('Bitte Uhrzeiten wie 14:00 eingeben.');
+ var r=await sb.from('slots').upsert(rows,{onConflict:'day,time',ignoreDuplicates:true});
+ if(r.error)return showErr(errText(r.error));
+ hideErr();$('at').value='';await refresh();
+};
+
+/* ---------------- Impressum & Datenschutz ---------------- */
+function v(x){return /^HIER /.test(x)?'<span class="todo">'+x+'</span>':x.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function openLegal(which){
+ var I=IMPRESSUM,adr=v(I.name)+'<br>'+v(I.strasse)+'<br>'+v(I.ort);
+ var kontakt='E-Mail: '+v(I.email)+'<br>Telefon: '+v(I.telefon);
+ $('legt').textContent=which==='imp'?'IMPRESSUM':'DATENSCHUTZ';
+ $('legbody').innerHTML=which==='imp'?
+ '<h3>Angaben gemäß § 5 DDG</h3><p>'+adr+'</p><h3>Kontakt</h3><p>'+kontakt+'</p>'+
+ '<h3>Verantwortlich für den Inhalt</h3><p>'+v(I.name)+', Anschrift wie oben</p>'+
+ '<h3>Verbraucherstreitbeilegung</h3><p>Ich bin nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>'
+ :
+ '<h3>1. Verantwortlicher</h3><p>'+adr+'<br>'+kontakt+'</p>'+
+ '<h3>2. Welche Daten ich speichere</h3><p>Wenn du ein Konto anlegst: Name, Telefonnummer, E-Mail-Adresse und ein verschlüsseltes Passwort. Wenn du buchst: gewählter Service, Datum und Uhrzeit. Wenn du bewertest: Sterne, Text und dein Name (der Name wird nach Freischaltung öffentlich angezeigt). Wenn du mir im Chat schreibst: deine Nachrichten und wann sie gelesen wurden. Wenn du Benachrichtigungen aktivierst: eine technische Geräte-Adresse deines Browsers bzw. Handys, über die Apple, Google oder Mozilla dir die Benachrichtigung zustellen (der Inhalt ist dabei verschlüsselt). Wenn du ein Profilbild hochlädst: das Bild, verkleinert auf 320 × 320 Pixel (dabei werden Zusatzdaten wie der Aufnahmeort entfernt). Das Bild ist über einen nicht veröffentlichten Link abrufbar und wird mir im Chat und in meiner Mitgliederliste angezeigt.</p>'+
+ '<h3>3. Zweck und Rechtsgrundlage</h3><p>Die Daten nutze ich nur, um deine Termine zu verwalten, deine Chat-Nachrichten zu beantworten und dich bei Fragen zum Termin zu kontaktieren (Art. 6 Abs. 1 lit. b DSGVO – Vertrag bzw. Vertragsanbahnung). Bewertungen veröffentliche ich auf Grundlage deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Ich gebe deine Daten nicht an Dritte für Werbung weiter.</p>'+
+ '<h3>4. Dienstleister</h3><p><b>Supabase</b> (Supabase Inc., USA) speichert Konten, Termine, Bewertungen und Chat-Nachrichten. Die Datenbank liegt in einem Rechenzentrum in der EU (Frankfurt). Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung inkl. EU-Standardvertragsklauseln.</p>'+
+ '<p><b>Netlify</b> (Netlify Inc., USA) hostet diese Website. Beim Aufruf werden technisch notwendige Daten (z. B. IP-Adresse, Zeitpunkt) verarbeitet (Art. 6 Abs. 1 lit. f DSGVO). Auch hier gelten EU-Standardvertragsklauseln.</p>'+
+ '<p>Schriftarten werden direkt von dieser Seite geladen, nicht von Google. Es gibt keine Werbe- oder Tracking-Cookies. Für die Anmeldung wird nur ein technisch notwendiger Eintrag im Speicher deines Browsers abgelegt.</p>'+
+ '<p>Links zu Instagram oder WhatsApp führen zu den Diensten von Meta; erst beim Anklicken werden dort Daten verarbeitet.</p>'+
+ '<h3>5. Speicherdauer</h3><p>Deine Kontodaten, Chat-Nachrichten und dein Profilbild speichere ich, bis du dein Konto löschst oder das Bild entfernst. Vergangene Termine lösche ich regelmäßig, spätestens nach 12 Monaten.</p>'+
+ '<h3>6. Deine Rechte</h3><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Dein Konto kannst du jederzeit selbst unter „Mein Konto → Konto löschen“ löschen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>';
+ openD($('legal'));
+}
+[].forEach.call(document.querySelectorAll('[data-legal]'),function(b){b.onclick=function(){openLegal(b.getAttribute('data-legal'))}});
+$('dsLink').onclick=function(e){e.preventDefault();openLegal('ds')};
+$('legclose').onclick=function(){closeD($('legal'))};
+
+/* ---------------- Galerie ---------------- */
+function mark(){[].forEach.call($('dots').children,function(b,i){b.className='dot'+(i===cur?' on':'')})}
+function go(i){var g=$('gal');cur=i;g.scrollTo({left:i*g.clientWidth,behavior:'smooth'});mark()}
+function renderGallery(){
+ var g=$('gal'),d=$('dots');
+ IMGS.forEach(function(u,i){var im=el('img');im.onload=function(){var r=im.naturalWidth/im.naturalHeight;if(Math.abs(r-0.8)>0.06)im.className='fit'};im.src=u;im.alt='Haarschnitt '+(i+1);g.appendChild(im);var b=el('button','dot');b.type='button';b.setAttribute('aria-label','Bild '+(i+1));b.onclick=function(){go(i)};d.appendChild(b)});
+ g.addEventListener('scroll',function(){cur=Math.round(g.scrollLeft/g.clientWidth);mark()});
+ var stop=function(){if(timer){clearInterval(timer);timer=null}};
+ g.addEventListener('pointerdown',stop);g.addEventListener('touchstart',stop,{passive:true});
+ mark();
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(function(){go((cur+1)%IMGS.length)},4000);
+}
+
+/* ---------------- Chat ---------------- */
+function fmtTime(ts){return new Date(ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
+function fmtDay(ts){var d=new Date(ts),n=new Date(),y=new Date(Date.now()-86400000);
+ if(d.toDateString()===n.toDateString())return 'Heute';if(d.toDateString()===y.toDateString())return 'Gestern';
+ return d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}
+function fmtShort(ts){var d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()?fmtTime(ts):d.toLocaleDateString('de-DE',{day:'numeric',month:'short'})}
+function isUnreadForMe(m){return !m.read_at&&(isAdmin?!m.from_admin:m.from_admin)}
+async function loadMsgs(){
+ if(!sb||!session||!profile){msgs=[];renderChat();return}
+ var r=await sb.from('messages').select('id,customer_id,from_admin,body,created_at,read_at,profiles(name,phone,avatar_v)').order('created_at',{ascending:true}).limit(1000);
+ if(!r.error)msgs=r.data||[];
+ renderChat();
+}
+function subscribeChat(){
+ if(chatCh){try{sb.removeChannel(chatCh)}catch(e){}chatCh=null}
+ if(!session)return;
+ try{chatCh=sb.channel('chat-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},function(){loadMsgs()}).subscribe()}catch(e){}
+}
+setInterval(function(){if(session&&profile&&document.visibilityState==='visible')loadMsgs()},20000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&session&&profile)loadMsgs()});
+function renderBadge(){
+ var n=msgs.filter(isUnreadForMe).length,t=$('t-chat'),b=t.querySelector('.badge');
+ if(n){if(!b){b=el('span','badge');t.appendChild(b)}b.textContent=n>9?'9+':String(n);t.setAttribute('aria-label','Chat, '+n+' ungelesen')}
+ else{if(b)b.remove();t.removeAttribute('aria-label')}
+}
+function openChatWith(uid,p){chatWith=uid;chatProfile=p||null;showPage('chat')}
+$('chatBack').onclick=function(){chatWith=null;chatProfile=null;renderChat();window.scrollTo(0,0)};
+$('cLogin').onclick=function(){openLogin(null);setMode('log')};
+$('cReg').onclick=function(){openLogin(null)};
+var marking=false;
+async function markRead(cid){
+ if(marking)return;marking=true;
+ var r=await sb.rpc('mark_read',{p_customer:cid});marking=false;
+ if(!r.error){var now=new Date().toISOString();msgs.forEach(function(m){if(m.customer_id===cid&&isUnreadForMe(m))m.read_at=now});renderBadge();if(isAdmin&&!chatWith)renderChatList()}
+}
+function renderChatList(){
+ var box=$('chatList');box.textContent='';var by={};
+ msgs.forEach(function(m){var c=by[m.customer_id]||(by[m.customer_id]={id:m.customer_id,p:m.profiles||{},last:m,unread:0});c.last=m;if(isUnreadForMe(m))c.unread++});
+ var list=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return a.last.created_at<b.last.created_at?1:-1});
+ if(!list.length){box.appendChild(el('p','sub','Noch keine Nachrichten. Wenn dir ein Kunde schreibt, erscheint er hier.'));return}
+ list.forEach(function(c){
+  var b=el('button','ci'+(c.unread?' new':''));b.type='button';
+  b.appendChild(avatar(c.p.name,c.id,c.p.avatar_v));
+  var mid=el('span','mid');mid.appendChild(el('b',null,c.p.name||'Kunde'));mid.appendChild(el('span','last',(c.last.from_admin?'Du: ':'')+c.last.body));b.appendChild(mid);
+  var meta=el('span','meta');meta.appendChild(el('span',null,fmtShort(c.last.created_at)));if(c.unread)meta.appendChild(el('span','udot',String(c.unread)));b.appendChild(meta);
+  b.onclick=function(){openChatWith(c.id,c.p)};box.appendChild(b);
+ });
+}
+function renderChat(){
+ renderBadge();
+ var inn=!!(session&&profile),listMode=inn&&isAdmin&&!chatWith;
+ $('chatOut').hidden=inn;$('chatList').hidden=!listMode;$('thread').hidden=!inn||listMode;$('composer').hidden=!inn||listMode;$('chatBack').hidden=!(inn&&isAdmin&&chatWith);
+ var sub=$('chatSub');sub.textContent='';
+ if(!inn||listMode)setAv('chatAv',null);
+ if(!inn){$('chatTitle').textContent='Chat mit Anas';return}
+ if(listMode){$('chatTitle').textContent='Chats';renderChatList();return}
+ var cid=isAdmin?chatWith:session.user.id,th=msgs.filter(function(m){return m.customer_id===cid});
+ if(isAdmin){
+  var p=(th[0]&&th[0].profiles)||chatProfile||{};$('chatTitle').textContent=p.name||'Kunde';setAv('chatAv',avatar(p.name,cid,p.avatar_v,'sm'));
+  if(p.phone){var a=el('a',null,p.phone);a.href='tel:'+p.phone;a.style.color='var(--gold)';sub.appendChild(a)}
+ }else{$('chatTitle').textContent='Chat mit Anas';sub.textContent='Ich antworte so schnell ich kann.';setAv('chatAv',owner?avatar(owner.name,owner.id,owner.avatar_v,'sm'):null)}
+ var box=$('thread'),atBottom=(window.innerHeight+window.scrollY)>=document.body.scrollHeight-80,had=box.childElementCount;
+ box.textContent='';
+ if(!th.length)box.appendChild(el('p','sub',isAdmin?'Noch keine Nachrichten. Schreib die erste!':'Noch keine Nachrichten. Schreib mir, wenn du Fragen hast – z. B. zu deinem Termin.'));
+ var lastDay=null;
+ th.forEach(function(m){
+  var d=fmtDay(m.created_at);if(d!==lastDay){lastDay=d;box.appendChild(el('div','chatday',d))}
+  var mine=isAdmin?m.from_admin:!m.from_admin,bb=el('div','bub '+(mine?'me':'them'),m.body);
+  bb.appendChild(el('time',null,fmtTime(m.created_at)+(mine&&m.read_at?' · gelesen':'')));box.appendChild(bb);
+ });
+ if(curPage==='chat'){
+  if(!had||atBottom)setTimeout(function(){window.scrollTo(0,document.body.scrollHeight)},0);
+  if(th.some(isUnreadForMe))markRead(cid);
+ }
+}
+var ta=$('msg');
+ta.addEventListener('input',function(){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,150)+'px'});
+ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();$('composer').requestSubmit?$('composer').requestSubmit():$('send').click()}});
+$('composer').onsubmit=async function(e){
+ e.preventDefault();var t=ta.value.trim();if(!t||!session||!profile)return;
+ var cid=isAdmin?chatWith:session.user.id;if(!cid)return;
+ var b=$('send');busy(b,true);
+ var r=await sb.from('messages').insert({customer_id:cid,from_admin:!!isAdmin,body:t});
+ busy(b,false);
+ if(r.error)return showErr(errText(r.error));
+ ta.value='';ta.style.height='';await loadMsgs();window.scrollTo(0,document.body.scrollHeight);
+};
+
+/* ---------------- Seiten-Navigation ---------------- */
+var PAGES=['start','buchen','chat','konto','admin'],curPage='start';
+function showPage(n,noHash){
+ if(PAGES.indexOf(n)<0||(n==='admin'&&!isAdmin))n='start';
+ var changed=n!==curPage;curPage=n;
+ PAGES.forEach(function(k){$('p-'+k).hidden=k!==n;var t=$('t-'+k);t.className='tab'+(k===n?' on':'');if(k===n)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
+ if(!noHash&&location.hash!=='#'+n){try{history.pushState(null,'','#'+n)}catch(e){location.hash=n}}
+ if(changed)window.scrollTo(0,0);
+ if(n==='chat')renderChat();
+}
+document.addEventListener('click',function(e){var sc=e.target.closest('[data-scroll]');if(sc){$(sc.getAttribute('data-scroll')).scrollIntoView({behavior:'smooth',block:'start'});return}var b=e.target.closest('[data-go]');if(b){e.preventDefault();showPage(b.getAttribute('data-go'))}});
+window.addEventListener('popstate',function(){showPage(location.hash.slice(1)||'start',true)});
+$('kLogin').onclick=function(){openLogin(null);setMode('log')};
+$('kReg').onclick=function(){openLogin(null)};
+
+/* ---------------- Push-Benachrichtigungen ---------------- */
+var IS_IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var IS_STANDALONE=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+function u8(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+async function pushSub(){if(!('serviceWorker' in navigator))return null;var r=await navigator.serviceWorker.getRegistration();return r?await r.pushManager.getSubscription():null}
+async function savePush(s){var j=s.toJSON();var r=await sb.rpc('save_push_subscription',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(r.error)throw r.error}
+async function renderPush(){
+ var t=$('pushTxt'),a=$('pushActs');a.textContent='';
+ t.parentNode.hidden=/^HIER_/.test(VAPID_PUBLIC);if(t.parentNode.hidden)return;
+ var who=isAdmin?'bei neuen Buchungen, Stornierungen und Chat-Nachrichten':'wenn ich dir im Chat antworte oder sich etwas an deinem Termin ändert';
+ if(!pushSupported()){t.textContent=IS_IOS&&!IS_STANDALONE?'Auf dem iPhone gehen Benachrichtigungen nur in der installierten App: In Safari auf Teilen → „Zum Home-Bildschirm“ tippen und die App dann über das AC-Icon öffnen.':'Dein Browser unterstützt leider keine Benachrichtigungen.';return}
+ if(Notification.permission==='denied'){t.textContent='Du hast Benachrichtigungen blockiert. Erlaube sie in den Einstellungen deines Handys für Anas Cutz.';return}
+ var s=null;try{s=await pushSub()}catch(e){}
+ a.textContent='';
+ if(s&&Notification.permission==='granted'){
+  t.textContent='Benachrichtigungen sind an ✅ Du bekommst eine Nachricht, '+who+'.';
+  a.appendChild(btn('TEST SENDEN','',pushTest));a.appendChild(btn('AUSSCHALTEN','ghost',function(){pushOff().then(renderPush)}));
+ }else{
+  t.textContent='Bekomme eine Benachrichtigung aufs Handy, '+who+'.';
+  a.appendChild(btn('AKTIVIEREN','',pushOn));
+ }
+}
+async function pushOn(){
+ try{
+  var perm=await Notification.requestPermission();
+  if(perm!=='granted'){renderPush();return}
+  if(!(await navigator.serviceWorker.getRegistration()))await navigator.serviceWorker.register('sw.js');
+  var reg=await navigator.serviceWorker.ready;
+  var s=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC)}));
+  await savePush(s);
+ }catch(e){showErr('Benachrichtigungen konnten nicht aktiviert werden. ('+((e&&e.message)||e)+')',12000)}
+ renderPush();
+}
+async function pushOff(){try{var s=await pushSub();if(s){if(session)await sb.rpc('delete_push_subscription',{p_endpoint:s.endpoint});await s.unsubscribe()}}catch(e){}}
+async function pushTest(){var r=await sb.rpc('push_test');if(r.error)return showErr(errText(r.error));showErr('Test gesendet – die Benachrichtigung sollte gleich kommen.')}
+async function syncPush(){try{if(!session||!pushSupported()||Notification.permission!=='granted')return;var s=await pushSub();if(s)await savePush(s)}catch(e){}}
+
+/* ---------------- App installieren ---------------- */
+(function(){
+ var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ var dismissed=false;try{dismissed=localStorage.getItem('ac_install_x')==='1'}catch(e){}
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var deferred=null;
+ function show(){if(standalone||dismissed)return;$('install').hidden=false}
+ if(ios){$('instIos').hidden=false;show()}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;$('instBtnWrap').hidden=false;show()});
+ $('instBtn').onclick=async function(){if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('install').hidden=true};
+ window.addEventListener('appinstalled',function(){$('install').hidden=true});
+ $('instX').onclick=function(){$('install').hidden=true;try{localStorage.setItem('ac_install_x','1')}catch(e){}};
+ if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+})();
+
+/* ---------------- Start ---------------- */
+renderGallery();renderPick();showPage((location.hash.slice(1)||'start'),true);
+(async function(){
+ if(/^HIER_/.test(SUPABASE_URL)||/^HIER_/.test(SUPABASE_KEY)||!window.supabase){
+  $('setup').hidden=false;$('svcs').textContent='';$('svcs').appendChild(el('p','sub','Buchung noch nicht verfügbar.'));$('revform').hidden=true;return;
+ }
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ sb.auth.onAuthStateChange(function(ev,s){
+  var changed=(s&&s.user&&s.user.id)!==(session&&session.user&&session.user.id);
+  session=s;
+  if(ev==='PASSWORD_RECOVERY'){openD($('pwdlg'))}
+  if(changed)setTimeout(refresh,0);
+ });
+ var g=await sb.auth.getSession();session=g.data.session;
+ await refresh();
+})();
+</script></body></html>

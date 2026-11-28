@@ -1,0 +1,78 @@
+(function(){
+var DB=JSON.parse(localStorage.getItem('mockdb')||'null')||{users:[],profiles:[],admins:[],services:[
+ {id:'cut',name:'Anas Special Cut',price:27,minutes:40,sort:1},{id:'mod',name:'Anas ModCut ✂️',price:30,minutes:30,sort:2}],
+ slots:[{id:1,day:'2026-12-05',time:'10:00:00',booked:false},{id:2,day:'2026-12-05',time:'10:40:00',booked:false},{id:3,day:'2026-12-06',time:'12:00:00',booked:false}],bookings:[],reviews:[],messages:[],seq:100};
+function save(){localStorage.setItem('mockdb',JSON.stringify(DB))}
+var sess=JSON.parse(localStorage.getItem('mocksess')||'null'),cbs=[];
+function uid(){return sess&&sess.user.id}
+function isAdmin(){return DB.admins.indexOf(uid())>-1}
+function E(m){return {data:null,error:{message:m}}}
+function Q(t){this.t=t;this.f=[];this.op='select';this.one=0}
+Q.prototype.select=function(){return this};Q.prototype.limit=function(){return this};Q.prototype.order=function(){return this};
+Q.prototype.eq=function(c,v){this.f.push(function(r){return r[c]===v});return this};
+Q.prototype.gte=function(c,v){this.f.push(function(r){return r[c]>=v});return this};
+Q.prototype.lt=function(c,v){this.f.push(function(r){return r[c]<v});return this};
+Q.prototype.maybeSingle=function(){this.one=1;return this};
+Q.prototype.insert=function(o){this.op='insert';this.o=o;return this};
+Q.prototype.upsert=function(o){this.op='upsert';this.o=o;return this};
+Q.prototype.update=function(o){this.op='update';this.o=o;return this};
+Q.prototype.delete=function(){this.op='delete';return this};
+Q.prototype.then=function(res,rej){return Promise.resolve(this.run()).then(res,rej)};
+Q.prototype.run=function(){
+ var t=this.t,f=this.f,rows=DB[t].filter(function(r){return f.every(function(fn){return fn(r)})});
+ var u=uid();
+ if(this.op==='select'){
+  if(t==='profiles')rows=rows.filter(function(r){return r.id===u||isAdmin()});
+  if(t==='bookings')rows=rows.filter(function(r){return r.user_id===u||isAdmin()}).map(function(b){var o=Object.assign({},b);o.slots=DB.slots.find(function(s){return s.id===b.slot_id});o.profiles=DB.profiles.find(function(p){return p.id===b.user_id});return o});
+  if(t==='messages')rows=rows.filter(function(r){return r.customer_id===u||isAdmin()}).map(function(m){var o=Object.assign({},m);o.profiles=DB.profiles.find(function(p){return p.id===m.customer_id});return o});
+  if(t==='reviews')rows=rows.filter(function(r){return r.approved||r.user_id===u||isAdmin()});
+  rows=JSON.parse(JSON.stringify(rows));
+  return {data:this.one?(rows[0]||null):rows,error:null};
+ }
+ if(this.op==='insert'&&t==='reviews'){
+  if(!u)return E('rls');if(!DB.bookings.some(function(b){var sl=DB.slots.find(function(x){return x.id===b.slot_id});return b.user_id===u&&new Date(sl.day+'T'+sl.time).getTime()+b.minutes*60000<=Date.now()}))return E('no_past_booking');if(DB.reviews.some(function(r){return r.user_id===u}))return E('duplicate key value violates unique constraint "reviews_user_id_key"');
+  var p=DB.profiles.find(function(p){return p.id===u});DB.reviews.push({id:++DB.seq,user_id:u,name:p.name,stars:this.o.stars,text:this.o.text,approved:false,created_at:new Date().toISOString()});save();return {data:null,error:null};
+ }
+ if(this.op==='insert'&&t==='messages'){var o=this.o;if(!u)return E('rls');
+  if(!((o.customer_id===u&&!o.from_admin)||(isAdmin()&&o.from_admin)))return E('new row violates row-level security policy');
+  DB.messages.push({id:++DB.seq,customer_id:o.customer_id,from_admin:!!o.from_admin,body:o.body,created_at:new Date().toISOString(),read_at:null});save();return {data:null,error:null}}
+ if(this.op==='upsert'&&t==='slots'){if(!isAdmin())return E('rls');this.o.forEach(function(o){if(!DB.slots.some(function(s){return s.day===o.day&&s.time.slice(0,5)===o.time}))DB.slots.push({id:++DB.seq,day:o.day,time:o.time+':00',booked:false})});save();return {data:null,error:null}}
+ if(this.op==='update'){if(!isAdmin()&&!(t==='profiles'&&rows.every(function(r){return r.id===u})))return {data:null,error:null};var o=this.o;rows.forEach(function(r){Object.assign(r,o)});save();return {data:null,error:null}}
+ if(this.op==='delete'){var del=rows.filter(function(r){return isAdmin()||(t==='reviews'&&r.user_id===u)});DB[t]=DB[t].filter(function(r){return del.indexOf(r)<0});save();return {data:null,error:null}}
+ return E('unsupported');
+};
+function rpc(n,a){
+ var u=uid();
+ if(n==='owner_profile'){var p=DB.profiles.find(function(p){return p.id===DB.admins[0]});return Promise.resolve({data:p?[{id:p.id,name:p.name,avatar_v:p.avatar_v||null}]:[],error:null})}
+ if(n==='member_count')return Promise.resolve({data:DB.profiles.filter(function(p){return DB.admins.indexOf(p.id)<0}).length,error:null});
+ if(n==='save_push_subscription'||n==='delete_push_subscription'||n==='push_test'){window.__pushCalls=(window.__pushCalls||[]).concat([n+':'+(a&&a.p_endpoint||'')]);return Promise.resolve({data:null,error:null})}
+ if(n==='is_admin')return Promise.resolve({data:isAdmin(),error:null});
+ if(!u)return Promise.resolve(E('not_logged_in'));
+ if(n==='mark_read'){DB.messages.forEach(function(m){if(isAdmin()?(m.customer_id===a.p_customer&&!m.from_admin):(m.customer_id===u&&m.from_admin))m.read_at=m.read_at||new Date().toISOString()});save();return Promise.resolve({data:null,error:null})}
+ if(n==='book_slot'){var s=DB.slots.find(function(x){return x.id===a.p_slot}),sv=DB.services.find(function(x){return x.id===a.p_service});
+  if(s.booked)return Promise.resolve(E('slot_taken'));
+  if(DB.bookings.filter(function(b){return b.user_id===u}).length>=2)return Promise.resolve(E('too_many'));
+  s.booked=true;DB.bookings.push({id:++DB.seq,slot_id:s.id,user_id:u,service:sv.name,price:sv.price,minutes:sv.minutes});save();return Promise.resolve({data:DB.seq,error:null})}
+ if(n==='cancel_booking'){var b=DB.bookings.find(function(x){return x.id===a.p_id});if(b.user_id!==u&&!isAdmin())return Promise.resolve(E('forbidden'));
+  DB.bookings=DB.bookings.filter(function(x){return x!==b});DB.slots.find(function(s){return s.id===b.slot_id}).booked=false;save();return Promise.resolve({data:null,error:null})}
+ if(n==='delete_my_account'){DB.bookings.filter(function(b){return b.user_id===u}).forEach(function(b){DB.slots.find(function(s){return s.id===b.slot_id}).booked=false});
+  ['bookings','reviews'].forEach(function(t){DB[t]=DB[t].filter(function(r){return r.user_id!==u})});DB.profiles=DB.profiles.filter(function(p){return p.id!==u});DB.users=DB.users.filter(function(x){return x.id!==u});save();return Promise.resolve({data:null,error:null})}
+}
+function setS(s,ev){sess=s;localStorage.setItem('mocksess',JSON.stringify(s));cbs.forEach(function(c){c(ev,s)})}
+window.supabase={createClient:function(){return {
+ from:function(t){return new Q(t)},rpc:rpc,
+ storage:{from:function(){return {upload:function(){window.__uploads=(window.__uploads||0)+1;return Promise.resolve({data:{},error:null})},remove:function(){return Promise.resolve({data:[],error:null})}}}},
+ channel:function(){var c={on:function(){return c},subscribe:function(){return c}};return c},removeChannel:function(){},
+ auth:{
+  getSession:function(){return Promise.resolve({data:{session:sess}})},
+  onAuthStateChange:function(c){cbs.push(c);return {data:{subscription:{unsubscribe:function(){}}}}},
+  signUp:function(o){if(DB.users.some(function(x){return x.email===o.email}))return Promise.resolve(E('User already registered'));
+   var id='u'+(++DB.seq);DB.users.push({id:id,email:o.email,pw:o.password});DB.profiles.push({id:id,name:o.options.data.name,phone:o.options.data.phone,email:o.email,created_at:new Date().toISOString()});
+   if(DB.users.length===1)DB.admins.push(id);save();var s={user:{id:id,email:o.email}};setS(s,'SIGNED_IN');return Promise.resolve({data:{user:{id:id,identities:[{}]},session:s},error:null})},
+  signInWithPassword:function(o){var x=DB.users.find(function(x){return x.email===o.email&&x.pw===o.password});if(!x)return Promise.resolve(E('Invalid login credentials'));
+   var s={user:{id:x.id,email:x.email}};setS(s,'SIGNED_IN');return Promise.resolve({data:{session:s},error:null})},
+  signOut:function(){setS(null,'SIGNED_OUT');return Promise.resolve({error:null})},
+  resetPasswordForEmail:function(){return Promise.resolve({error:null})},
+  updateUser:function(){return Promise.resolve({error:null})}
+ }}}};
+})();

@@ -1,0 +1,15 @@
+{
+  "name": "anas-cutz-build",
+  "private": true,
+  "description": "Baut index.html aus src/template.html (Bilder, Schriften und supabase-js werden eingebettet).",
+  "scripts": { "build": "python3 build.py" },
+  "dependencies": {
+    "@supabase/supabase-js": "2.118.0",
+    "@fontsource/bebas-neue": "5.2.5",
+    "@fontsource/barlow-condensed": "5.2.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "http_ece": "1.2.0"
+  }
+}
