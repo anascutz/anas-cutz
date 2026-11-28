@@ -17,6 +17,15 @@ var EN={
 'Hi, ich bin Anas – Barber, 18 Jahre alt und seit 4 Jahren mit der Schere unterwegs. Sauber, präzise und mit Liebe zum Detail.':'Hi, I’m Anas – an 18-year-old barber who has been cutting hair for 4 years. Clean, precise and with attention to detail.',
 'Bewertung':'Rating','Bewertungen':'Reviews','Mitglieder':'Members','Mitglied':'Member','TERMIN BUCHEN':'BOOK NOW','Preise':'Prices',
 'Hol dir die App':'Get the app','Anas Cutz direkt auf deinem Homescreen':'Anas Cutz right on your home screen','APP INSTALLIEREN':'INSTALL APP',
+// Standort
+'📍 Standort':'📍 Location','📍 STANDORT':'📍 LOCATION','🍎 Apple Karten':'🍎 Apple Maps','🗺️ Google Maps':'🗺️ Google Maps','📋 Adresse kopieren':'📋 Copy address','✅ Kopiert':'✅ Copied',
+'Adresse markieren und kopieren':'Select and copy the address','📍 Standort deines Ladens':'📍 Your shop’s location',
+'Erscheint auf der Startseite als Button „Standort“ – mit Links zu Apple Karten und Google Maps.':'Shown on the home page as a “Location” button – with links to Apple Maps and Google Maps.',
+'Adresse (Straße, Hausnummer, PLZ, Ort)':'Address (street, number, postcode, city)','Hinweis (optional)':'Note (optional)',
+'z. B. Musterstraße 1, 40210 Düsseldorf':'e.g. Musterstraße 1, 40210 Düsseldorf','z. B. Hinterhof, 1. Etage, bitte klingeln':'e.g. back courtyard, 1st floor, please ring',
+'STANDORT SPEICHERN':'SAVE LOCATION','VORSCHAU':'PREVIEW','Bitte gib zuerst eine Adresse ein.':'Please enter an address first.','Bitte gib die vollständige Adresse ein.':'Please enter the full address.',
+'Der Standort-Speicher fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'The location storage is still missing in Supabase. Please run the SQL code first.',
+'Gespeichert ✅ Der Button „Standort“ ist jetzt auf deiner Startseite.':'Saved ✅ The “Location” button is now on your home page.','Gespeichert ✅ Der Standort-Button ist ausgeblendet.':'Saved ✅ The location button is hidden.',
 // Buchen
 'Termin buchen':'Book an appointment','Wähle deinen Service und einen freien Slot.':'Choose your service and a free slot.',
 '1. Service':'1. Service','2. Slot':'2. Time slot','3. Bestätigen':'3. Confirm','Wähle zuerst einen Service.':'Choose a service first.',

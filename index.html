@@ -117,6 +117,10 @@ button.card.mi{border:3px solid var(--line);border-radius:18px;padding:0 18px}
 .mi .mt{flex:1}
 .mi .chev{color:var(--soft);font-size:26px;line-height:1}
 .mi:active{background:#1E0B3D}
+.locchip{cursor:pointer;font:inherit;font-size:22px}
+.locaddr{font:700 24px/1.3 'Barlow Condensed',sans-serif;margin:6px 0 4px;white-space:pre-line}
+.locbtns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.locbtns .btn{width:100%;min-height:52px;font-size:26px;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
 #secBox label{display:block;margin-top:12px}
 #secBox b{display:block}
 .page h2:first-child{margin-top:4px}
@@ -184,7 +188,7 @@ details[open] .mmore{transform:rotate(180deg)}
 <div id="gal" class="gal" role="region" aria-label="Meine Haarschnitte"></div>
 <div id="dots" class="dots"></div>
 <div class="brand"><span id="ownerAv"></span><h1>ANAS <span>CUTZ</span></h1></div>
-<div class="chips"><span class="chip">18 Jahre</span><span class="chip">4 Jahre Erfahrung</span><span class="chip gold">★ Best Barber in Town</span></div>
+<div class="chips"><span class="chip">18 Jahre</span><span class="chip">4 Jahre Erfahrung</span><span class="chip gold">★ Best Barber in Town</span><button type="button" class="chip gold locchip" id="locBtn" hidden>📍 Standort</button></div>
 <p class="sub" id="hello" hidden></p>
 <p class="sub">Hi, ich bin Anas – Barber, 18 Jahre alt und seit 4 Jahren mit der Schere unterwegs. Sauber, präzise und mit Liebe zum Detail.</p>
 <div class="stats"><button type="button" class="card stat" data-scroll="bew"><b id="sRating">–</b><span>Bewertung</span></button><button type="button" class="card stat" data-scroll="bew"><b id="sCount">0</b><span>Bewertungen</span></button><div class="card stat"><b id="sMembers">–</b><span>Mitglieder</span></div></div>
@@ -283,6 +287,14 @@ details[open] .mmore{transform:rotate(180deg)}
 <label for="mSearch" style="position:absolute;left:-9999px">Mitglied suchen</label><input id="mSearch" type="search" placeholder="Name suchen …" style="margin-top:12px">
 <div id="mList"></div>
 </details>
+<div class="card admin" style="margin-bottom:16px">
+<h3 style="margin-top:4px">📍 Standort deines Ladens</h3>
+<p class="sub small" style="margin:0 0 8px">Erscheint auf der Startseite als Button „Standort“ – mit Links zu Apple Karten und Google Maps.</p>
+<label for="shopAddr">Adresse (Straße, Hausnummer, PLZ, Ort)</label><input id="shopAddr" maxlength="200" autocomplete="street-address" placeholder="z. B. Musterstraße 1, 40210 Düsseldorf">
+<label for="shopNote">Hinweis (optional)</label><input id="shopNote" maxlength="200" placeholder="z. B. Hinterhof, 1. Etage, bitte klingeln">
+<div class="acts"><button class="btn sm" id="shopSave" type="button">STANDORT SPEICHERN</button><button class="btn sm ghost" id="shopPreview" type="button">VORSCHAU</button></div>
+<p class="sub small" id="shopMsg" hidden></p>
+</div>
 <div class="card admin">
 <h3 style="margin-top:4px">Gebuchte Termine</h3>
 <div id="abook"></div>
@@ -339,6 +351,15 @@ details[open] .mmore{transform:rotate(180deg)}
 </form>
 </dialog>
 
+<!-- ============ Standort ============ -->
+<dialog id="locDlg" aria-labelledby="locT">
+<h2 id="locT">📍 STANDORT</h2>
+<p id="locAddr" class="locaddr"></p>
+<p id="locNote" class="sub small" hidden></p>
+<div class="locbtns" id="locBtns"></div>
+<button class="lnk" type="button" id="locClose" style="width:100%;margin-top:6px">Schließen</button>
+</dialog>
+
 <!-- ============ Neues Passwort ============ -->
 <dialog id="pwdlg" aria-labelledby="pwt">
 <form id="pwf" novalidate>
@@ -387,6 +408,15 @@ var EN={
 'Hi, ich bin Anas – Barber, 18 Jahre alt und seit 4 Jahren mit der Schere unterwegs. Sauber, präzise und mit Liebe zum Detail.':'Hi, I’m Anas – an 18-year-old barber who has been cutting hair for 4 years. Clean, precise and with attention to detail.',
 'Bewertung':'Rating','Bewertungen':'Reviews','Mitglieder':'Members','Mitglied':'Member','TERMIN BUCHEN':'BOOK NOW','Preise':'Prices',
 'Hol dir die App':'Get the app','Anas Cutz direkt auf deinem Homescreen':'Anas Cutz right on your home screen','APP INSTALLIEREN':'INSTALL APP',
+// Standort
+'📍 Standort':'📍 Location','📍 STANDORT':'📍 LOCATION','🍎 Apple Karten':'🍎 Apple Maps','🗺️ Google Maps':'🗺️ Google Maps','📋 Adresse kopieren':'📋 Copy address','✅ Kopiert':'✅ Copied',
+'Adresse markieren und kopieren':'Select and copy the address','📍 Standort deines Ladens':'📍 Your shop’s location',
+'Erscheint auf der Startseite als Button „Standort“ – mit Links zu Apple Karten und Google Maps.':'Shown on the home page as a “Location” button – with links to Apple Maps and Google Maps.',
+'Adresse (Straße, Hausnummer, PLZ, Ort)':'Address (street, number, postcode, city)','Hinweis (optional)':'Note (optional)',
+'z. B. Musterstraße 1, 40210 Düsseldorf':'e.g. Musterstraße 1, 40210 Düsseldorf','z. B. Hinterhof, 1. Etage, bitte klingeln':'e.g. back courtyard, 1st floor, please ring',
+'STANDORT SPEICHERN':'SAVE LOCATION','VORSCHAU':'PREVIEW','Bitte gib zuerst eine Adresse ein.':'Please enter an address first.','Bitte gib die vollständige Adresse ein.':'Please enter the full address.',
+'Der Standort-Speicher fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'The location storage is still missing in Supabase. Please run the SQL code first.',
+'Gespeichert ✅ Der Button „Standort“ ist jetzt auf deiner Startseite.':'Saved ✅ The “Location” button is now on your home page.','Gespeichert ✅ Der Standort-Button ist ausgeblendet.':'Saved ✅ The location button is hidden.',
 // Buchen
 'Termin buchen':'Book an appointment','Wähle deinen Service und einen freien Slot.':'Choose your service and a free slot.',
 '1. Service':'1. Service','2. Slot':'2. Time slot','3. Bestätigen':'3. Confirm','Wähle zuerst einen Service.':'Choose a service first.',
@@ -625,8 +655,10 @@ async function loadPublic(){
   sb.from('slots').select('*').gte('day',todayISO()).order('day').order('time'),
   sb.from('reviews').select('*').order('created_at',{ascending:false}),
   sb.rpc('owner_profile'),
-  sb.rpc('member_count')
+  sb.rpc('member_count'),
+  sb.from('shop_settings').select('address,note').eq('id',1).maybeSingle()
  ]);
+ shop=(r[5]&&!r[5].error&&r[5].data)||null;renderShop();
  $('sMembers').textContent=(r[4]&&!r[4].error&&r[4].data!=null)?String(r[4].data):'–';
  owner=(r[3]&&!r[3].error&&r[3].data&&r[3].data[0])||null;
  setAv('ownerAv',owner&&owner.avatar_v?avatar(owner.name,owner.id,owner.avatar_v,'xl'):null);
@@ -975,6 +1007,36 @@ $('delacc').onclick=async function(){
  await sb.auth.signOut();session=null;await refresh();showPage('start');
 };
 
+/* ---------------- Standort ---------------- */
+var shop=null;
+function mapLinks(a){var q=encodeURIComponent(a);return {apple:'https://maps.apple.com/?q='+q,google:'https://www.google.com/maps/search/?api=1&query='+q}}
+function renderShop(){
+ var has=!!(shop&&shop.address&&shop.address.trim());
+ $('locBtn').hidden=!has;
+ if(isAdmin&&document.activeElement!==$('shopAddr')&&document.activeElement!==$('shopNote')){$('shopAddr').value=(shop&&shop.address)||'';$('shopNote').value=(shop&&shop.note)||''}
+}
+function openLoc(addr,note){
+ $('locAddr').textContent=addr;var n=$('locNote');n.textContent=note||'';n.hidden=!note;
+ var l=mapLinks(addr),box=$('locBtns');box.textContent='';
+ function link(txt,href,cls){var a=el('a','btn '+(cls||''),txt);a.href=href;a.target='_blank';a.rel='noopener';return a}
+ var apple=link('🍎 Apple Karten',l.apple,IS_IOS?'':'ghost'),google=link('🗺️ Google Maps',l.google,IS_IOS?'ghost':'');
+ if(IS_IOS){box.appendChild(apple);box.appendChild(google)}else{box.appendChild(google);box.appendChild(apple)}
+ var cp=el('button','btn ghost','📋 Adresse kopieren');cp.type='button';
+ cp.onclick=function(){var t=addr+(note?'\n'+note:'');try{navigator.clipboard.writeText(t).then(function(){cp.textContent=T('✅ Kopiert')},function(){cp.textContent=T('Adresse markieren und kopieren')})}catch(e){cp.textContent=T('Adresse markieren und kopieren')}};
+ box.appendChild(cp);openD($('locDlg'));
+}
+$('locBtn').onclick=function(){if(shop&&shop.address)openLoc(shop.address.trim(),(shop.note||'').trim())};
+$('locClose').onclick=function(){closeD($('locDlg'))};
+$('locDlg').addEventListener('click',function(e){if(e.target===$('locDlg'))closeD($('locDlg'))});
+$('shopPreview').onclick=function(){var a=$('shopAddr').value.trim();if(!a)return showErr('Bitte gib zuerst eine Adresse ein.');openLoc(a,$('shopNote').value.trim())};
+$('shopSave').onclick=async function(){
+ var a=$('shopAddr').value.trim(),n=$('shopNote').value.trim(),b=$('shopSave'),m=$('shopMsg');
+ if(a&&a.length<6)return showErr('Bitte gib die vollständige Adresse ein.');
+ busy(b,true);var r=await sb.from('shop_settings').update({address:a,note:n,updated_at:new Date().toISOString()}).eq('id',1);busy(b,false);
+ if(r.error){return showErr(/shop_settings|does not exist|schema cache/i.test(r.error.message||'')?'Der Standort-Speicher fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':errText(r.error))}
+ shop={address:a,note:n};renderShop();m.textContent=a?'Gespeichert ✅ Der Button „Standort“ ist jetzt auf deiner Startseite.':'Gespeichert ✅ Der Standort-Button ist ausgeblendet.';m.hidden=false;
+};
+
 /* ---------------- Mitglieder (Admin) ---------------- */
 function renderMembers(){
  $('mCount').textContent=members.length;$('mLabel').textContent=members.length===1?'Mitglied':'Mitglieder';
@@ -1001,6 +1063,7 @@ $('mSearch').addEventListener('input',renderMembers);
 
 /* ---------------- Admin ---------------- */
 async function loadAdmin(){
+ renderShop();
  var old=new Date(Date.now()-365*86400000),oldISO=old.getFullYear()+'-'+pad(old.getMonth()+1)+'-'+pad(old.getDate());
  sb.from('slots').delete().lt('day',oldISO).then(function(){},function(){}); // Termine älter als 12 Monate löschen (DSGVO)
  var r=await sb.from('bookings').select('id,user_id,service,price,minutes,slots(day,time),profiles(name,phone,email)');
@@ -1077,7 +1140,7 @@ function openLegal(which){
  '<h3>4. Dienstleister</h3><p><b>Supabase</b> (Supabase Inc., USA) speichert Konten, Termine, Bewertungen und Chat-Nachrichten. Die Datenbank liegt in einem Rechenzentrum in der EU (Frankfurt). Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung inkl. EU-Standardvertragsklauseln.</p>'+
  '<p><b>Netlify</b> (Netlify Inc., USA) hostet diese Website. Beim Aufruf werden technisch notwendige Daten (z. B. IP-Adresse, Zeitpunkt) verarbeitet (Art. 6 Abs. 1 lit. f DSGVO). Auch hier gelten EU-Standardvertragsklauseln.</p>'+
  '<p>Schriftarten werden direkt von dieser Seite geladen, nicht von Google. Es gibt keine Werbe- oder Tracking-Cookies. Für die Anmeldung wird nur ein technisch notwendiger Eintrag im Speicher deines Browsers abgelegt.</p>'+
- '<p>Links zu Instagram oder WhatsApp führen zu den Diensten von Meta; erst beim Anklicken werden dort Daten verarbeitet.</p>'+
+ '<p>Links zu Instagram oder WhatsApp führen zu den Diensten von Meta; erst beim Anklicken werden dort Daten verarbeitet. Die Buttons „Apple Karten“ und „Google Maps“ beim Standort öffnen die Karten-Dienste von Apple bzw. Google; auch dort werden erst beim Anklicken Daten verarbeitet. Es ist keine Karte in diese Seite eingebettet.</p>'+
  '<h3>5. Speicherdauer</h3><p>Deine Kontodaten, Chat-Nachrichten und dein Profilbild speichere ich, bis du dein Konto löschst oder das Bild entfernst. Vergangene Termine lösche ich regelmäßig, spätestens nach 12 Monaten.</p>'+
  '<h3>6. Deine Rechte</h3><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Dein Konto kannst du jederzeit selbst unter „Mein Konto → Konto löschen“ löschen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>';
  if(LANG==='en')$('legbody').insertAdjacentHTML('afterbegin','<p><i>This page is only available in German, which is the legally binding version.</i></p>');

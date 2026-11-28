@@ -1,7 +1,7 @@
 (function(){
 var DB=JSON.parse(localStorage.getItem('mockdb')||'null')||{users:[],profiles:[],admins:[],services:[
  {id:'cut',name:'Anas Special Cut',price:27,minutes:40,sort:1},{id:'mod',name:'Anas ModCut ✂️',price:30,minutes:30,sort:2}],
- slots:[{id:1,day:'2026-12-05',time:'10:00:00',booked:false},{id:2,day:'2026-12-05',time:'10:40:00',booked:false},{id:3,day:'2026-12-06',time:'12:00:00',booked:false}],bookings:[],reviews:[],messages:[],seq:100};
+ slots:[{id:1,day:'2026-12-05',time:'10:00:00',booked:false},{id:2,day:'2026-12-05',time:'10:40:00',booked:false},{id:3,day:'2026-12-06',time:'12:00:00',booked:false}],bookings:[],reviews:[],messages:[],shop_settings:[{id:1,address:'',note:''}],seq:100};
 function save(){localStorage.setItem('mockdb',JSON.stringify(DB))}
 var sess=JSON.parse(localStorage.getItem('mocksess')||'null'),cbs=[];
 function uid(){return sess&&sess.user.id}
