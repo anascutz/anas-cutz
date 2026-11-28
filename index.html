@@ -149,6 +149,7 @@ footer a,footer button{color:var(--gold)}
 <button class="btn" id="rbtn" type="button">BEWERTUNG ABSCHICKEN</button>
 </div>
 <div id="revmine" class="msg ok" hidden></div>
+<div id="revlock" class="card" hidden style="margin-top:14px"><b>Bewerte mich</b><p class="sub" id="revlocktxt" style="margin:8px 0 12px"></p><div class="acts" id="revlockacts"></div></div>
 <div id="revlist" style="margin-top:14px"></div>
 <footer>© Anas Cutz · <a href="https://instagram.com/Anas.cutz" rel="noopener">@Anas.cutz</a><br>
 <button class="lnk" type="button" data-legal="imp">Impressum</button> · <button class="lnk" type="button" data-legal="ds">Datenschutz</button></footer>
@@ -329,6 +330,7 @@ var ERR={
  too_many:'Du hast schon 2 offene Termine. Storniere einen unter „Mein Konto“, um neu zu buchen.',
  bad_service:'Diesen Service gibt es nicht mehr. Bitte lade die Seite neu.',
  forbidden:'Das darfst du nicht.',
+ no_past_booking:'Du kannst erst bewerten, wenn dein Termin bei mir vorbei ist.',
  too_fast:'Du schreibst zu schnell. Warte kurz und versuch es nochmal.',
  not_found:'Nicht gefunden – bitte Seite neu laden.'
 };
@@ -452,8 +454,16 @@ function renderReviews(){
   if(isAdmin){var a=el('div','acts');a.appendChild(btn('LÖSCHEN','ghost',function(){delReview(r.id)}));c.appendChild(a)}
   box.appendChild(c);
  });
- var mine=session&&reviews.find(function(r){return r.user_id===session.user.id});
- $('revform').hidden=!!mine;$('revmine').hidden=!mine;
+ var inn=!!(session&&profile),mine=inn&&reviews.find(function(r){return r.user_id===session.user.id});
+ var now=Date.now(),hadAppt=myBookings.some(function(b){return b.slots&&when(b.slots.day,b.slots.time).getTime()+b.minutes*60000<=now});
+ var canWrite=inn&&!mine&&hadAppt;
+ $('revform').hidden=!canWrite;$('revmine').hidden=!mine;
+ var lock=$('revlock');lock.hidden=!!(mine||canWrite||!sb);
+ if(!lock.hidden){
+  var tx=$('revlocktxt'),ac=$('revlockacts');ac.textContent='';
+  if(!inn){tx.textContent='Bewerten können nur Kunden, die schon einen Termin bei mir hatten. Melde dich an, um deine Bewertung abzugeben.';ac.appendChild(btn('ANMELDEN','',function(){openLogin(null);setMode('log')}))}
+  else{tx.textContent='Sobald dein erster Termin bei mir vorbei ist, kannst du hier eine Bewertung abgeben.';ac.appendChild(btn('TERMIN BUCHEN','',function(){showPage('buchen')}))}
+ }
  if(mine){var m=$('revmine');m.textContent='';m.appendChild(el('div',null,'Deine Bewertung: '+stars(mine.stars)+(mine.text?' – '+mine.text:'')));
   m.appendChild(el('div','sub small',mine.approved?'Ist freigeschaltet. Danke!':'Wartet noch auf Freischaltung. Danke!'));
   var a=el('div','acts');a.appendChild(btn('LÖSCHEN','ghost',function(){delReview(mine.id)}));m.appendChild(a)}
