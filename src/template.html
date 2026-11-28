@@ -426,6 +426,8 @@ function errText(e){
  if(/invalid login credentials/i.test(m))return 'E-Mail oder Passwort ist falsch.';
  if(/email not confirmed/i.test(m))return 'Bitte bestätige zuerst deine E-Mail (Link im Postfach).';
  if(/password should be|weak password/i.test(m))return 'Das Passwort ist zu schwach. Nimm mindestens 8 Zeichen.';
+ if(/email rate limit|over_email_send_rate_limit/i.test(m))return 'Die Registrierung ist gerade nicht möglich. Bitte versuch es später nochmal oder schreib mir auf Instagram.';
+ if(/email_address_invalid|email address .* is invalid/i.test(m))return 'Diese E-Mail-Adresse wird nicht akzeptiert. Bitte nimm eine andere.';
  if(/rate limit|too many/i.test(m))return 'Zu viele Versuche. Bitte warte kurz.';
  if(/failed to fetch|network/i.test(m))return 'Keine Verbindung. Prüfe dein Internet.';
  if(/duplicate key.*reviews/i.test(m))return 'Du hast schon eine Bewertung abgegeben.';
