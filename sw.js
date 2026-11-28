@@ -1,6 +1,6 @@
 // Anas Cutz – Offline-Speicher. Holt immer zuerst die neueste Version aus dem Netz,
 // ohne Internet wird die zuletzt gespeicherte Version angezeigt.
-const CACHE = 'anascutz-v2';
+const CACHE = 'anascutz-v3';
 const CORE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -34,7 +34,7 @@ self.addEventListener('push', e => {
   e.waitUntil(self.registration.showNotification(d.title || 'Anas Cutz', {
     body: d.body || '',
     icon: 'icons/icon-192.png',
-    badge: 'icons/icon-192.png',
+    badge: 'icons/badge-96.png',
     tag: d.tag || undefined,
     renotify: !!d.tag,
     data: { url: d.url || './' },
