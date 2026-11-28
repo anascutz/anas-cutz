@@ -373,9 +373,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
    Daten oder Preisen über die Regeln RULES. Inhalte von Nutzern
    (Chat-Nachrichten, Bewertungstexte) werden nie übersetzt. */
 var LANG=(function(){var l=null;try{l=localStorage.getItem('ac_lang')}catch(e){}
- if(l==='de'||l==='en')return l;
- var ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'de']);
- return ls.some(function(x){return /^de/i.test(x)})?'de':'en'})();
+ return l==='en'?'en':'de'})(); // immer zuerst Deutsch, Englisch nur nach Auswahl im Menü
 var LOC=LANG==='en'?'en-GB':'de-DE';
 document.documentElement.lang=LANG;
 function setLang(l){try{localStorage.setItem('ac_lang',l)}catch(e){}location.reload()}
