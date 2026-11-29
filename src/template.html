@@ -185,6 +185,7 @@ select{width:100%;min-height:48px;margin:6px 0 12px;border-radius:12px;border:2p
 .sw::after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
 .swrow[aria-pressed=true] .sw{background:var(--glow)}.swrow[aria-pressed=true] .sw::after{left:26px}
 .locchip{cursor:pointer;font:inherit;font-size:22px}
+.hero #locBtn{display:none}
 .locaddr{font:700 24px/1.3 'Barlow Condensed',sans-serif;margin:6px 0 4px;white-space:pre-line}
 .locbtns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .locbtns .btn{width:100%;min-height:52px;font-size:26px;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
@@ -216,16 +217,16 @@ select{width:100%;min-height:48px;margin:6px 0 12px;border-radius:12px;border:2p
 .av.md{width:64px;height:64px;font-size:34px;border:2px solid var(--gold)}
 .av.sm{width:44px;height:44px;font-size:24px}
 .brand{display:flex;align-items:center;gap:14px}
-.hero{position:relative;margin:0 -4px;padding:26px 16px 20px;border-radius:26px;background:linear-gradient(180deg,rgba(123,47,247,.38) 0,rgba(59,19,112,.3) 50%,rgba(20,8,41,0) 100%);overflow:hidden;text-align:center}
+.hero{position:relative;margin:0 -4px;padding:16px 16px 18px;border-radius:26px;background:linear-gradient(180deg,rgba(123,47,247,.38) 0,rgba(59,19,112,.3) 50%,rgba(20,8,41,0) 100%);overflow:hidden;text-align:center}
 .hero::before{content:"";position:absolute;left:-20%;right:-20%;top:-90px;height:280px;background:radial-gradient(closest-side,rgba(168,85,247,.55),transparent);pointer-events:none}
 .hero>*{position:relative}
-.hero-top{display:flex;flex-direction:column;align-items:center;gap:12px}
+.hero-top{display:flex;flex-direction:column;align-items:center;gap:8px}
 .hero-av{flex:none;padding:4px;border-radius:50%;background:conic-gradient(from 210deg,var(--gold),var(--glow),var(--line),var(--gold));box-shadow:0 0 38px rgba(168,85,247,.65)}
-.hero-av .av.xl{width:118px;height:118px;border:3px solid var(--bg);box-shadow:none}
-.hero h1{font-size:56px}
-.hero-name{font-weight:700;font-size:22px;margin-top:4px}
-.hero-handle{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 14px;border-radius:999px;background:rgba(7,3,15,.45);border:1px solid rgba(217,194,255,.3);color:var(--soft);font-size:18px;text-decoration:none;min-height:34px}
-.hstats{display:flex;margin:18px -8px 4px}
+.hero-av .av.xl{width:84px;height:84px;border:3px solid var(--bg);box-shadow:none}
+.hero h1{font-size:44px}
+.hero-name{font-weight:700;font-size:21px;margin-top:2px}
+.hero-handle{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 14px;border-radius:999px;background:rgba(7,3,15,.45);border:1px solid rgba(217,194,255,.3);color:var(--soft);font-size:18px;text-decoration:none;min-height:34px}
+.hstats{display:flex;margin:12px -8px 0}
 .hs{flex:1;min-width:0;text-align:center;background:none;border:0;padding:6px 2px;color:inherit;font:inherit;cursor:default;position:relative}
 button.hs{cursor:pointer}
 .hs+.hs::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:rgba(217,194,255,.25)}
@@ -233,10 +234,39 @@ button.hs{cursor:pointer}
 .hs:nth-child(3) b{color:var(--gold)}
 .hmem{margin:6px 0 0;color:var(--soft);font-size:17px}.hmem b{color:var(--gold)}
 .hs>span{display:block;color:var(--soft);font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bio{list-style:none;margin:12px 0 0;padding:0;font-size:20px;line-height:1.45}
-.hero .chips{margin:14px 0 4px;justify-content:center}
-.hero .sub{text-align:left}
-.hero-acts{margin-top:16px}
+.bio{margin:8px 0 0;font-size:20px;font-weight:700}
+.hero .chips{margin:10px 0 4px;justify-content:center}
+.facts{margin:4px 0 0;color:var(--soft);font-size:18px;font-weight:500}.facts b{color:var(--gold);font-weight:700;white-space:nowrap}.facts span{white-space:nowrap}.facts i{font-style:normal;color:var(--soft);font-weight:500}
+.hero .hello{margin:10px 0 0;color:var(--txt)}
+.about{margin-top:8px}
+.about .sub{margin:0;font-size:19px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.about.open .sub{display:block}
+.more{background:none;border:0;color:var(--gold);font:700 17px 'Barlow Condensed',sans-serif;cursor:pointer;padding:0 8px;min-height:30px}
+.nextfree{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:8px 14px;border-radius:14px;border:1.5px solid rgba(124,224,163,.55);background:rgba(124,224,163,.10);color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+.nfdot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(124,224,163,.7);animation:nfp 2s infinite}
+@keyframes nfp{0%{box-shadow:0 0 0 0 rgba(124,224,163,.6)}70%{box-shadow:0 0 0 10px rgba(124,224,163,0)}100%{box-shadow:0 0 0 0 rgba(124,224,163,0)}}
+.nftxt{flex:1;min-width:0}.nfl{display:block;font-size:16px;color:var(--soft);font-weight:500}.nftxt b{display:block;font-size:21px}
+.nfgo{flex:none;font-size:30px;color:var(--ok);line-height:1}
+.nextfree.full{border-color:rgba(255,201,60,.5);background:rgba(255,201,60,.08)}.nextfree.full .nfdot{background:var(--gold);animation:none}.nextfree.full .nfgo{color:var(--gold)}.nextfree.full b{font-size:18px}
+@media (prefers-reduced-motion:reduce){.nfdot{animation:none}}
+.hero-acts{margin-top:8px}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:14px 4px 6px;margin:6px -16px 0;padding-left:16px;padding-right:16px;scrollbar-width:none;scroll-snap-type:x proximity}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;background:none;border:0;padding:0;color:var(--txt);text-decoration:none;font:inherit;cursor:pointer;scroll-snap-align:start}
+.story .ring{display:block;padding:3px;border-radius:50%;background:conic-gradient(from 200deg,var(--gold),var(--glow),var(--line),var(--gold))}
+.story .in{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--card);border:3px solid var(--bg);font-size:28px}
+.story .in.tt{color:#fff}
+.story .sl{font-size:15px;font-weight:600;color:var(--soft);white-space:nowrap;max-width:76px;overflow:hidden;text-overflow:ellipsis}
+.story:active .ring{transform:scale(.94)}
+.card.pre{border-color:var(--ok)}
+.week{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
+.week::-webkit-scrollbar{display:none}
+.wd{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--txt);font:inherit;cursor:pointer;scroll-snap-align:start}
+.wd .wdn{font-size:15px;color:var(--soft);font-weight:600}
+.wd b{font:400 30px/1 'Bebas Neue',sans-serif}
+.wd .wdf{font-size:13px;color:var(--ok);font-weight:700;white-space:nowrap}
+.wd.on{background:var(--glow);border-color:var(--gold);color:#12062A}.wd.on .wdn,.wd.on .wdf{color:#12062A}
+.wd.off{opacity:.4;cursor:default}.wd.off .wdf{color:var(--soft)}
 .galh{margin-top:26px}
 #ownerAv:empty,#chatAv:empty{display:none}
 .mehead{display:flex;align-items:center;gap:16px;margin-bottom:6px}
@@ -287,17 +317,24 @@ details[open] .mmore{transform:rotate(180deg)}
 <button type="button" class="hs" data-scroll="bew"><b id="sRating">★ –</b><span><span id="sCount">0</span> <span id="sCountL">Bewertungen</span></span></button>
 </div>
 <p class="hmem" id="sMembersTile" hidden>👥 <b id="sMembers">–</b> <span>Mitglieder · nur für dich sichtbar</span></p>
-<ul class="bio">
-<li>✂️ Professioneller Barber &amp; Fade-Spezialist</li>
-<li>📅 Nur mit Termin</li>
-<li>📍 Düsseldorf</li>
-</ul>
-<div class="chips"><span class="chip">18 Jahre</span><span class="chip">3 Jahre Erfahrung</span><span class="chip gold">★ Best Barber in Town</span><button type="button" class="chip gold locchip" id="locBtn" hidden>📍 Standort</button></div>
-<p class="sub" id="hello" hidden></p>
-<p class="sub">Hi, ich bin Anas – Barber aus Düsseldorf mit 3 Jahren Erfahrung. Bei mir bekommst du die cleansten Fades der Stadt, ehrliche Beratung zu deinem Style und einen Service, bei dem du dich rundum wohlfühlst. 💈</p>
+<p class="bio">✂️ Professioneller Barber &amp; Fade-Spezialist</p>
+<p class="facts"><span>18 Jahre</span> • <span>3 Jahre Erfahrung</span> <b><i>•</i> ★ Best Barber in Town</b></p><button type="button" class="chip gold locchip" id="locBtn" hidden>📍 Standort</button>
+<p class="sub hello" id="hello" hidden></p>
+<div class="about" id="about"><p class="sub" id="aboutTxt">Hi, ich bin Anas – Barber aus Düsseldorf mit 3 Jahren Erfahrung. Bei mir bekommst du die cleansten Fades der Stadt, ehrliche Beratung zu deinem Style und einen Service, bei dem du dich rundum wohlfühlst. 💈</p><button type="button" class="more" id="aboutMore" aria-expanded="false">Mehr lesen</button></div>
+
 <div class="hero-acts"><button class="btn" type="button" data-go="buchen">TERMIN BUCHEN</button></div>
+<button type="button" class="nextfree" id="nextFree" hidden><span class="nfdot" aria-hidden="true"></span><span class="nftxt"><span class="nfl" id="nfLabel">Nächster freier Termin</span><b id="nfWhen"></b></span><span class="nfgo" aria-hidden="true">›</span></button>
 </header>
-<h2 class="galh">Meine Cuts</h2>
+<nav class="stories" aria-label="Schnellzugriff">
+<button type="button" class="story" data-go="buchen"><span class="ring"><span class="in">📅</span></span><span class="sl">Termine</span></button>
+<button type="button" class="story" data-scroll="cuts"><span class="ring"><span class="in">✂️</span></span><span class="sl">Cuts</span></button>
+<button type="button" class="story" data-scroll="preise"><span class="ring"><span class="in">💰</span></span><span class="sl">Preise</span></button>
+<button type="button" class="story" data-scroll="bew"><span class="ring"><span class="in">⭐</span></span><span class="sl">Bewertungen</span></button>
+<button type="button" class="story" id="storyLoc" hidden><span class="ring"><span class="in">📍</span></span><span class="sl">Standort</span></button>
+<a class="story" href="https://www.tiktok.com/@anascutz6" target="_blank" rel="noopener"><span class="ring"><span class="in tt"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M16.6 2h-3.4v13.4a3 3 0 1 1-2.6-3v-3.5a6.5 6.5 0 1 0 6 6.5V8.6a8 8 0 0 0 4.6 1.5V6.7a4.6 4.6 0 0 1-4.6-4.7z"/></svg></span></span><span class="sl">TikTok</span></a>
+<a class="story" href="https://www.instagram.com/anas.cutzz/" target="_blank" rel="noopener"><span class="ring"><span class="in">📸</span></span><span class="sl">Instagram</span></a>
+</nav>
+<h2 class="galh" id="cuts">Meine Cuts</h2>
 <div id="gal" class="gal" role="region" aria-label="Meine Haarschnitte"></div>
 <div id="dots" class="dots"></div>
 <div id="install" class="card install" hidden>
@@ -306,7 +343,7 @@ details[open] .mmore{transform:rotate(180deg)}
 <p class="sub small" id="instTxt" hidden style="margin:12px 0 0"></p>
 <div class="acts" id="instBtnWrap" hidden><button class="btn sm" type="button" id="instBtn">APP INSTALLIEREN</button></div>
 </div>
-<h2>Preise</h2>
+<h2 id="preise">Preise</h2>
 <div class="card" id="prices"><p class="sub" style="margin:0">Lädt …</p></div>
 <h2 id="bew">Bewertungen</h2>
 <p class="sub" id="avg" style="margin-top:0"></p>
@@ -770,22 +807,62 @@ function renderSvcs(){
   var b=el('button','card svc'+(svc&&svc.id===s.id?' sel':''));b.type='button';
   var l=el('div');l.appendChild(el('b',null,s.name));l.appendChild(el('i',null,dur(s.minutes)));
   b.appendChild(l);b.appendChild(el('span','p',s.price+' €'));
-  b.onclick=function(){svc=s;chosen=null;$('done').hidden=true;hideErr();renderSvcs();renderSlots()};
+  b.onclick=function(){svc=s;$('done').hidden=true;hideErr();renderSvcs();renderSlots();if(chosen)setTimeout(function(){$('form').scrollIntoView({behavior:'smooth',block:'center'})},150)};
   box.appendChild(b);
  });
 }
+var selDay=null;
+function isoOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function freeSlots(){var now=Date.now();return slots.filter(function(s){return !s.booked&&when(s.day,s.time)>now})}
+function relDay(day){var t=todayISO(),m=isoOf(new Date(Date.now()+86400000));return day===t?T('Heute'):day===m?T('Morgen'):dayLabel(day)}
+function atTime(s){return relDay(s.day)+', '+hm(s.time)+(LANG==='en'?'':' Uhr')}
 function renderSlots(){
- var box=$('slots');box.textContent='';$('form').hidden=!chosen;renderSummary();
- if(!svc){box.appendChild(el('p','sub','Wähle zuerst einen Service.'));return}
+ var box=$('slots');box.textContent='';$('form').hidden=!(chosen&&svc);renderSummary();renderNextFree();
  var now=Date.now(),list=slots.filter(function(s){return when(s.day,s.time)>now});
+ if(!svc){
+  if(chosen){var h=el('div','card pre');h.appendChild(el('b',null,T('📌 Vorgemerkt:')+' '+atTime(chosen)));h.appendChild(el('p','sub small',T('Wähle oben noch deinen Service – dann kannst du buchen.')));box.appendChild(h)}
+  else box.appendChild(el('p','sub','Wähle zuerst einen Service.'));
+  return}
  if(!list.length){box.appendChild(el('p','sub','Aktuell sind keine Slots frei. Schreib mir auf Instagram oder schau bald wieder vorbei.'));return}
- var day=null,wrap=null;
- list.forEach(function(s){
-  if(s.day!==day){day=s.day;box.appendChild(el('div','day',dayLabel(s.day)));wrap=el('div','slots');box.appendChild(wrap)}
+ // Tage von heute bis zum letzten Slot-Tag (max. 6 Wochen)
+ var byDay={};list.forEach(function(s){(byDay[s.day]=byDay[s.day]||[]).push(s)});
+ var last=list[list.length-1].day,days=[],d=new Date(todayISO()+'T00:00');
+ for(var k=0;k<42;k++){var iso=isoOf(d);days.push(iso);if(iso>=last)break;d.setDate(d.getDate()+1)}
+ var freeOf=function(day){return (byDay[day]||[]).filter(function(s){return !s.booked}).length};
+ if(!selDay||days.indexOf(selDay)<0||!byDay[selDay]){selDay=days.filter(function(x){return freeOf(x)>0})[0]||days.filter(function(x){return byDay[x]})[0]}
+ var strip=el('div','week');strip.setAttribute('role','tablist');var month=null;
+ days.forEach(function(day){
+  var dt=new Date(day+'T00:00'),n=freeOf(day),has=!!byDay[day];
+  var b=el('button','wd'+(day===selDay?' on':'')+(n?'':' off'));b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',day===selDay?'true':'false');
+  b.appendChild(el('span','wdn',dt.toLocaleDateString(LOC,{weekday:'short'}).replace('.','')));
+  b.appendChild(el('b',null,String(dt.getDate())));
+  var mo=dt.toLocaleDateString(LOC,{month:'short'}).replace('.','');
+  b.appendChild(el('span','wdf',n?T(n+' frei'):(has?T('voll'):(month!==mo?mo:'–'))));month=mo;
+  b.setAttribute('aria-label',dayLabel(day)+': '+(n?T(n+' frei'):has?T('ausgebucht'):T('keine Termine')));
+  b.disabled=!n;
+  b.onclick=function(){selDay=day;renderSlots()};strip.appendChild(b);
+ });
+ box.appendChild(strip);
+ box.appendChild(el('div','day',dayLabel(selDay)));
+ var wrap=el('div','slots');box.appendChild(wrap);
+ (byDay[selDay]||[]).forEach(function(s){
   var b=el('button','slot'+(chosen&&chosen.id===s.id?' on':''));b.type='button';
   b.appendChild(document.createTextNode(hm(s.time)));b.appendChild(el('small',null,s.booked?'ausgebucht':'bis '+endTime(s.time,svc.minutes)));
   b.disabled=!!s.booked;b.onclick=function(){chosen=s;$('done').hidden=true;hideErr();renderSlots()};wrap.appendChild(b);
  });
+ var on=strip.querySelector('.wd.on');if(on)strip.scrollLeft=Math.max(0,on.offsetLeft-strip.clientWidth/2+on.offsetWidth/2);
+}
+function renderNextFree(){
+ var b=$('nextFree'),f=freeSlots()[0];b.hidden=!slots.length&&!f;
+ if(f){b.className='nextfree';$('nfLabel').textContent=T('Nächster freier Termin');$('nfWhen').textContent=atTime(f)}
+ else{b.className='nextfree full';$('nfLabel').textContent=T('Gerade alles ausgebucht');$('nfWhen').textContent=T('Schreib mir – ich sag dir, wann wieder frei ist')}
+ b.onclick=function(){
+  var f2=freeSlots()[0];
+  if(!f2){showPage('chat');return}
+  chosen=f2;selDay=f2.day;if(!svc&&services.length===1)svc=services[0];
+  $('done').hidden=true;hideErr();renderSvcs();renderSlots();showPage('buchen');
+  setTimeout(function(){var t=svc?$('form'):$('svcs');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})},250);
+ };
 }
 function nextIsFree(){
  if(!profile||isAdmin||!shop||!shop.stamps_needed||!chosen)return false;
@@ -1003,7 +1080,7 @@ var shop=null;
 function mapLinks(a){var q=encodeURIComponent(a);return {apple:'https://maps.apple.com/?q='+q,google:'https://www.google.com/maps/search/?api=1&query='+q}}
 function renderShop(){
  var has=!!(shop&&shop.address&&shop.address.trim());
- $('locBtn').hidden=!has;
+ $('locBtn').hidden=!has;$('storyLoc').hidden=!has;
  if(isAdmin&&document.activeElement!==$('shopAddr')&&document.activeElement!==$('shopNote')){$('shopAddr').value=(shop&&shop.address)||'';$('shopNote').value=(shop&&shop.note)||''}
 }
 function openLoc(addr,note){
@@ -1016,6 +1093,8 @@ function openLoc(addr,note){
  cp.onclick=function(){var t=addr+(note?'\n'+note:'');try{navigator.clipboard.writeText(t).then(function(){cp.textContent=T('✅ Kopiert')},function(){cp.textContent=T('Adresse markieren und kopieren')})}catch(e){cp.textContent=T('Adresse markieren und kopieren')}};
  box.appendChild(cp);openD($('locDlg'));
 }
+$('aboutMore').onclick=function(){var a=$('about'),o=a.classList.toggle('open');this.setAttribute('aria-expanded',o?'true':'false');this.textContent=T(o?'Weniger':'Mehr lesen')};
+$('storyLoc').onclick=function(){$('locBtn').onclick()};
 $('locBtn').onclick=function(){if(shop&&shop.address)openLoc(shop.address.trim(),(shop.note||'').trim())};
 $('locClose').onclick=function(){closeD($('locDlg'))};
 $('locDlg').addEventListener('click',function(e){if(e.target===$('locDlg'))closeD($('locDlg'))});

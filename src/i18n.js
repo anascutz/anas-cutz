@@ -15,7 +15,10 @@ var EN={
 'Lädt …':'Loading …','LÄDT …':'LOADING …','Schließen':'Close','SCHLIESSEN':'CLOSE','Abbrechen':'Cancel','Hinweis schließen':'Close notice',
 'Meine Haarschnitte':'My haircuts','18 Jahre':'18 years old','3 Jahre Erfahrung':'3 years of experience','★ Best Barber in Town':'★ Best Barber in Town',
 'Hi, ich bin Anas – Barber aus Düsseldorf mit 3 Jahren Erfahrung. Bei mir bekommst du die cleansten Fades der Stadt, ehrliche Beratung zu deinem Style und einen Service, bei dem du dich rundum wohlfühlst. 💈':'Hi, I’m Anas – a barber from Düsseldorf with 3 years of experience. With me you get the cleanest fades in town, honest advice on your style and service that makes you feel right at home. 💈',
-'Bewertung':'review','NEU':'NEW','Mitglieder · nur für dich sichtbar':'members · only visible to you','Bewertungen':'Reviews','Mitglieder':'Members','Mitglied':'Member','TERMIN BUCHEN':'BOOK NOW','Preise':'Prices',
+'Bewertung':'review','NEU':'NEW','Morgen':'Tomorrow','Nächster freier Termin':'Next free appointment','Gerade alles ausgebucht':'Fully booked right now','Schreib mir – ich sag dir, wann wieder frei ist':'Message me – I’ll tell you when there’s a free slot',
+'📌 Vorgemerkt:':'📌 Reserved:','Wähle oben noch deinen Service – dann kannst du buchen.':'Now choose your service above – then you can book.',
+'Mehr lesen':'Read more','Weniger':'Less','voll':'full','keine Termine':'no appointments','📅 Nur mit Termin':'📅 Appointments only','Schnellzugriff':'Quick access',
+'✂️ Professioneller Barber & Fade-Spezialist':'✂️ Professional barber & fade specialist','Termine':'Appointments','Cuts':'Cuts','Standort':'Location','Mitglieder · nur für dich sichtbar':'members · only visible to you','Bewertungen':'Reviews','Mitglieder':'Members','Mitglied':'Member','TERMIN BUCHEN':'BOOK NOW','Preise':'Prices',
 'Hol dir die App':'Get the app','Anas Cutz direkt auf deinem Homescreen':'Anas Cutz right on your home screen','APP INSTALLIEREN':'INSTALL APP',
 // Standort
 '📍 Standort':'📍 Location','📍 STANDORT':'📍 LOCATION','🍎 Apple Karten':'🍎 Apple Maps','🗺️ Google Maps':'🗺️ Google Maps','📋 Adresse kopieren':'📋 Copy address','✅ Kopiert':'✅ Copied',
@@ -160,7 +163,7 @@ var EN={
 'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).':'The picture couldn’t be read. Try another photo (JPG or PNG).','Das Bild ist zu groß.':'The picture is too large.'
 };
 var RULES=[
- [/^gebucht (.+)$/,'booked $1'],[/^Stornieren nur bis (\d+) Std\. vorher – schreib mir im Chat$/,'Cancellation only up to $1 h before – message me in the chat'],[/^⚠️ (\d+)× nicht erschienen$/,'⚠️ $1× no-show'],
+ [/^gebucht (.+)$/,'booked $1'],[/^(\d+) frei$/,'$1 free'],[/^Stornieren nur bis (\d+) Std\. vorher – schreib mir im Chat$/,'Cancellation only up to $1 h before – message me in the chat'],[/^⚠️ (\d+)× nicht erschienen$/,'⚠️ $1× no-show'],
  [/^Noch (\d+) Termine bis:$/,function(m,n){return n+(n==='1'?' more appointment until:':' more appointments until:')}],[/^(\d+) neue Slots erstellt ✅$/,'$1 new slots created ✅'],[/^aus (\d+) Terminen$/,'from $1 appointments'],[/^(\d+) kommende Termine$/,'$1 upcoming appointments'],[/^KW (\d+)$/,'Wk $1'],
  [/^(.+): (.+) · (\d+) Termine?$/,function(m,a,b,n){return a.replace(/^KW /,'Wk ')+': '+b+' · '+n+(n==='1'?' appointment':' appointments')}],
  [/^Termin eingetragen ✅ (.*) · (\d\d:\d\d) Uhr$/,'Appointment booked ✅ $1 · $2'],
