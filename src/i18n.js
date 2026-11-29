@@ -40,6 +40,28 @@ var EN={
 'Abgeschlossene Termine':'Completed appointments','Antippen, um den tatsächlichen Betrag einzutragen – z. B. Trinkgeld, Extras oder „nicht erschienen“.':'Tap to enter the actual amount – e.g. tips, extras or “no-show”.',
 'Tatsächlicher Betrag (€)':'Actual amount (€)','Nicht erschienen':'No-show','nicht erschienen':'no-show','ZURÜCKSETZEN':'RESET','MEHR ANZEIGEN':'SHOW MORE',
 'Bitte einen Betrag zwischen 0 und 1000 € eingeben.':'Please enter an amount between 0 and 1000 €.','gebucht ':'booked ',
+// Paket: Wochenplan, Services, Fotos, Einstellungen, Export, Stempelkarte, Kalender
+'🗓️ Wochenplan':'🗓️ Weekly schedule','Lege deine festen Arbeitszeiten fest – die App erstellt daraus die Slots für die nächsten Wochen. Bestehende Slots und Buchungen bleiben unverändert.':'Set your regular working hours – the app creates the slots for the coming weeks. Existing slots and bookings stay untouched.',
+'Arbeitstage':'Working days','Mo':'Mon','Di':'Tue','Mi':'Wed','Do':'Thu','Fr':'Fri','Sa':'Sat','So':'Sun','Von':'From','Bis':'To','Abstand (Min.)':'Interval (min)','Wochen im Voraus':'Weeks ahead','SLOTS ERSTELLEN':'CREATE SLOTS',
+'Bitte mindestens einen Arbeitstag wählen.':'Please choose at least one working day.','Bitte gültige Zeiten wählen („Bis“ nach „Von“).':'Please choose valid times (“To” after “From”).','Bitte einen Abstand zwischen 10 und 240 Minuten wählen.':'Please choose an interval between 10 and 240 minutes.',
+'Alle Slots für diesen Zeitraum gibt es schon ✅':'All slots for this period already exist ✅',
+'✂️ Services & Preise':'✂️ Services & prices','+ SERVICE HINZUFÜGEN':'+ ADD SERVICE','Preis €':'Price €','Minuten':'Minutes','SPEICHERN':'SAVE','Gespeichert ✅':'Saved ✅',
+'Bitte Name, Preis (0–1000 €) und Dauer (5–480 Min.) prüfen.':'Please check name, price (0–1000 €) and duration (5–480 min).','Name des neuen Services:':'Name of the new service:',
+'Service angelegt – jetzt Preis und Dauer anpassen und speichern.':'Service created – now adjust price and duration and save.','Service „':'Delete service “','“ löschen? Bestehende Buchungen bleiben erhalten.':'”? Existing bookings are kept.',
+'🖼️ Fotos auf der Startseite':'🖼️ Photos on the home page','+ FOTO HINZUFÜGEN':'+ ADD PHOTO','AKTUELLE FOTOS ÜBERNEHMEN':'IMPORT CURRENT PHOTOS',
+'Diese Fotos siehst du oben auf der Startseite. Mit ◀ ▶ änderst du die Reihenfolge.':'These photos are shown at the top of the home page. Use ◀ ▶ to change the order.',
+'Noch zeigt die Startseite die eingebauten Fotos. Übernimm sie, um sie hier zu verwalten, oder füge neue hinzu – dann zeigt die Startseite nur noch deine Fotos von hier.':'The home page still shows the built-in photos. Import them to manage them here, or add new ones – then the home page only shows your photos from here.',
+'Nach vorne':'Move forward','Nach hinten':'Move back','Foto löschen':'Delete photo','Foto löschen?':'Delete photo?','Fotos übernommen ✅':'Photos imported ✅',
+'Das ist dein letztes Foto. Danach zeigt die Startseite wieder die eingebauten Fotos. Löschen?':'This is your last photo. Afterwards the home page shows the built-in photos again. Delete?',
+'Die Foto-Verwaltung fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'Photo management is still missing in Supabase. Please run the SQL code first.',
+'⚙️ Einstellungen':'⚙️ Settings','Stornieren durch Kunden bis … Stunden vorher':'Customers can cancel up to … hours before','Stempelkarte: Termine bis zur Belohnung':'Stamp card: appointments until reward','Belohnung':'Reward',
+'EINSTELLUNGEN SPEICHERN':'SAVE SETTINGS','Bitte Frist (0–168 Std.), Stempel (2–50) und Belohnung prüfen.':'Please check the deadline (0–168 h), stamps (2–50) and reward.',
+'Die Einstellungen fehlen noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'The settings are still missing in Supabase. Please run the SQL code first.',
+'📥 Export & Sicherung':'📥 Export & backup','Alle Buchungen der letzten 12 Monate als Tabelle (CSV) – z. B. für deinen Steuerberater oder als Sicherung.':'All bookings of the last 12 months as a spreadsheet (CSV) – e.g. for your accountant or as a backup.','BUCHUNGEN HERUNTERLADEN':'DOWNLOAD BOOKINGS',
+'🎁 Stempelkarte':'🎁 Stamp card','Dein nächster Termin:':'Your next appointment:','🎁 Stempelkarte voll:':'🎁 Stamp card full:',
+'📅 IN KALENDER':'📅 ADD TO CALENDAR','📅 KALENDER':'📅 CALENDAR','CHAT':'CHAT','Termin bei Anas Cutz':'Appointment at Anas Cutz',
+'Dieser Termin ist zu kurzfristig zum Stornieren. Schreib mir bitte im Chat.':'It’s too late to cancel this appointment. Please message me in the chat.',
+'Passwort vergessen?':'Forgot your password?','Gib oben deine E-Mail ein, dann schicken wir dir einen Link.':'Enter your email above and we’ll send you a link.','Falls ein Konto existiert, bekommst du gleich eine E-Mail mit einem Link.':'If an account exists, you’ll get an email with a link shortly.',
 // Buchen
 'Termin buchen':'Book an appointment','Wähle deinen Service und einen freien Slot.':'Choose your service and a free slot.',
 '1. Service':'1. Service','2. Slot':'2. Time slot','3. Bestätigen':'3. Confirm','Wähle zuerst einen Service.':'Choose a service first.',
@@ -135,7 +157,8 @@ var EN={
 'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).':'The picture couldn’t be read. Try another photo (JPG or PNG).','Das Bild ist zu groß.':'The picture is too large.'
 };
 var RULES=[
- [/^gebucht (.+)$/,'booked $1'],[/^aus (\d+) Terminen$/,'from $1 appointments'],[/^(\d+) kommende Termine$/,'$1 upcoming appointments'],[/^KW (\d+)$/,'Wk $1'],
+ [/^gebucht (.+)$/,'booked $1'],[/^Stornieren nur bis (\d+) Std\. vorher – schreib mir im Chat$/,'Cancellation only up to $1 h before – message me in the chat'],[/^⚠️ (\d+)× nicht erschienen$/,'⚠️ $1× no-show'],
+ [/^Noch (\d+) Termine bis:$/,function(m,n){return n+(n==='1'?' more appointment until:':' more appointments until:')}],[/^(\d+) neue Slots erstellt ✅$/,'$1 new slots created ✅'],[/^aus (\d+) Terminen$/,'from $1 appointments'],[/^(\d+) kommende Termine$/,'$1 upcoming appointments'],[/^KW (\d+)$/,'Wk $1'],
  [/^(.+): (.+) · (\d+) Termine?$/,function(m,a,b,n){return a.replace(/^KW /,'Wk ')+': '+b+' · '+n+(n==='1'?' appointment':' appointments')}],
  [/^Termin eingetragen ✅ (.*) · (\d\d:\d\d) Uhr$/,'Appointment booked ✅ $1 · $2'],
  [/^Hallo (.+?)( \(Admin\))? 👋$/,function(m,n,a){return 'Hi '+n+(a||'')+' 👋'}],

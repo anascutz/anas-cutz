@@ -1,7 +1,7 @@
 (function(){
 var DB=JSON.parse(localStorage.getItem('mockdb')||'null')||{users:[],profiles:[],admins:[],services:[
  {id:'cut',name:'Anas Special Cut',price:27,minutes:40,sort:1},{id:'mod',name:'Anas ModCut ✂️',price:30,minutes:30,sort:2}],
- slots:[{id:1,day:'2026-12-05',time:'10:00:00',booked:false},{id:2,day:'2026-12-05',time:'10:40:00',booked:false},{id:3,day:'2026-12-06',time:'12:00:00',booked:false}],bookings:[],reviews:[],messages:[],shop_settings:[{id:1,address:'',note:''}],seq:100};
+ slots:[{id:1,day:'2026-12-05',time:'10:00:00',booked:false},{id:2,day:'2026-12-05',time:'10:40:00',booked:false},{id:3,day:'2026-12-06',time:'12:00:00',booked:false}],bookings:[],reviews:[],messages:[],shop_settings:[{id:1,address:'',note:'',cancel_hours:12,stamps_needed:10,stamp_reward:'5 € Rabatt',week_template:null}],gallery:[],seq:100};
 function save(){localStorage.setItem('mockdb',JSON.stringify(DB))}
 var sess=JSON.parse(localStorage.getItem('mocksess')||'null'),cbs=[];
 function uid(){return sess&&sess.user.id}
@@ -36,6 +36,7 @@ Q.prototype.run=function(){
  if(this.op==='insert'&&t==='messages'){var o=this.o;if(!u)return E('rls');
   if(!((o.customer_id===u&&!o.from_admin)||(isAdmin()&&o.from_admin)))return E('new row violates row-level security policy');
   DB.messages.push({id:++DB.seq,customer_id:o.customer_id,from_admin:!!o.from_admin,body:o.body,created_at:new Date().toISOString(),read_at:null});save();return {data:null,error:null}}
+ if(this.op==='insert'&&['services','gallery','slots'].indexOf(t)>-1){if(!isAdmin())return E('new row violates row-level security policy');[].concat(this.o).forEach(function(o){var r=Object.assign({},o);if(t!=='services')r.id=++DB.seq;if(t==='slots'){r.time=r.time.length===5?r.time+':00':r.time;r.booked=false}DB[t].push(r)});save();return {data:null,error:null}}
  if(this.op==='upsert'&&t==='slots'){if(!isAdmin())return E('rls');this.o.forEach(function(o){if(!DB.slots.some(function(s){return s.day===o.day&&s.time.slice(0,5)===o.time}))DB.slots.push({id:++DB.seq,day:o.day,time:o.time+':00',booked:false})});save();return {data:null,error:null}}
  if(this.op==='update'){if(!isAdmin()&&!(t==='profiles'&&rows.every(function(r){return r.id===u})))return {data:null,error:null};var o=this.o;rows.forEach(function(r){Object.assign(r,o)});save();return {data:null,error:null}}
  if(this.op==='delete'){var del=rows.filter(function(r){return isAdmin()||(t==='reviews'&&r.user_id===u)});DB[t]=DB[t].filter(function(r){return del.indexOf(r)<0});save();return {data:null,error:null}}
@@ -67,7 +68,7 @@ function rpc(n,a){
 function setS(s,ev){sess=s;localStorage.setItem('mocksess',JSON.stringify(s));cbs.forEach(function(c){c(ev,s)})}
 window.supabase={createClient:function(){return {
  from:function(t){return new Q(t)},rpc:rpc,
- storage:{from:function(){return {upload:function(){window.__uploads=(window.__uploads||0)+1;return Promise.resolve({data:{},error:null})},remove:function(){return Promise.resolve({data:[],error:null})}}}},
+ storage:{from:function(bk){if(bk==='gallery')return {upload:function(path){window.__galUp=(window.__galUp||0)+1;return Promise.resolve({data:{path:path},error:null})},remove:function(){return Promise.resolve({data:[],error:null})}};return {upload:function(){window.__uploads=(window.__uploads||0)+1;return Promise.resolve({data:{},error:null})},remove:function(){return Promise.resolve({data:[],error:null})}}}},
  channel:function(){var c={on:function(){return c},subscribe:function(){return c}};return c},removeChannel:function(){},
  auth:{
   getSession:function(){return Promise.resolve({data:{session:sess}})},

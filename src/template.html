@@ -128,6 +128,25 @@ button.card.mi{border:3px solid var(--line);border-radius:18px;padding:0 18px}
 .mi .mt{flex:1}
 .mi .chev{color:var(--soft);font-size:26px;line-height:1}
 .mi:active{background:#1E0B3D}
+.wdays{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.wdays button{min-width:46px;min-height:44px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--soft);font:700 18px 'Barlow Condensed',sans-serif;cursor:pointer}
+.wdays button[aria-pressed=true]{background:var(--line);color:#fff}
+.svrow{display:grid;grid-template-columns:1fr 84px 84px;gap:6px;align-items:end;padding:8px 0;border-bottom:1px solid #2A1150}
+.svrow input{margin:2px 0 0;min-height:44px;padding:6px 10px;font-size:19px}
+.svrow label{font-size:15px}.svrow .acts{grid-column:1/4;margin-top:4px}
+.phgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.phitem{position:relative;border-radius:12px;overflow:hidden;border:2px solid #2A1150;aspect-ratio:4/5;background:#000}
+.phitem img{width:100%;height:100%;object-fit:cover;display:block}
+.phitem .pa{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(7,3,15,.8)}
+.phitem .pa button{flex:1;min-height:40px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+.phitem .pa button:disabled{opacity:.3}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.stamps span{aspect-ratio:1;border-radius:50%;border:2px dashed #4C1D95;display:grid;place-items:center;font-size:20px}
+.stamps span.on{border:2px solid var(--gold);background:#3B1370}
+.stamps span.gift{border-color:var(--gold)}
+.badge2{display:inline-block;font-size:15px;color:#12062A;background:var(--gold);border-radius:8px;padding:0 8px;margin-top:4px}
+.badge2.warn{background:#FF8FA3}
+.row .info span.badge2,.mdet .badge2{color:#12062A;display:inline-block;font-weight:700;line-height:1.3;padding:2px 8px}
 .etiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .etiles.two{margin-top:14px}
 .etile{background:var(--card);border:2px solid #2A1150;border-radius:16px;padding:12px 14px}
@@ -285,7 +304,7 @@ details[open] .mmore{transform:rotate(180deg)}
 <div id="done" class="msg ok" hidden>
 <p id="donetxt" style="margin:0"></p>
 <p class="sub small">Du findest deine Termine jederzeit unter „Konto“. Fragen? Schreib mir auf Instagram.</p>
-<div class="acts"><button class="btn sm" type="button" data-go="konto">MEINE TERMINE</button><a class="btn sm ghost" href="https://ig.me/m/anas.cutzz" rel="noopener">INSTAGRAM</a></div>
+<div class="acts"><button class="btn sm" type="button" id="doneCal">📅 IN KALENDER</button><button class="btn sm ghost" type="button" data-go="konto">MEINE TERMINE</button><a class="btn sm ghost" href="https://ig.me/m/anas.cutzz" rel="noopener">INSTAGRAM</a></div>
 </div>
 </section>
 
@@ -318,6 +337,7 @@ details[open] .mmore{transform:rotate(180deg)}
 <div class="card"><div class="mehead"><span id="meAv"></span><div id="meinfo" class="sub"></div></div>
 <div class="acts"><label class="btn sm" for="avFile" id="avLabel">PROFILBILD HINZUFÜGEN</label><button class="btn sm ghost" type="button" id="avDel" hidden>ENTFERNEN</button></div>
 <input type="file" id="avFile" accept="image/*" hidden></div>
+<div class="card stampcard" id="stampCard" hidden style="margin-top:14px"><div class="ehead"><b>🎁 Stempelkarte</b><span class="sub small" id="stampCount"></span></div><div class="stamps" id="stamps" aria-hidden="true"></div><p class="sub small" id="stampTxt" style="margin:8px 0 0"></p></div>
 <section id="earn" hidden aria-labelledby="earnT">
 <h2 id="earnT">💰 Einnahmen</h2>
 <p class="sub small" style="margin:-6px 0 12px">Nur für dich sichtbar · abgeschlossene Termine</p>
@@ -358,6 +378,40 @@ details[open] .mmore{transform:rotate(180deg)}
 <label for="shopNote">Hinweis (optional)</label><input id="shopNote" maxlength="200" placeholder="z. B. Hinterhof, 1. Etage, bitte klingeln">
 <div class="acts"><button class="btn sm" id="shopSave" type="button">STANDORT SPEICHERN</button><button class="btn sm ghost" id="shopPreview" type="button">VORSCHAU</button></div>
 <p class="sub small" id="shopMsg" hidden></p>
+</div>
+<div class="card admin" id="wkCard" style="margin-bottom:16px">
+<h3 style="margin-top:4px">🗓️ Wochenplan</h3>
+<p class="sub small" style="margin:0 0 8px">Lege deine festen Arbeitszeiten fest – die App erstellt daraus die Slots für die nächsten Wochen. Bestehende Slots und Buchungen bleiben unverändert.</p>
+<div class="wdays" id="wkDays" role="group" aria-label="Arbeitstage"></div>
+<div class="abrow"><div><label for="wkFrom">Von</label><input id="wkFrom" type="time" value="10:00"></div><div><label for="wkTo">Bis</label><input id="wkTo" type="time" value="18:00"></div></div>
+<div class="abrow"><div><label for="wkEvery">Abstand (Min.)</label><input id="wkEvery" type="number" min="10" max="240" step="5" value="40"></div><div><label for="wkWeeks">Wochen im Voraus</label><input id="wkWeeks" type="number" min="1" max="8" value="2"></div></div>
+<button class="btn sm" id="wkGo" type="button">SLOTS ERSTELLEN</button>
+<p class="sub small" id="wkMsg" hidden></p>
+</div>
+<div class="card admin" id="svCard" style="margin-bottom:16px">
+<h3 style="margin-top:4px">✂️ Services & Preise</h3>
+<div id="svList"></div>
+<button class="btn sm ghost" id="svAdd" type="button">+ SERVICE HINZUFÜGEN</button>
+</div>
+<div class="card admin" id="phCard" style="margin-bottom:16px">
+<h3 style="margin-top:4px">🖼️ Fotos auf der Startseite</h3>
+<p class="sub small" id="phHint" style="margin:0 0 8px"></p>
+<div class="phgrid" id="phList"></div>
+<div class="acts"><label class="btn sm" for="phFile" id="phAddL">+ FOTO HINZUFÜGEN</label><button class="btn sm ghost" type="button" id="phImport" hidden>AKTUELLE FOTOS ÜBERNEHMEN</button></div>
+<input type="file" id="phFile" accept="image/*" hidden>
+</div>
+<div class="card admin" id="stCard" style="margin-bottom:16px">
+<h3 style="margin-top:4px">⚙️ Einstellungen</h3>
+<label for="stCancel">Stornieren durch Kunden bis … Stunden vorher</label><input id="stCancel" type="number" min="0" max="168" value="12">
+<label for="stStamps">Stempelkarte: Termine bis zur Belohnung</label><input id="stStamps" type="number" min="2" max="50" value="10">
+<label for="stReward">Belohnung</label><input id="stReward" maxlength="60" value="5 € Rabatt">
+<button class="btn sm" id="stSave" type="button">EINSTELLUNGEN SPEICHERN</button>
+<p class="sub small" id="stMsg" hidden></p>
+</div>
+<div class="card admin" id="exCard" style="margin-bottom:16px">
+<h3 style="margin-top:4px">📥 Export & Sicherung</h3>
+<p class="sub small" style="margin:0 0 8px">Alle Buchungen der letzten 12 Monate als Tabelle (CSV) – z. B. für deinen Steuerberater oder als Sicherung.</p>
+<button class="btn sm" id="exGo" type="button">BUCHUNGEN HERUNTERLADEN</button>
 </div>
 <div class="card admin" id="abCard" style="margin-bottom:16px">
 <h3 style="margin-top:4px">📅 Termin für Mitglied eintragen</h3>
@@ -472,7 +526,9 @@ var IMPRESSUM = {
   telefon: '+49 176 76766303'
 };
 /* ===================== ab hier nichts ändern ========================= */
-var IMGS=__IMGS__;
+var IMGS=__IMGS__,IMGS_BUILTIN=IMGS.slice();
+// Auf true setzen, sobald Brevo (E-Mail-Versand) in Supabase eingerichtet ist
+var PASSWORD_RESET_EMAIL=false;
 var sb=null,session=null,profile=null,isAdmin=false;
 var services=[],slots=[],reviews=[],myBookings=[];
 var msgs=[],chatWith=null,chatProfile=null,chatCh=null,chatUid=null;
@@ -512,6 +568,7 @@ var ERR={
  forbidden:'Das darfst du nicht.',
  no_past_booking:'Du kannst erst bewerten, wenn dein Termin bei mir vorbei ist.',
  too_fast:'Du schreibst zu schnell. Warte kurz und versuch es nochmal.',
+ too_late:'Dieser Termin ist zu kurzfristig zum Stornieren. Schreib mir bitte im Chat.',
  not_found:'Nicht gefunden – bitte Seite neu laden.'
 };
 function errText(e){
@@ -537,8 +594,10 @@ async function loadPublic(){
   sb.from('slots').select('*').gte('day',todayISO()).order('day').order('time'),
   sb.from('reviews').select('*').order('created_at',{ascending:false}),
   sb.rpc('owner_profile'),
-  sb.from('shop_settings').select('address,note').eq('id',1).maybeSingle()
+  sb.from('shop_settings').select('*').eq('id',1).maybeSingle(),
+  sb.from('gallery').select('path,sort').order('sort')
  ]);
+ gallery=(r[5]&&!r[5].error&&r[5].data)||[];applyGallery();
  shop=(r[4]&&!r[4].error&&r[4].data)||null;renderShop();
  owner=(r[3]&&!r[3].error&&r[3].data&&r[3].data[0])||null;
  setAv('ownerAv',owner&&owner.avatar_v?avatar(owner.name,owner.id,owner.avatar_v,'xl'):null);
@@ -576,7 +635,7 @@ async function loadUser(){
   var r=await Promise.all([
    sb.from('profiles').select('*').eq('id',uid).maybeSingle(),
    sb.rpc('is_admin'),
-   sb.from('bookings').select('id,service,price,minutes,slots(day,time)').eq('user_id',uid)
+   sb.from('bookings').select('*,slots(day,time)').eq('user_id',uid)
   ]);
   profile=r[0].data;
   if(!profile&&(r[0].error||hasStoredSession())){connecting=true;scheduleReconnect()}else{connecting=false;reconnN=0}
@@ -712,6 +771,7 @@ $('book').onclick=function(){
   busy(b,false);
   if(r.error){showErr(errText(r.error));await refresh();return}
   $('donetxt').textContent='Termin gebucht! '+svc.name+' am '+dayLabel(chosen.day)+' um '+hm(chosen.time)+' Uhr. Bis dann!';
+  lastBooked={id:Date.now(),service:svc.name,minutes:svc.minutes,slots:{day:chosen.day,time:chosen.time}};
   $('done').hidden=false;chosen=null;await refresh();$('done').scrollIntoView({behavior:'smooth',block:'center'});
  });
 };
@@ -778,6 +838,13 @@ function setMode(m){
 function openLogin(next){pending=next;setMode('reg');openD($('dlg'));setTimeout(function(){$('un').focus()},50)}
 function ferr(t){var e=$('ferr');e.textContent=t;e.hidden=false}
 function requireLogin(fn){if(session&&profile)fn();else openLogin(fn)}
+$('forgot').addEventListener('click',async function(e){
+ if(!PASSWORD_RESET_EMAIL)return;e.preventDefault();
+ var em=$('ue').value.trim();if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em))return ferr('Gib oben deine E-Mail ein, dann schicken wir dir einen Link.');
+ var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/'});if(r.error)return ferr(errText(r.error));
+ ferr('Falls ein Konto existiert, bekommst du gleich eine E-Mail mit einem Link.');
+});
+if(PASSWORD_RESET_EMAIL){$('forgot').textContent='Passwort vergessen?'}
 $('tReg').onclick=function(){setMode('reg')};$('tLog').onclick=function(){setMode('log')};
 $('acancel').onclick=function(){pending=null;closeD($('dlg'))};
 $('af').onsubmit=async function(ev){
@@ -821,7 +888,7 @@ function renderMe(){
  $('earn').hidden=!isAdmin;if(isAdmin)renderEarnings();
  setAv('meAv',avatar(profile.name,profile.id,profile.avatar_v,'md'));
  $('avLabel').textContent=profile.avatar_v?'BILD ÄNDERN':'PROFILBILD HINZUFÜGEN';$('avDel').hidden=!profile.avatar_v;
- renderPush();
+ renderPush();renderStamps();
  var i=$('meinfo');i.textContent='';
  i.appendChild(el('div',null,profile.name));i.appendChild(el('div',null,profile.phone));i.appendChild(el('div',null,profile.email));
  var box=$('mybook');box.textContent='';
@@ -832,13 +899,19 @@ function renderMe(){
   var r=el('div','row'),info=el('div','info');
   info.appendChild(el('b',null,dayLabel(b.slots.day)+' · '+hm(b.slots.time)+' Uhr'));
   info.appendChild(el('span',null,T(b.service)+' · '+b.price+' €'));r.appendChild(info);
-  r.appendChild(btn('STORNIEREN','ghost',async function(){
-   if(!confirm(T('Termin wirklich stornieren?')))return;
-   var x=await sb.rpc('cancel_booking',{p_id:b.id});
-   if(x.error)return alert(T(errText(x.error)));
-   await refresh();
-  }));
-  box.appendChild(r);
+  var ac=el('div','acts');ac.appendChild(btn('📅 KALENDER','ghost',function(){addToCalendar(b)}));
+  if(canCancel(b)){
+   ac.appendChild(btn('STORNIEREN','ghost',async function(){
+    if(!confirm(T('Termin wirklich stornieren?')))return;
+    var x=await sb.rpc('cancel_booking',{p_id:b.id});
+    if(x.error)return alert(T(errText(x.error)));
+    await refresh();
+   }));
+  }else{
+   info.appendChild(el('span','badge2',T('Stornieren nur bis '+cancelHours()+' Std. vorher – schreib mir im Chat')));
+   ac.appendChild(btn('CHAT','ghost',function(){showPage('chat')}));
+  }
+  r.appendChild(ac);box.appendChild(r);
  });
  }
 $('logout').onclick=async function(){await pushOff();await sb.auth.signOut();session=null;chatWith=null;$('done').hidden=true;await refresh();showPage('start')};
@@ -1055,6 +1128,180 @@ async function saveAmt(b,val,done){
  b.paid=v;eOpen=null;renderEarnings();
 }
 
+/* ---------------- Galerie aus Supabase ---------------- */
+var gallery=[],galKey='';
+function galUrl(path){return SUPABASE_URL+'/storage/v1/object/public/gallery/'+path}
+function applyGallery(){
+ var next=gallery.length?gallery.map(function(x){return galUrl(x.path)}):IMGS_BUILTIN,key=next.join('|');
+ if(key===galKey)return;galKey=key;IMGS=next;renderGallery();if(isAdmin)renderPhotos();
+}
+
+/* ---------------- Stornierungsfrist, Stempelkarte, Kalender ---------------- */
+function cancelHours(){return shop&&shop.cancel_hours!=null?Number(shop.cancel_hours):0}
+function canCancel(b){return when(b.slots.day,b.slots.time).getTime()-cancelHours()*3600000>Date.now()}
+function isNoShow(b){return b.paid!=null&&Number(b.paid)===0}
+function stampsNeeded(){return shop&&shop.stamps_needed?Number(shop.stamps_needed):10}
+function renderStamps(){
+ var c=$('stampCard');c.hidden=isAdmin||!(shop&&shop.stamps_needed);if(c.hidden)return;
+ var N=stampsNeeded(),now=Date.now(),done=myBookings.filter(function(b){return b.slots&&bDone(b,now)&&!isNoShow(b)}).length,have=done%N;
+ $('stampCount').textContent=have+' / '+N;
+ var g=$('stamps');g.textContent='';
+ for(var k=0;k<N;k++){var sp=el('span',k<have?'on':(k===N-1?'gift':''),k<have?'✂️':(k===N-1?'🎁':''));g.appendChild(sp)}
+ var rw=shop.stamp_reward||'';
+ $('stampTxt').textContent=have===N-1?T('Dein nächster Termin: ')+rw+' 🎉':T('Noch '+(N-1-have)+' Termine bis: ')+rw;
+}
+function noShows(uid){return adminBookings.filter(function(b){return b.user_id===uid&&isNoShow(b)}).length}
+function rewardDue(b){
+ if(!shop||!shop.stamps_needed)return false;var N=Number(shop.stamps_needed),now=Date.now();
+ var mine=adminBookings.filter(function(x){return x.user_id===b.user_id});
+ var done=mine.filter(function(x){return bDone(x,now)&&!isNoShow(x)}).length;
+ var next=mine.filter(function(x){return !bDone(x,now)}).sort(function(a,c){return bStart(a)-bStart(c)})[0];
+ return done%N===N-1&&next&&next.id===b.id;
+}
+function icsDate(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}
+function addToCalendar(b){
+ var st=when(b.slots.day,b.slots.time),en=new Date(st.getTime()+(b.minutes||40)*60000),addr=(shop&&shop.address)||'';
+ var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Anas Cutz//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+  'UID:anascutz-'+(b.id||Date.now())+'@anascutz.de','DTSTAMP:'+icsDate(new Date()),'DTSTART:'+icsDate(st),'DTEND:'+icsDate(en),
+  'SUMMARY:Anas Cutz – '+String(T(b.service)).replace(/[,;]/g,' '),'LOCATION:'+addr.replace(/[,;]/g,'\\$&'),
+  'DESCRIPTION:'+T('Termin bei Anas Cutz')+'\\nhttps://anascutz.de',
+  'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Anas Cutz','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ var a=document.createElement('a');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);a.download='anas-cutz-termin.ics';
+ document.body.appendChild(a);a.click();a.remove();
+}
+var lastBooked=null;
+$('doneCal').onclick=function(){if(lastBooked)addToCalendar(lastBooked)};
+
+/* ---------------- Verwaltung: Wochenplan, Services, Fotos, Einstellungen, Export ---------------- */
+var WD=[[1,'Mo'],[2,'Di'],[3,'Mi'],[4,'Do'],[5,'Fr'],[6,'Sa'],[0,'So']],wkDays=[2,3,4,5,6];
+function renderAdminTools(){renderWeek();renderServicesAdmin();renderPhotos();renderSettings()}
+function renderWeek(){
+ var t=shop&&shop.week_template;
+ if(t&&!renderWeek.__done){renderWeek.__done=true;wkDays=t.days||wkDays;$('wkFrom').value=t.from||'10:00';$('wkTo').value=t.to||'18:00';$('wkEvery').value=t.every||40;$('wkWeeks').value=t.weeks||2}
+ var box=$('wkDays');box.textContent='';
+ WD.forEach(function(d){var b=el('button',null,T(d[1]));b.type='button';b.setAttribute('aria-pressed',wkDays.indexOf(d[0])>-1?'true':'false');
+  b.onclick=function(){var i=wkDays.indexOf(d[0]);if(i>-1)wkDays.splice(i,1);else wkDays.push(d[0]);renderWeek()};box.appendChild(b)});
+}
+function mins(t){var p=String(t).split(':');return (+p[0])*60+(+p[1])}
+$('wkGo').onclick=async function(){
+ var f=$('wkFrom').value,to=$('wkTo').value,ev=Number($('wkEvery').value),wk=Math.min(8,Math.max(1,Number($('wkWeeks').value)||2)),b=$('wkGo'),m=$('wkMsg');
+ if(!wkDays.length)return showErr('Bitte mindestens einen Arbeitstag wählen.');
+ if(!/^\d\d:\d\d/.test(f)||!/^\d\d:\d\d/.test(to)||mins(to)<=mins(f))return showErr('Bitte gültige Zeiten wählen („Bis“ nach „Von“).');
+ if(!(ev>=10&&ev<=240))return showErr('Bitte einen Abstand zwischen 10 und 240 Minuten wählen.');
+ var tpl={days:wkDays.slice().sort(),from:f.slice(0,5),to:to.slice(0,5),every:ev,weeks:wk};
+ var have={};slots.forEach(function(x){have[x.day+' '+hm(x.time)]=1});
+ var rows=[],now=Date.now(),d0=sod(new Date());
+ for(var i=0;i<wk*7;i++){var d=new Date(d0);d.setDate(d.getDate()+i);if(tpl.days.indexOf(d.getDay())<0)continue;
+  var iso=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  for(var t=mins(tpl.from);t+ev<=mins(tpl.to);t+=ev){var tm=pad(Math.floor(t/60))+':'+pad(t%60);if(have[iso+' '+tm])continue;if(when(iso,tm).getTime()<=now)continue;rows.push({day:iso,time:tm})}}
+ busy(b,true);
+ await sb.from('shop_settings').update({week_template:tpl}).eq('id',1);
+ var r=rows.length?await sb.from('slots').insert(rows):{error:null};
+ busy(b,false);
+ if(r.error)return showErr(errText(r.error));
+ m.textContent=rows.length?T(rows.length+' neue Slots erstellt ✅'):T('Alle Slots für diesen Zeitraum gibt es schon ✅');m.hidden=false;
+ if(shop)shop.week_template=tpl;await refresh();
+};
+function renderServicesAdmin(){
+ var box=$('svList');box.textContent='';
+ services.forEach(function(sv){
+  var r=el('div','svrow');
+  function fld(lbl,val,type,cls){var w=el('div',cls);var l=el('label',null,lbl);var i=el('input');i.type=type;i.value=val;if(type==='number'){i.min='0';i.step=lbl===T('Minuten')||lbl==='Minuten'?'5':'0.5'}w.appendChild(l);w.appendChild(i);r.appendChild(w);return i}
+  var n=fld('Name',sv.name,'text'),pr=fld('Preis €',sv.price,'number'),mi=fld('Minuten',sv.minutes,'number');n.maxLength=60;
+  var a=el('div','acts');
+  a.appendChild(btn('SPEICHERN','',async function(){
+   var nm=n.value.trim(),p2=Number(pr.value),m2=parseInt(mi.value,10);
+   if(nm.length<2||!(p2>=0&&p2<=1000)||!(m2>=5&&m2<=480))return showErr('Bitte Name, Preis (0–1000 €) und Dauer (5–480 Min.) prüfen.');
+   var x=await sb.from('services').update({name:nm,price:Math.round(p2),minutes:m2}).eq('id',sv.id);
+   if(x.error)return showErr(errText(x.error));await refresh();showErr('Gespeichert ✅');
+  }));
+  a.appendChild(btn('LÖSCHEN','ghost',async function(){
+   if(!confirm(T('Service „')+sv.name+T('“ löschen? Bestehende Buchungen bleiben erhalten.')))return;
+   var x=await sb.from('services').delete().eq('id',sv.id);if(x.error)return showErr(errText(x.error));await refresh();
+  }));
+  r.appendChild(a);box.appendChild(r);
+ });
+}
+$('svAdd').onclick=async function(){
+ var nm=prompt(T('Name des neuen Services:'));if(!nm||nm.trim().length<2)return;
+ var id=nm.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,20)+'-'+Math.random().toString(36).slice(2,6);
+ var so=services.reduce(function(m,x){return Math.max(m,x.sort||0)},0)+1;
+ var x=await sb.from('services').insert({id:id,name:nm.trim().slice(0,60),price:25,minutes:40,sort:so});
+ if(x.error)return showErr(errText(x.error));await refresh();showErr('Service angelegt – jetzt Preis und Dauer anpassen und speichern.');
+};
+function renderPhotos(){
+ var box=$('phList');if(!box)return;box.textContent='';
+ $('phHint').textContent=gallery.length?T('Diese Fotos siehst du oben auf der Startseite. Mit ◀ ▶ änderst du die Reihenfolge.'):T('Noch zeigt die Startseite die eingebauten Fotos. Übernimm sie, um sie hier zu verwalten, oder füge neue hinzu – dann zeigt die Startseite nur noch deine Fotos von hier.');
+ $('phImport').hidden=!!gallery.length;
+ gallery.forEach(function(g,i){
+  var it=el('div','phitem'),im=document.createElement('img');im.src=galUrl(g.path);im.alt='';im.loading='lazy';it.appendChild(im);
+  var pa=el('div','pa');
+  var l=el('button',null,'◀');l.type='button';l.setAttribute('aria-label',T('Nach vorne'));l.disabled=i===0;l.onclick=function(){movePhoto(i,-1)};
+  var dl=el('button',null,'🗑');dl.type='button';dl.setAttribute('aria-label',T('Foto löschen'));dl.onclick=function(){delPhoto(g)};
+  var r=el('button',null,'▶');r.type='button';r.setAttribute('aria-label',T('Nach hinten'));r.disabled=i===gallery.length-1;r.onclick=function(){movePhoto(i,1)};
+  pa.appendChild(l);pa.appendChild(dl);pa.appendChild(r);it.appendChild(pa);box.appendChild(it);
+ });
+}
+function phErr(e){var m=String((e&&(e.message||e.error))||e||'');return /gallery|bucket|does not exist|schema cache/i.test(m)?'Die Foto-Verwaltung fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':errText(e)}
+async function shrinkPhoto(blobOrFile){
+ var url=URL.createObjectURL(blobOrFile);
+ try{var img=await new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=rej;i.src=url});
+  var w=img.naturalWidth,h=img.naturalHeight,sc=Math.min(1,1200/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(function(res){c.toBlob(res,'image/jpeg',0.85)});
+ }finally{URL.revokeObjectURL(url)}
+}
+async function uploadPhoto(blob,sort){
+ var path=Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg';
+ var up=await sb.storage.from('gallery').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(up.error)throw up.error;
+ var ins=await sb.from('gallery').insert({path:path,sort:sort});if(ins.error)throw ins.error;
+}
+$('phFile').onchange=async function(){
+ var f=this.files&&this.files[0];this.value='';if(!f)return;var l=$('phAddL');l.textContent=T('LÄDT …');
+ try{var b=await shrinkPhoto(f);if(!b)throw new Error('decode');await uploadPhoto(b,gallery.reduce(function(m,x){return Math.max(m,x.sort)},0)+1);await loadPublic()}
+ catch(e){showErr(e&&e.message==='decode'||e instanceof Event?'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).':phErr(e),12000)}
+ l.textContent=T('+ FOTO HINZUFÜGEN');
+};
+$('phImport').onclick=async function(){
+ var b=$('phImport');busy(b,true);
+ try{for(var i=0;i<IMGS_BUILTIN.length;i++){var bl=await (await fetch(IMGS_BUILTIN[i])).blob();await uploadPhoto(bl,i+1)}await loadPublic();showErr('Fotos übernommen ✅')}
+ catch(e){showErr(phErr(e),12000)}
+ busy(b,false);
+};
+async function movePhoto(i,dir){
+ var a=gallery[i],c=gallery[i+dir];if(!a||!c)return;
+ var r1=await sb.from('gallery').update({sort:c.sort}).eq('path',a.path),r2=await sb.from('gallery').update({sort:a.sort}).eq('path',c.path);
+ if(r1.error||r2.error)return showErr(phErr(r1.error||r2.error));
+ if(a.sort===c.sort){await sb.from('gallery').update({sort:a.sort+dir}).eq('path',a.path)}
+ await loadPublic();
+}
+async function delPhoto(g){
+ if(gallery.length===1&&!confirm(T('Das ist dein letztes Foto. Danach zeigt die Startseite wieder die eingebauten Fotos. Löschen?')))return;
+ if(gallery.length>1&&!confirm(T('Foto löschen?')))return;
+ var x=await sb.from('gallery').delete().eq('path',g.path);if(x.error)return showErr(phErr(x.error));
+ try{await sb.storage.from('gallery').remove([g.path])}catch(e){}
+ await loadPublic();
+}
+function renderSettings(){
+ if(!shop||renderSettings.__done)return;renderSettings.__done=true;
+ if(shop.cancel_hours!=null)$('stCancel').value=shop.cancel_hours;if(shop.stamps_needed)$('stStamps').value=shop.stamps_needed;if(shop.stamp_reward!=null)$('stReward').value=shop.stamp_reward;
+}
+$('stSave').onclick=async function(){
+ var c=parseInt($('stCancel').value,10),n=parseInt($('stStamps').value,10),rw=$('stReward').value.trim();
+ if(!(c>=0&&c<=168)||!(n>=2&&n<=50)||!rw)return showErr('Bitte Frist (0–168 Std.), Stempel (2–50) und Belohnung prüfen.');
+ var x=await sb.from('shop_settings').update({cancel_hours:c,stamps_needed:n,stamp_reward:rw.slice(0,60)}).eq('id',1);
+ if(x.error)return showErr(/cancel_hours|stamps|schema cache|column/i.test(x.error.message||'')?'Die Einstellungen fehlen noch in Supabase. Bitte führe zuerst den SQL-Code aus.':errText(x.error));
+ shop.cancel_hours=c;shop.stamps_needed=n;shop.stamp_reward=rw;var m=$('stMsg');m.textContent=T('Gespeichert ✅');m.hidden=false;
+};
+function csvCell(v){v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+$('exGo').onclick=function(){
+ var now=Date.now(),rows=[['Datum','Uhrzeit','Kunde','Telefon','E-Mail','Service','Preis gebucht (EUR)','Betrag (EUR)','Status']];
+ adminBookings.slice().sort(function(a,b){return bStart(a)-bStart(b)}).forEach(function(b){var p=b.profiles||{},done=bDone(b,now);
+  rows.push([b.slots.day,hm(b.slots.time),p.name||'',p.phone||'',p.email||'',b.service,String(b.price).replace('.',','),done?String(amt(b)).replace('.',','):'',done?(isNoShow(b)?'nicht erschienen':'abgeschlossen'):'geplant'])});
+ var csv='\ufeff'+rows.map(function(r){return r.map(csvCell).join(';')}).join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='anas-cutz-buchungen-'+todayISO()+'.csv';
+ document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+};
+
 /* ---------------- Mitglieder (Admin) ---------------- */
 function renderMembers(){
  $('mCount').textContent=members.length;$('sMembers').textContent=members.length;$('sMembersTile').hidden=false;$('mLabel').textContent=members.length===1?'Mitglied':'Mitglieder';
@@ -1070,6 +1317,7 @@ function renderMembers(){
   b.appendChild(mid);b.onclick=function(){openMember=openMember===m.id?null:m.id;renderMembers()};box.appendChild(b);
   if(openMember===m.id){
    var d=el('div','mdet');
+   var ns2=noShows(m.id);if(ns2){d.appendChild(el('span','badge2 warn',T('⚠️ '+ns2+'× nicht erschienen')));d.appendChild(el('br'))}
    var t=el('a',null,m.phone);t.href='tel:'+m.phone;d.appendChild(t);d.appendChild(el('br'));
    var e=el('a',null,m.email);e.href='mailto:'+m.email;d.appendChild(e);
    var a=el('div','acts');a.appendChild(btn('TERMIN EINTRAGEN','',function(){abFor(m.id)}));a.appendChild(btn('NACHRICHT','ghost',function(){openChatWith(m.id,m)}));d.appendChild(a);
@@ -1089,7 +1337,7 @@ async function loadAdmin(){
  adminBookings=(r.data||[]).filter(function(b){return b.slots});renderEarnings();
  var mp=await sb.from('profiles').select('id,name,phone,email,avatar_v,created_at').order('created_at',{ascending:false});
  bookCount={};(r.data||[]).forEach(function(b){bookCount[b.user_id]=(bookCount[b.user_id]||0)+1});
- members=(mp.data||[]).filter(function(m){return m.id!==session.user.id});renderMembers();fillAbForm();
+ members=(mp.data||[]).filter(function(m){return m.id!==session.user.id});renderMembers();fillAbForm();renderAdminTools();
  var box=$('abook');box.textContent='';
  var now=Date.now()-3600000,list=(r.data||[]).filter(function(b){return b.slots&&when(b.slots.day,b.slots.time)>now})
   .sort(function(a,b){return (a.slots.day+a.slots.time)<(b.slots.day+b.slots.time)?-1:1});
@@ -1098,6 +1346,8 @@ async function loadAdmin(){
   var row=el('div','row'),info=el('div','info'),p=b.profiles||{};
   info.appendChild(el('b',null,dayLabel(b.slots.day)+' · '+hm(b.slots.time)+' Uhr'));
   info.appendChild(el('span',null,T(b.service)+' · '+b.price+' € · '+(p.name||'?')));
+  var ns=noShows(b.user_id);if(ns)info.appendChild(el('span','badge2 warn',T('⚠️ '+ns+'× nicht erschienen')));
+  if(rewardDue(b))info.appendChild(el('span','badge2',T('🎁 Stempelkarte voll: ')+(shop&&shop.stamp_reward||'')));
   var c=el('span');
   if(p.phone){var t=el('a',null,p.phone);t.href='tel:'+p.phone;c.appendChild(t);c.appendChild(document.createTextNode(' · '));
    var w=el('a',null,'WhatsApp');w.href='https://wa.me/'+p.phone.replace(/^\+/,'').replace(/^0/,'49');w.rel='noopener';c.appendChild(w);c.appendChild(document.createTextNode(' · '))}
@@ -1160,7 +1410,7 @@ function openLegal(which){
  '<h3>4. Dienstleister</h3><p><b>Supabase</b> (Supabase Inc., USA) speichert Konten, Termine, Bewertungen und Chat-Nachrichten. Die Datenbank liegt in einem Rechenzentrum in der EU (Frankfurt). Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung inkl. EU-Standardvertragsklauseln.</p>'+
  '<p><b>GitHub Pages</b> (GitHub, Inc., USA) stellt diese Website bereit. Beim Aufruf werden technisch notwendige Daten (z. B. IP-Adresse, Zeitpunkt, aufgerufene Seite) verarbeitet, um die Seite sicher auszuliefern (Art. 6 Abs. 1 lit. f DSGVO). GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; zusätzlich gelten EU-Standardvertragsklauseln. Die Domain anascutz.de wird bei IONOS verwaltet.</p>'+
  '<p>Schriftarten werden direkt von dieser Seite geladen, nicht von Google. Es gibt keine Werbe- oder Tracking-Cookies. Für die Anmeldung wird nur ein technisch notwendiger Eintrag im Speicher deines Browsers abgelegt.</p>'+
- '<p>Links zu Instagram oder WhatsApp führen zu den Diensten von Meta; erst beim Anklicken werden dort Daten verarbeitet. Die Buttons „Apple Karten“ und „Google Maps“ beim Standort öffnen die Karten-Dienste von Apple bzw. Google; auch dort werden erst beim Anklicken Daten verarbeitet. Es ist keine Karte in diese Seite eingebettet.</p>'+
+ '<p>Links zu Instagram oder WhatsApp führen zu den Diensten von Meta; erst beim Anklicken werden dort Daten verarbeitet. Der Button „In Kalender“ erzeugt nur eine Kalenderdatei auf deinem Gerät. Die Buttons „Apple Karten“ und „Google Maps“ beim Standort öffnen die Karten-Dienste von Apple bzw. Google; auch dort werden erst beim Anklicken Daten verarbeitet. Es ist keine Karte in diese Seite eingebettet.</p>'+
  '<h3>5. Speicherdauer</h3><p>Deine Kontodaten, Chat-Nachrichten und dein Profilbild speichere ich, bis du dein Konto löschst oder das Bild entfernst. Vergangene Termine lösche ich regelmäßig, spätestens nach 12 Monaten.</p>'+
  '<h3>6. Deine Rechte</h3><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Dein Konto kannst du jederzeit selbst unter „Mein Konto → Konto löschen“ löschen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>';
  if(LANG==='en')$('legbody').insertAdjacentHTML('afterbegin','<p><i>This page is only available in German, which is the legally binding version.</i></p>');
@@ -1174,13 +1424,14 @@ $('legclose').onclick=function(){closeD($('legal'))};
 function mark(){[].forEach.call($('dots').children,function(b,i){b.className='dot'+(i===cur?' on':'')})}
 function go(i){var g=$('gal');cur=i;g.scrollTo({left:i*g.clientWidth,behavior:'smooth'});mark()}
 function renderGallery(){
- var g=$('gal'),d=$('dots');
+ var g=$('gal'),d=$('dots');g.textContent='';d.textContent='';cur=0;g.scrollLeft=0;
+ if(timer){clearInterval(timer);timer=null}
  IMGS.forEach(function(u,i){var im=el('img');im.onload=function(){var r=im.naturalWidth/im.naturalHeight;if(Math.abs(r-0.8)>0.06)im.className='fit'};im.src=u;im.alt='Haarschnitt '+(i+1);g.appendChild(im);var b=el('button','dot');b.type='button';b.setAttribute('aria-label','Bild '+(i+1));b.onclick=function(){go(i)};d.appendChild(b)});
- g.addEventListener('scroll',function(){cur=Math.round(g.scrollLeft/g.clientWidth);mark()});
- var stop=function(){if(timer){clearInterval(timer);timer=null}};
- g.addEventListener('pointerdown',stop);g.addEventListener('touchstart',stop,{passive:true});
+ if(!g.__init){g.__init=true;g.addEventListener('scroll',function(){cur=Math.round(g.scrollLeft/g.clientWidth);mark()});
+  var stop=function(){if(timer){clearInterval(timer);timer=null}};
+  g.addEventListener('pointerdown',stop);g.addEventListener('touchstart',stop,{passive:true})}
  mark();
- if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(function(){go((cur+1)%IMGS.length)},4000);
+ if(IMGS.length>1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(function(){go((cur+1)%IMGS.length)},4000);
 }
 
 /* ---------------- Chat ---------------- */
@@ -1274,6 +1525,7 @@ $('composer').onsubmit=async function(e){
 /* ---------------- Seiten-Navigation ---------------- */
 var PAGES=['start','buchen','chat','konto','admin'],curPage='start';
 function showPage(n,noHash){
+ if(n==='bew'){showPage('start',noHash);setTimeout(function(){var e=$('bew');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},300);return}
  if(PAGES.indexOf(n)<0||(n==='admin'&&!isAdmin))n='start';
  var changed=n!==curPage;curPage=n;
  PAGES.forEach(function(k){$('p-'+k).hidden=k!==n;var t=$('t-'+k);t.className='tab'+(k===n?' on':'');if(k===n)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
