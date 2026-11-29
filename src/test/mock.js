@@ -58,7 +58,7 @@ function rpc(n,a){
  if(n==='mark_read'){DB.messages.forEach(function(m){if(isAdmin()?(m.customer_id===a.p_customer&&!m.from_admin):(m.customer_id===u&&m.from_admin))m.read_at=m.read_at||new Date().toISOString()});save();return Promise.resolve({data:null,error:null})}
  if(n==='book_slot'){var s=DB.slots.find(function(x){return x.id===a.p_slot}),sv=DB.services.find(function(x){return x.id===a.p_service});
   if(s.booked)return Promise.resolve(E('slot_taken'));
-  if(DB.bookings.filter(function(b){return b.user_id===u}).length>=2)return Promise.resolve(E('too_many'));
+  if(DB.bookings.filter(function(b){var sl=DB.slots.find(function(x){return x.id===b.slot_id});return b.user_id===u&&sl&&new Date(sl.day+'T'+sl.time).getTime()>Date.now()}).length>=2)return Promise.resolve(E('too_many'));
   s.booked=true;DB.bookings.push({id:++DB.seq,slot_id:s.id,user_id:u,service:sv.name,price:sv.price,minutes:sv.minutes});save();return Promise.resolve({data:DB.seq,error:null})}
  if(n==='cancel_booking'){var b=DB.bookings.find(function(x){return x.id===a.p_id});if(b.user_id!==u&&!isAdmin())return Promise.resolve(E('forbidden'));
   DB.bookings=DB.bookings.filter(function(x){return x!==b});DB.slots.find(function(s){return s.id===b.slot_id}).booked=false;save();return Promise.resolve({data:null,error:null})}

@@ -392,7 +392,7 @@ details[open] .mmore{transform:rotate(180deg)}
 <h3 style="margin-top:4px">⚙️ Einstellungen</h3>
 <label for="stCancel">Stornieren durch Kunden bis … Stunden vorher</label><input id="stCancel" type="number" min="0" max="168" value="12">
 <label for="stStamps">Stempelkarte: Termine bis zur Belohnung</label><input id="stStamps" type="number" min="2" max="50" value="10">
-<label for="stReward">Belohnung</label><input id="stReward" maxlength="60" value="5 € Rabatt">
+<label for="stReward">Belohnung (dieser Termin zählt automatisch mit 0 €)</label><input id="stReward" maxlength="60" value="5 € Rabatt">
 <button class="btn sm" id="stSave" type="button">EINSTELLUNGEN SPEICHERN</button>
 <p class="sub small" id="stMsg" hidden></p>
 </div>
@@ -747,18 +747,27 @@ function renderSlots(){
   b.disabled=!!s.booked;b.onclick=function(){chosen=s;$('done').hidden=true;hideErr();renderSlots()};wrap.appendChild(b);
  });
 }
+function nextIsFree(){
+ if(!profile||isAdmin||!shop||!shop.stamps_needed||!chosen)return false;
+ var probe={id:1e15,user_id:profile.id,slots:{day:chosen.day,time:chosen.time},minutes:svc?svc.minutes:40};
+ return isReward(probe,myBookings.map(function(x){return Object.assign({user_id:profile.id},x)}).concat([probe]));
+}
 function renderSummary(){
  if(!svc||!chosen)return;
  $('summary').textContent=svc.name+' ('+svc.price+' €) am '+dayLabel(chosen.day)+' um '+hm(chosen.time)+' Uhr'+(profile?' – für '+profile.name+'.':'. Zum Buchen musst du angemeldet sein.');
+ if(nextIsFree())$('summary').appendChild(el('span','badge2',T('🎁 Dieser Termin ist kostenlos – dein Stempelkarten-Bonus!')));
 }
 $('book').onclick=function(){
  if(!svc||!chosen)return showErr('Bitte wähle einen Service und einen Slot.');
  requireLogin(async function(){
   var b=$('book');busy(b,true);hideErr();
+  var freeBefore=nextIsFree();
   var r=await sb.rpc('book_slot',{p_slot:chosen.id,p_service:svc.id});
   busy(b,false);
   if(r.error){showErr(errText(r.error));await refresh();return}
+  var wasFree=freeBefore;
   $('donetxt').textContent='Termin gebucht! '+svc.name+' am '+dayLabel(chosen.day)+' um '+hm(chosen.time)+' Uhr. Bis dann!';
+  if(wasFree)$('donetxt').appendChild(el('span','badge2',T('🎁 Dieser Termin ist kostenlos – dein Stempelkarten-Bonus!')));
   lastBooked={id:Date.now(),service:svc.name,minutes:svc.minutes,slots:{day:chosen.day,time:chosen.time}};
   $('done').hidden=false;chosen=null;await refresh();$('done').scrollIntoView({behavior:'smooth',block:'center'});
  });
@@ -886,7 +895,7 @@ function renderMe(){
  list.forEach(function(b){
   var r=el('div','row'),info=el('div','info');
   info.appendChild(el('b',null,dayLabel(b.slots.day)+' · '+hm(b.slots.time)+' Uhr'));
-  info.appendChild(el('span',null,T(b.service)+' · '+b.price+' €'));r.appendChild(info);
+  var fr=isReward(b,myBookings);info.appendChild(el('span',null,T(b.service)+' · '+(fr?'0 €':b.price+' €')));if(fr)info.appendChild(el('span','badge2',T('🎁 Kostenlos (Stempelkarte)')));r.appendChild(info);
   var ac=el('div','acts');ac.appendChild(btn('📅 KALENDER','ghost',function(){addToCalendar(b)}));
   if(canCancel(b)){
    ac.appendChild(btn('STORNIEREN','ghost',async function(){
@@ -1020,7 +1029,7 @@ function sow(d){var x=sod(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/86400000+1)/7)}
 function bStart(b){return when(b.slots.day,b.slots.time)}
 function bDone(b,now){return bStart(b).getTime()+b.minutes*60000<=now}
-function amt(b){return b.paid!=null?Number(b.paid):(Number(b.price)||0)}
+function amt(b){return b.paid!=null?Number(b.paid):(isReward(b,adminBookings)?0:(Number(b.price)||0))}
 function sumIn(list,from,to){var s=0,n=0;list.forEach(function(b){var t=bStart(b);if(t>=from&&t<to){s+=amt(b);n++}});return {s:s,n:n}}
 function eTile(label,o,extra){var d=el('div','etile');d.appendChild(el('span','l',label));d.appendChild(el('span','v',eur(o.s)));d.appendChild(el('span','c',extra!=null?extra:(o.n===1?'1 Termin':o.n+' Termine')));return d}
 function eBuckets(){
@@ -1092,6 +1101,7 @@ function renderEList(done){
   info.appendChild(el('span',null,bStart(b).toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'})+' · '+hm(b.slots.time)+' · '+T(b.service)));row.appendChild(info);
   var am=el('span','ea');am.appendChild(el('b',null,eur(amt(b))));
   if(b.paid!=null&&Number(b.paid)!==Number(b.price))am.appendChild(el('span',null,Number(b.paid)===0?T('nicht erschienen'):T('gebucht ')+eur(Number(b.price))));
+  else if(b.paid==null&&isReward(b,adminBookings))am.appendChild(el('span',null,T('🎁 Stempelkarte')));
   row.appendChild(am);row.onclick=function(){eOpen=eOpen===b.id?null:b.id;renderEList(done)};box.appendChild(row);
   if(eOpen===b.id){
    var ed=el('div','eedit'),lab=el('label',null,'Tatsächlicher Betrag (€)'),inp=el('input');
@@ -1135,17 +1145,17 @@ function renderStamps(){
  $('stampCount').textContent=have+' / '+N;
  var g=$('stamps');g.textContent='';
  for(var k=0;k<N;k++){var sp=el('span',k<have?'on':(k===N-1?'gift':''),k<have?'✂️':(k===N-1?'🎁':''));g.appendChild(sp)}
- var rw=shop.stamp_reward||'';
- $('stampTxt').textContent=have===N-1?T('Dein nächster Termin: ')+rw+' 🎉':T('Noch '+(N-1-have)+' Termine bis: ')+rw;
+ var rw=shop.stamp_reward||'',up=myBookings.filter(function(b){return b.slots&&!bDone(b,now)&&isReward(b,myBookings)})[0];
+ $('stampTxt').textContent=up?T('🎁 Dein Termin am ')+dayLabel(up.slots.day)+T(' ist kostenlos!'):(have===N-1?T('Dein nächster Termin ist kostenlos:')+' '+rw+' 🎉':T('Noch '+(N-1-have)+' Termine bis:')+' '+rw);
 }
 function noShows(uid){return adminBookings.filter(function(b){return b.user_id===uid&&isNoShow(b)}).length}
-function rewardDue(b){
- if(!shop||!shop.stamps_needed)return false;var N=Number(shop.stamps_needed),now=Date.now();
- var mine=adminBookings.filter(function(x){return x.user_id===b.user_id});
- var done=mine.filter(function(x){return bDone(x,now)&&!isNoShow(x)}).length;
- var next=mine.filter(function(x){return !bDone(x,now)}).sort(function(a,c){return bStart(a)-bStart(c)})[0];
- return done%N===N-1&&next&&next.id===b.id;
+function stampList(list,uid){return list.filter(function(x){return x.slots&&(uid==null||x.user_id===uid)&&!isNoShow(x)}).sort(function(a,c){return bStart(a)-bStart(c)||a.id-c.id})}
+function isReward(b,list){
+ if(!shop||!shop.stamps_needed||!b||!b.slots||isNoShow(b))return false;var N=Number(shop.stamps_needed);
+ var mine=stampList(list||[],b.user_id),k=-1;for(var i=0;i<mine.length;i++){if(mine[i].id===b.id){k=i;break}}
+ return k>-1&&(k+1)%N===0;
 }
+function rewardDue(b){return isReward(b,adminBookings)}
 function icsDate(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}
 function addToCalendar(b){
  var st=when(b.slots.day,b.slots.time),en=new Date(st.getTime()+(b.minutes||40)*60000),addr=(shop&&shop.address)||'';
@@ -1256,7 +1266,7 @@ function csvCell(v){v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace
 $('exGo').onclick=function(){
  var now=Date.now(),rows=[['Datum','Uhrzeit','Kunde','Telefon','E-Mail','Service','Preis gebucht (EUR)','Betrag (EUR)','Status']];
  adminBookings.slice().sort(function(a,b){return bStart(a)-bStart(b)}).forEach(function(b){var p=b.profiles||{},done=bDone(b,now);
-  rows.push([b.slots.day,hm(b.slots.time),p.name||'',p.phone||'',p.email||'',b.service,String(b.price).replace('.',','),done?String(amt(b)).replace('.',','):'',done?(isNoShow(b)?'nicht erschienen':'abgeschlossen'):'geplant'])});
+  rows.push([b.slots.day,hm(b.slots.time),p.name||'',p.phone||'',p.email||'',b.service,String(b.price).replace('.',','),done?String(amt(b)).replace('.',','):'',(done?(isNoShow(b)?'nicht erschienen':'abgeschlossen'):'geplant')+(isReward(b,adminBookings)&&b.paid==null?' (Stempelkarte, kostenlos)':'')])});
  var csv='\ufeff'+rows.map(function(r){return r.map(csvCell).join(';')}).join('\r\n');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='anas-cutz-buchungen-'+todayISO()+'.csv';
  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
@@ -1305,9 +1315,9 @@ async function loadAdmin(){
  list.forEach(function(b){
   var row=el('div','row'),info=el('div','info'),p=b.profiles||{};
   info.appendChild(el('b',null,dayLabel(b.slots.day)+' · '+hm(b.slots.time)+' Uhr'));
-  info.appendChild(el('span',null,T(b.service)+' · '+b.price+' € · '+(p.name||'?')));
+  info.appendChild(el('span',null,T(b.service)+' · '+(rewardDue(b)?'0 €':b.price+' €')+' · '+(p.name||'?')));
   var ns=noShows(b.user_id);if(ns)info.appendChild(el('span','badge2 warn',T('⚠️ '+ns+'× nicht erschienen')));
-  if(rewardDue(b))info.appendChild(el('span','badge2',T('🎁 Stempelkarte voll: ')+(shop&&shop.stamp_reward||'')));
+  if(rewardDue(b))info.appendChild(el('span','badge2',T('🎁 Kostenlos (Stempelkarte)')));
   var c=el('span');
   if(p.phone){var t=el('a',null,p.phone);t.href='tel:'+p.phone;c.appendChild(t);c.appendChild(document.createTextNode(' · '));
    var w=el('a',null,'WhatsApp');w.href='https://wa.me/'+p.phone.replace(/^\+/,'').replace(/^0/,'49');w.rel='noopener';c.appendChild(w);c.appendChild(document.createTextNode(' · '))}
