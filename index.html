@@ -137,6 +137,12 @@ button.card.mi{border:3px solid var(--line);border-radius:18px;padding:0 18px}
 .phitem .pa{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(7,3,15,.8)}
 .phitem .pa button{flex:1;min-height:40px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
 .phitem .pa button:disabled{opacity:.3}
+.wd.full{opacity:.75}.wd.full .wdf{color:var(--gold)}
+.waitc{margin-top:12px;border-color:var(--gold)}
+.sbars{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.sbar{display:flex;align-items:center;gap:8px;font-size:17px}.sbar .sl{width:46px;flex:none;color:var(--soft)}.sbar .st2{flex:1;height:12px;border-radius:6px;background:#2A1150;overflow:hidden}.sbar .sf{display:block;height:100%;background:var(--glow);border-radius:6px}.sbar .sv{width:28px;text-align:right;flex:none}
+.etiles.three{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 0}.etiles.three .etile{padding:10px}.etiles.three .v{font-size:28px}
+.shd{margin:14px 0 4px;color:var(--gold);font-size:17px}
+.toplist{display:flex;flex-direction:column}.toprow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #2A1150;font-size:18px}.toprow .tv{color:var(--soft);flex:none}
 .disced{margin-top:10px;border-color:var(--gold)}.dchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.dchips .chip{cursor:pointer;font:inherit;font-size:18px;min-height:40px}.dchips .chip.on{border-color:var(--gold);color:var(--gold)}
 .badge2.disc{background:#7CE0A3}
 .ba{--p:50%;position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;border:3px solid var(--line);box-shadow:0 0 28px rgba(168,85,247,.4);background:#000;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
@@ -458,6 +464,7 @@ details[open] .mmore{transform:rotate(180deg)}
 </div>
 <div class="card" style="margin-top:14px"><b>Nach Service</b><div id="eSvc"></div></div>
 <div class="etiles two" id="eMore"></div>
+<div class="card" style="margin-top:14px" id="statCard"><b>📊 Statistik</b><div id="statBox"></div></div>
 <div class="card" style="margin-top:14px"><b>Abgeschlossene Termine</b><p class="sub small" style="margin:2px 0 6px">Antippen, um den tatsächlichen Betrag einzutragen – z. B. Trinkgeld, Extras oder „nicht erschienen“.</p><div id="eList"></div></div>
 </section>
 <button type="button" class="card mi" style="margin-top:14px" data-menu="notif"><span>🔔</span><span class="mt">Benachrichtigungen</span><span class="chev">›</span></button>
@@ -518,6 +525,25 @@ details[open] .mmore{transform:rotate(180deg)}
 <label for="stReward">Belohnung (dieser Termin zählt automatisch mit 0 €)</label><input id="stReward" maxlength="60" value="5 € Rabatt">
 <button class="btn sm" id="stSave" type="button">EINSTELLUNGEN SPEICHERN</button>
 <p class="sub small" id="stMsg" hidden></p>
+</div>
+<div class="card admin" id="wlCard" style="margin-bottom:16px">
+<h3 style="margin-top:4px">⏳ Warteliste</h3>
+<p class="sub small" style="margin:0 0 6px">Kunden, die sich für einen ausgebuchten Tag eingetragen haben. Wird ein Termin frei, bekommen sie automatisch eine Push-Nachricht.</p>
+<div id="wlList"></div>
+</div>
+<div class="card admin" id="amCard" style="margin-bottom:16px">
+<h3 style="margin-top:4px">🤖 Automatische Nachrichten</h3>
+<label for="amRebook">Wiederbuchen-Erinnerung nach … Tagen (0 = aus)</label><input id="amRebook" type="number" min="0" max="120" inputmode="numeric" value="28">
+<p class="sub small" style="margin:4px 0 8px">Kunden, die so lange nicht da waren und keinen Termin haben, bekommen eine Push-Nachricht mit dem nächsten freien Termin.</p>
+<label class="chk" for="amDaily"><input type="checkbox" id="amDaily" checked> Tagesübersicht für mich jeden Morgen um 8 Uhr</label>
+<button class="btn sm" id="amSave" type="button">SPEICHERN</button>
+<p class="sub small" id="amMsg" hidden></p>
+</div>
+<div class="card admin" id="calCard" style="margin-bottom:16px">
+<h3 style="margin-top:4px">📅 Termine im iPhone-Kalender</h3>
+<p class="sub small" style="margin:0 0 8px">Einmal abonnieren – danach erscheinen alle Buchungen automatisch in deinem Kalender (mit Name, Telefon und Preis). Das iPhone aktualisiert den Kalender selbst, meist innerhalb von 15–60 Minuten.</p>
+<div class="acts"><button class="btn sm" id="calSub" type="button">KALENDER ABONNIEREN</button><button class="btn sm ghost" id="calCopy" type="button">LINK KOPIEREN</button></div>
+<button class="lnk" id="calNew" type="button">Neuen Link erstellen (alter funktioniert dann nicht mehr)</button>
 </div>
 <div class="card admin" id="tkCard" style="margin-bottom:16px">
 <h3 style="margin-top:4px">📱 TikTok-Zahlen im Titelbild</h3>
@@ -653,7 +679,17 @@ var EN={
 'Lädt …':'Loading …','LÄDT …':'LOADING …','Schließen':'Close','SCHLIESSEN':'CLOSE','Abbrechen':'Cancel','Hinweis schließen':'Close notice',
 'Meine Haarschnitte':'My haircuts','18 Jahre':'18 years old','3 Jahre Erfahrung':'3 years of experience','★ Best Barber in Town':'★ Best Barber in Town',
 'Hi, ich bin Anas – Barber aus Düsseldorf mit 3 Jahren Erfahrung. Bei mir bekommst du die cleansten Fades der Stadt, ehrliche Beratung zu deinem Style und einen Service, bei dem du dich rundum wohlfühlst. 💈':'Hi, I’m Anas – a barber from Düsseldorf with 3 years of experience. With me you get the cleanest fades in town, honest advice on your style and service that makes you feel right at home. 💈',
-'Bewertung':'review','NEU':'NEW','💸 PREIS':'💸 PRICE','💸 Sonderpreis':'💸 Special price','Sonderpreis für diesen Termin':'Special price for this appointment','Normal:':'Regular:','Wähle einen Rabatt oder tippe den Preis ein – er zählt so in deinen Einnahmen.':'Pick a discount or type the price – it counts like that in your earnings.','Gratis':'Free','Preis in €':'Price in €','Grund (nur für dich)':'Reason (only for you)','z. B. Kollege':'e.g. colleague','Kollege':'Colleague','NORMALER PREIS':'REGULAR PRICE','statt':'instead of','(statt':'(instead of',
+'Bewertung':'review','NEU':'NEW','Ausgebucht':'Fully booked','Niemand auf der Warteliste.':'Nobody on the waitlist.','🔔 Du stehst auf der Warteliste':'🔔 You’re on the waitlist','Dieser Tag ist ausgebucht':'This day is fully booked',
+'Sobald an diesem Tag etwas frei wird, bekommst du sofort eine Push-Nachricht.':'As soon as a slot opens up that day, you’ll get a push notification.','Trag dich auf die Warteliste ein – wird etwas frei, sag ich dir sofort Bescheid.':'Join the waitlist – if a slot opens up, I’ll let you know right away.',
+'AUSTRAGEN':'LEAVE','🔔 AUF DIE WARTELISTE':'🔔 JOIN WAITLIST','Eingetragen ✅ Aktiviere noch die Benachrichtigungen (☰ → Benachrichtigungen), damit du es sofort erfährst.':'You’re in ✅ Turn on notifications (☰ → Notifications) so you hear about it right away.',
+'Die Warteliste fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'The waitlist is missing in Supabase. Please run the SQL code first.','Gerade steht niemand auf der Warteliste.':'Nobody is on the waitlist right now.',
+'⏳ Warteliste':'⏳ Waitlist','Kunden, die sich für einen ausgebuchten Tag eingetragen haben. Wird ein Termin frei, bekommen sie automatisch eine Push-Nachricht.':'Customers who signed up for a fully booked day. If a slot opens up, they automatically get a push notification.',
+'🤖 Automatische Nachrichten':'🤖 Automatic messages','Wiederbuchen-Erinnerung nach … Tagen (0 = aus)':'Rebooking reminder after … days (0 = off)','Kunden, die so lange nicht da waren und keinen Termin haben, bekommen eine Push-Nachricht mit dem nächsten freien Termin.':'Customers who haven’t been in that long and have no appointment get a push with the next free slot.',
+'Tagesübersicht für mich jeden Morgen um 8 Uhr':'Daily overview for me every morning at 8','SPEICHERN':'SAVE','Bitte eine Zahl zwischen 0 und 120 eingeben.':'Please enter a number between 0 and 120.','Die automatischen Nachrichten fehlen noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'Automatic messages are missing in Supabase. Please run the SQL code first.',
+'📅 Termine im iPhone-Kalender':'📅 Appointments in your iPhone calendar','Einmal abonnieren – danach erscheinen alle Buchungen automatisch in deinem Kalender (mit Name, Telefon und Preis). Das iPhone aktualisiert den Kalender selbst, meist innerhalb von 15–60 Minuten.':'Subscribe once – then every booking shows up in your calendar automatically (with name, phone and price). The iPhone refreshes it by itself, usually within 15–60 minutes.',
+'KALENDER ABONNIEREN':'SUBSCRIBE CALENDAR','LINK KOPIEREN':'COPY LINK','Neuen Link erstellen (alter funktioniert dann nicht mehr)':'Create new link (the old one stops working)','Link kopieren:':'Copy link:','Das Kalender-Abo fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'The calendar subscription is missing in Supabase. Please run the SQL code first.',
+'Neuen Kalender-Link erstellen? Der alte Link funktioniert danach nicht mehr – du musst den Kalender neu abonnieren.':'Create a new calendar link? The old link will stop working – you’ll need to subscribe again.',
+'📊 Statistik':'📊 Statistics','Noch keine Daten – sobald Termine gebucht werden, siehst du hier deine Statistik.':'No data yet – once appointments are booked, your statistics show up here.','Kunden':'Customers','Stammkunden':'Regulars','Tage':'days','Ø zwischen Besuchen':'Avg. between visits','Beliebteste Tage':'Most popular days','Beliebteste Uhrzeiten':'Most popular times','Top-Stammkunden':'Top regulars','💸 PREIS':'💸 PRICE','💸 Sonderpreis':'💸 Special price','Sonderpreis für diesen Termin':'Special price for this appointment','Normal:':'Regular:','Wähle einen Rabatt oder tippe den Preis ein – er zählt so in deinen Einnahmen.':'Pick a discount or type the price – it counts like that in your earnings.','Gratis':'Free','Preis in €':'Price in €','Grund (nur für dich)':'Reason (only for you)','z. B. Kollege':'e.g. colleague','Kollege':'Colleague','NORMALER PREIS':'REGULAR PRICE','statt':'instead of','(statt':'(instead of',
 'Die Rabatt-Funktion fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'The discount function is missing in Supabase. Please run the SQL code first.','Bitte einen Grund eingeben (z. B. Kollege), sonst zählt 0 € als „nicht erschienen“.':'Please enter a reason (e.g. colleague), otherwise 0 € counts as “no-show”.','📱 TikTok-Zahlen im Titelbild':'📱 TikTok numbers in the header','Tipp: Du kannst als Admin auch direkt auf die Zahl im Titelbild tippen.':'Tip: as admin you can also tap the number in the header directly.','ZAHLEN SPEICHERN':'SAVE NUMBERS','Neue Follower-Zahl:':'New follower count:','Neue Likes-Zahl:':'New likes count:','Bitte nur Zahlen eingeben, z. B. 3100.':'Please enter numbers only, e.g. 3100.','Die TikTok-Zahlen fehlen noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'The TikTok numbers are missing in Supabase. Please run the SQL code first.','Passwort vergessen?':'Forgot your password?','Kein Problem!':'No problem!','Schreib mir kurz – ich setze dein Passwort zurück und schicke dir ein neues.':'Send me a quick message – I’ll reset your password and send you a new one.','WHATSAPP':'WHATSAPP',
 'Hi Anas, ich habe mein Passwort für die Anas-Cutz-App vergessen.':'Hi Anas, I forgot my password for the Anas Cutz app.','Meine E-Mail:':'My email:',
 '🔑 NEUES PASSWORT':'🔑 NEW PASSWORD','Neues Passwort für':'New password for','erstellen? Das alte Passwort funktioniert danach nicht mehr.':'? The old password will stop working.',
@@ -811,7 +847,7 @@ var EN={
 'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).':'The picture couldn’t be read. Try another photo (JPG or PNG).','Das Bild ist zu groß.':'The picture is too large.'
 };
 var RULES=[
- [/^gebucht (.+)$/,'booked $1'],[/^Neues Passwort für (.+)$/,'New password for $1'],[/^(\d+) frei$/,'$1 free'],[/^Stornieren nur bis (\d+) Std\. vorher – schreib mir im Chat$/,'Cancellation only up to $1 h before – message me in the chat'],[/^⚠️ (\d+)× nicht erschienen$/,'⚠️ $1× no-show'],
+ [/^gebucht (.+)$/,'booked $1'],[/^(\d+) auf der Warteliste$/,'$1 on the waitlist'],[/^Neues Passwort für (.+)$/,'New password for $1'],[/^(\d+) frei$/,'$1 free'],[/^Stornieren nur bis (\d+) Std\. vorher – schreib mir im Chat$/,'Cancellation only up to $1 h before – message me in the chat'],[/^⚠️ (\d+)× nicht erschienen$/,'⚠️ $1× no-show'],
  [/^Noch (\d+) Termine bis:$/,function(m,n){return n+(n==='1'?' more appointment until:':' more appointments until:')}],[/^(\d+) neue Slots erstellt ✅$/,'$1 new slots created ✅'],[/^aus (\d+) Terminen$/,'from $1 appointments'],[/^(\d+) kommende Termine$/,'$1 upcoming appointments'],[/^KW (\d+)$/,'Wk $1'],
  [/^(.+): (.+) · (\d+) Termine?$/,function(m,a,b,n){return a.replace(/^KW /,'Wk ')+': '+b+' · '+n+(n==='1'?' appointment':' appointments')}],
  [/^Termin eingetragen ✅ (.*) · (\d\d:\d\d) Uhr$/,'Appointment booked ✅ $1 · $2'],
@@ -994,7 +1030,7 @@ window.addEventListener('pageshow',function(e){if(e.persisted)onResume()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')onResume()});
 
 async function loadUser(){
- profile=null;isAdmin=false;myBookings=[];
+ profile=null;isAdmin=false;myBookings=[];myWait=[];
  if(!session&&hasStoredSession()){connecting=true;scheduleReconnect()}
  else if(!session)connecting=false;
  if(session){
@@ -1002,14 +1038,15 @@ async function loadUser(){
   var r=await Promise.all([
    sb.from('profiles').select('*').eq('id',uid).maybeSingle(),
    sb.rpc('is_admin'),
-   sb.from('bookings').select('*,slots(day,time)').eq('user_id',uid)
+   sb.from('bookings').select('*,slots(day,time)').eq('user_id',uid),
+   sb.from('waitlist').select('day').eq('user_id',uid)
   ]);
   profile=r[0].data;
   if(!profile&&(r[0].error||hasStoredSession())){connecting=true;scheduleReconnect()}else{connecting=false;reconnN=0}
   if(profile&&profile.lang!==undefined&&profile.lang!==LANG){profile.lang=LANG;sb.from('profiles').update({lang:LANG}).eq('id',uid).then(function(){},function(){})}
-  /* Sprache für Push-Benachrichtigungen im Profil merken */isAdmin=!!r[1].data;myBookings=(r[2].data||[]).filter(function(b){return b.slots});
+  /* Sprache für Push-Benachrichtigungen im Profil merken */isAdmin=!!r[1].data;myBookings=(r[2].data||[]).filter(function(b){return b.slots});myWait=(r[3]&&!r[3].error&&r[3].data||[]).map(function(w){return w.day});
  }
- renderAcct();renderSummary();renderReviews();
+ renderAcct();renderSummary();renderReviews();if(svc)renderSlots();
  if(isAdmin&&location.hash==='#admin'&&curPage!=='admin')showPage('admin',true);
  var u=session&&session.user.id;if(u!==chatUid){chatUid=u;chatWith=null;subscribeChat();syncPush()}
  loadMsgs();
@@ -1142,9 +1179,9 @@ function renderSlots(){
   b.appendChild(el('span','wdn',dt.toLocaleDateString(LOC,{weekday:'short'}).replace('.','')));
   b.appendChild(el('b',null,String(dt.getDate())));
   var mo=dt.toLocaleDateString(LOC,{month:'short'}).replace('.','');
-  b.appendChild(el('span','wdf',n?T(n+' frei'):(has?T('voll'):(month!==mo?mo:'–'))));month=mo;
+  var onW=myWait.indexOf(day)>-1;b.appendChild(el('span','wdf',n?T(n+' frei'):(has?(onW?'🔔':T('voll')):(month!==mo?mo:'–'))));month=mo;
   b.setAttribute('aria-label',dayLabel(day)+': '+(n?T(n+' frei'):has?T('ausgebucht'):T('keine Termine')));
-  b.disabled=!n;
+  b.disabled=!has;if(has&&!n)b.classList.add('full');
   b.onclick=function(){selDay=day;renderSlots()};strip.appendChild(b);
  });
  box.appendChild(strip);
@@ -1155,7 +1192,34 @@ function renderSlots(){
   b.appendChild(document.createTextNode(hm(s.time)));b.appendChild(el('small',null,s.booked?'ausgebucht':'bis '+endTime(s.time,svc.minutes)));
   b.disabled=!!s.booked;b.onclick=function(){chosen=s;$('done').hidden=true;hideErr();renderSlots()};wrap.appendChild(b);
  });
+ if(!freeOf(selDay))box.appendChild(waitCard(selDay));
  var on=strip.querySelector('.wd.on');if(on)strip.scrollLeft=Math.max(0,on.offsetLeft-strip.clientWidth/2+on.offsetWidth/2);
+}
+var myWait=[],adminWait=[];
+function waitCard(day){
+ var c=el('div','card waitc'),onW=myWait.indexOf(day)>-1;
+ if(isAdmin){var n=adminWait.filter(function(w){return w.day===day}).length;c.appendChild(el('b',null,T('Ausgebucht')));c.appendChild(el('p','sub small',n?T(n+' auf der Warteliste'):T('Niemand auf der Warteliste.')));return c}
+ c.appendChild(el('b',null,onW?T('🔔 Du stehst auf der Warteliste'):T('Dieser Tag ist ausgebucht')));
+ c.appendChild(el('p','sub small',onW?T('Sobald an diesem Tag etwas frei wird, bekommst du sofort eine Push-Nachricht.'):T('Trag dich auf die Warteliste ein – wird etwas frei, sag ich dir sofort Bescheid.')));
+ var a=el('div','acts');
+ if(onW)a.appendChild(btn('AUSTRAGEN','ghost',async function(){var r=await sb.from('waitlist').delete().eq('day',day).eq('user_id',profile.id);if(r.error)return showErr(waitErr(r.error));myWait=myWait.filter(function(d){return d!==day});renderSlots()}));
+ else a.appendChild(btn('🔔 AUF DIE WARTELISTE','',function(){requireLogin(async function(){
+  if(isAdmin)return renderSlots();
+  var r=await sb.from('waitlist').insert({day:day});if(r.error&&!/duplicate|unique/i.test(r.error.message||''))return showErr(waitErr(r.error));
+  if(myWait.indexOf(day)<0)myWait.push(day);renderSlots();
+  if(pushSupported()&&!(await pushSub().catch(function(){return null})))showErr('Eingetragen ✅ Aktiviere noch die Benachrichtigungen (☰ → Benachrichtigungen), damit du es sofort erfährst.',9000);
+ })}));
+ c.appendChild(a);return c;
+}
+function waitErr(e){return /waitlist|schema cache|does not exist/i.test((e.message||'')+e.code)?'Die Warteliste fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':errText(e)}
+function renderAdminWait(){
+ var box=$('wlList');if(!box)return;box.textContent='';
+ if(!adminWait.length){box.appendChild(el('p','sub small','Gerade steht niemand auf der Warteliste.'));return}
+ var by={};adminWait.forEach(function(w){(by[w.day]=by[w.day]||[]).push(w)});
+ Object.keys(by).sort().forEach(function(d){
+  var r=el('div','row'),i=el('div','info');i.appendChild(el('b',null,dayLabel(d)+' · '+by[d].length));
+  i.appendChild(el('span',null,by[d].map(function(w){return (w.profiles&&w.profiles.name)||'?'}).join(', ')));r.appendChild(i);box.appendChild(r);
+ });
 }
 function renderNextFree(){
  var b=$('nextFree'),f=freeSlots()[0];b.hidden=!slots.length&&!f;
@@ -1390,6 +1454,26 @@ var shop=null;
 function mapLinks(a){var q=encodeURIComponent(a);return {apple:'https://maps.apple.com/?q='+q,google:'https://www.google.com/maps/search/?api=1&query='+q}}
 function fmtNum(n){return Number(n).toLocaleString('de-DE')}
 function parseNum(v){v=String(v==null?'':v).trim().replace(/[\s.]/g,'').replace(/,/g,'');return /^\d{1,10}$/.test(v)?parseInt(v,10):null}
+function renderAutoMsg(){
+ if(!isAdmin||!shop)return;
+ if(document.activeElement!==$('amRebook')&&shop.rebook_days!=null)$('amRebook').value=shop.rebook_days;
+ if(shop.daily_summary!=null)$('amDaily').checked=!!shop.daily_summary;
+}
+$('amSave').onclick=async function(){
+ var d=parseInt($('amRebook').value,10),on=$('amDaily').checked;
+ if(!(d>=0&&d<=120))return showErr('Bitte eine Zahl zwischen 0 und 120 eingeben.');
+ busy(this,true);var x=await sb.from('shop_settings').update({rebook_days:d,daily_summary:on}).eq('id',1);busy(this,false);
+ if(x.error)return showErr(/rebook|daily|schema cache|column/i.test(x.error.message||'')?'Die automatischen Nachrichten fehlen noch in Supabase. Bitte führe zuerst den SQL-Code aus.':errText(x.error),12000);
+ shop.rebook_days=d;shop.daily_summary=on;var m=$('amMsg');m.textContent=T('Gespeichert ✅');m.hidden=false;
+};
+async function calUrl(fresh){
+ var r=await sb.rpc('admin_calendar_token',{p_new:!!fresh});
+ if(r.error){showErr(/admin_calendar_token|schema cache|does not exist/i.test((r.error.message||'')+r.error.code)?'Das Kalender-Abo fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':errText(r.error),12000);return null}
+ return SUPABASE_URL.replace(/^https:/,'webcal:')+'/rest/v1/rpc/calendar_feed?token='+encodeURIComponent(r.data)+'&apikey='+encodeURIComponent(SUPABASE_KEY);
+}
+$('calSub').onclick=async function(){var u=await calUrl(false);if(u)location.href=u};
+$('calCopy').onclick=async function(){var b=this,u=await calUrl(false);if(!u)return;u=u.replace(/^webcal:/,'https:');try{await navigator.clipboard.writeText(u);b.textContent=T('KOPIERT ✓')}catch(e){prompt(T('Link kopieren:'),u)}};
+$('calNew').onclick=async function(){if(!confirm(T('Neuen Kalender-Link erstellen? Der alte Link funktioniert danach nicht mehr – du musst den Kalender neu abonnieren.')))return;var u=await calUrl(true);if(u)location.href=u};
 function renderTikTok(){
  var f=shop&&shop.tiktok_followers!=null?shop.tiktok_followers:2871,l=shop&&shop.tiktok_likes!=null?shop.tiktok_likes:97050;
  $('tkF').textContent=fmtNum(f);$('tkL').textContent=fmtNum(l);
@@ -1415,7 +1499,7 @@ function quickTk(which){
 $('hsF').addEventListener('click',function(){quickTk('f')});$('hsL').addEventListener('click',function(){quickTk('l')});
 ['hsF','hsL'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(isAdmin&&(e.key==='Enter'||e.key===' ')){e.preventDefault();quickTk(id==='hsF'?'f':'l')}})});
 function renderShop(){
- renderTikTok();
+ renderTikTok();renderAutoMsg();
  var has=!!(shop&&shop.address&&shop.address.trim());
  $('locBtn').hidden=!has;$('storyLoc').hidden=!has;
  if(isAdmin&&document.activeElement!==$('shopAddr')&&document.activeElement!==$('shopNote')){$('shopAddr').value=(shop&&shop.address)||'';$('shopNote').value=(shop&&shop.note)||''}
@@ -1493,6 +1577,26 @@ function eBuckets(){
  if(ePer==='w'){var w=sow(now);for(var i=7;i>=0;i--){var a=new Date(w);a.setDate(a.getDate()-7*i);var z=new Date(a);z.setDate(z.getDate()+7);out.push({from:a,to:z,label:'KW '+isoWeek(a),long:T('KW '+isoWeek(a))+' · '+a.toLocaleDateString(LOC,{day:'numeric',month:'short'}),cur:i===0})}}
  else{for(var j=11;j>=0;j--){var m=new Date(now.getFullYear(),now.getMonth()-j,1),e=new Date(now.getFullYear(),now.getMonth()-j+1,1);out.push({from:m,to:e,label:m.toLocaleDateString(LOC,{month:'short'}).replace('.',''),long:m.toLocaleDateString(LOC,{month:'long',year:'numeric'}),cur:j===0})}}
  return out;
+}
+function sBars(rows,max,fmt){
+ var w=el('div','sbars');rows.forEach(function(r){var row=el('div','sbar');row.appendChild(el('span','sl',r[0]));var tr=el('span','st2');var f=el('span','sf');f.style.width=(max?Math.round(r[1]/max*100):0)+'%';tr.appendChild(f);row.appendChild(tr);row.appendChild(el('span','sv',fmt?fmt(r[1]):String(r[1])));w.appendChild(row)});return w}
+function renderStats(){
+ var box=$('statBox');if(!box)return;box.textContent='';
+ var now=Date.now(),all=adminBookings.filter(function(b){return b.slots&&!isNoShow(b)}),done=all.filter(function(b){return bDone(b,now)});
+ if(!all.length){box.appendChild(el('p','sub small','Noch keine Daten – sobald Termine gebucht werden, siehst du hier deine Statistik.'));return}
+ var per={};done.forEach(function(b){var k=b.user_id;(per[k]=per[k]||{n:0,sum:0,name:(b.profiles&&b.profiles.name)||'?',days:[]});per[k].n++;per[k].sum+=amt(b);per[k].days.push(bStart(b).getTime())});
+ var cust=Object.keys(per).map(function(k){return per[k]}),reg=cust.filter(function(c){return c.n>1}),gaps=[];
+ reg.forEach(function(c){c.days.sort();for(var i=1;i<c.days.length;i++)gaps.push((c.days[i]-c.days[i-1])/86400000)});
+ var avg=gaps.length?Math.round(gaps.reduce(function(a,b){return a+b},0)/gaps.length):null;
+ var t=el('div','etiles');[[String(cust.length),T('Kunden')],[String(reg.length),T('Stammkunden')],[avg!=null?avg+' '+T('Tage'):'–',T('Ø zwischen Besuchen')]].forEach(function(x){var d=el('div','etile');d.appendChild(el('span','l',x[1]));d.appendChild(el('span','v',x[0]));t.appendChild(d)});t.className='etiles three';box.appendChild(t);
+ var wdn=[1,2,3,4,5,6,0],cnt={};all.forEach(function(b){var d=new Date(b.slots.day+'T00:00').getDay();cnt[d]=(cnt[d]||0)+1});
+ var rows=wdn.filter(function(d){return cnt[d]}).map(function(d){return [new Date(2026,0,4+d).toLocaleDateString(LOC,{weekday:'short'}).replace('.',''),cnt[d]]});
+ box.appendChild(el('p','shd',T('Beliebteste Tage')));box.appendChild(sBars(rows,Math.max.apply(null,rows.map(function(r){return r[1]}))));
+ var hc={};all.forEach(function(b){var h=parseInt(String(b.slots.time).slice(0,2),10);hc[h]=(hc[h]||0)+1});
+ var hrs=Object.keys(hc).map(Number).sort(function(a,b){return a-b}).map(function(h){return [pad(h)+':00',hc[h]]});
+ box.appendChild(el('p','shd',T('Beliebteste Uhrzeiten')));box.appendChild(sBars(hrs,Math.max.apply(null,hrs.map(function(r){return r[1]}))));
+ var top=cust.slice().sort(function(a,b){return b.n-a.n||b.sum-a.sum}).slice(0,5);
+ if(top.length){box.appendChild(el('p','shd',T('Top-Stammkunden')));var tl=el('div','toplist');top.forEach(function(c,i){var r=el('div','toprow');r.appendChild(el('span','tn',(i+1)+'. '+c.name));r.appendChild(el('span','tv',c.n+'× · '+eur(c.sum)));tl.appendChild(r)});box.appendChild(tl)}
 }
 function renderEarnings(){
  if(!isAdmin||$('earn').hidden&&curPage!=='konto')return;
@@ -1879,7 +1983,8 @@ async function loadAdmin(){
  var r=await sb.from('bookings').select('id,user_id,service,price,paid,discount_note,minutes,slots(day,time),profiles(name,phone,email)');
  if(r.error)r=await sb.from('bookings').select('id,user_id,service,price,paid,minutes,slots(day,time),profiles(name,phone,email)');
  if(r.error)r=await sb.from('bookings').select('id,user_id,service,price,minutes,slots(day,time),profiles(name,phone,email)');
- adminBookings=(r.data||[]).filter(function(b){return b.slots});renderEarnings();
+ adminBookings=(r.data||[]).filter(function(b){return b.slots});renderEarnings();renderStats();
+ var wl=await sb.from('waitlist').select('day,created_at,profiles(name)').order('day');adminWait=wl.error?[]:(wl.data||[]);renderAdminWait();if(svc&&curPage==='buchen')renderSlots();
  var mp=await sb.from('profiles').select('id,name,phone,email,avatar_v,created_at').order('created_at',{ascending:false});
  bookCount={};(r.data||[]).forEach(function(b){bookCount[b.user_id]=(bookCount[b.user_id]||0)+1});
  members=(mp.data||[]).filter(function(m){return m.id!==session.user.id});renderMembers();fillAbForm();renderAdminTools();
@@ -2153,7 +2258,7 @@ async function syncPush(){try{if(!session||!pushSupported()||Notification.permis
  window.addEventListener('appinstalled',function(){$('install').hidden=true});
  $('instX').onclick=function(){$('install').hidden=true;try{localStorage.setItem('ac_install_x','1')}catch(e){}};
  /* Neue Version automatisch laden: beim Zurückkehren in die App (und alle 30 Min) kurz prüfen */
-var BUILD='1795985427',verChecked=0;
+var BUILD='1795990471',verChecked=0;
 async function checkVersion(){
  if(location.protocol!=='https:'||Date.now()-verChecked<60000)return;verChecked=Date.now();
  try{var v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();

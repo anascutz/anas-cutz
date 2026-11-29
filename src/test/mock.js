@@ -20,13 +20,14 @@ Q.prototype.update=function(o){this.op='update';this.o=o;return this};
 Q.prototype.delete=function(){this.op='delete';return this};
 Q.prototype.then=function(res,rej){return Promise.resolve(this.run()).then(res,rej)};
 Q.prototype.run=function(){
- var t=this.t,f=this.f,rows=DB[t].filter(function(r){return f.every(function(fn){return fn(r)})});
+ var t=this.t,f=this.f;if(!DB[t])DB[t]=[];var rows=DB[t].filter(function(r){return f.every(function(fn){return fn(r)})});
  var u=uid();
  if(this.op==='select'){
   if(t==='profiles')rows=rows.filter(function(r){return r.id===u||isAdmin()});
   if(t==='bookings')rows=rows.filter(function(r){return r.user_id===u||isAdmin()}).map(function(b){var o=Object.assign({},b);o.slots=DB.slots.find(function(s){return s.id===b.slot_id});o.profiles=DB.profiles.find(function(p){return p.id===b.user_id});return o});
   if(t==='messages')rows=rows.filter(function(r){return r.customer_id===u||isAdmin()}).map(function(m){var o=Object.assign({},m);o.profiles=DB.profiles.find(function(p){return p.id===m.customer_id});return o});
   if(t==='reviews')rows=rows.filter(function(r){return r.approved||r.user_id===u||isAdmin()});
+  if(t==='waitlist')rows=rows.filter(function(r){return r.user_id===u||isAdmin()}).map(function(w){var o=Object.assign({},w);o.profiles=DB.profiles.find(function(p){return p.id===w.user_id});return o});
   rows=JSON.parse(JSON.stringify(rows));
   return {data:this.one?(rows[0]||null):rows,error:null};
  }
@@ -34,13 +35,14 @@ Q.prototype.run=function(){
   if(!u)return E('rls');if(!DB.bookings.some(function(b){var sl=DB.slots.find(function(x){return x.id===b.slot_id});return b.user_id===u&&new Date(sl.day+'T'+sl.time).getTime()+b.minutes*60000<=Date.now()}))return E('no_past_booking');if(DB.reviews.some(function(r){return r.user_id===u}))return E('duplicate key value violates unique constraint "reviews_user_id_key"');
   var p=DB.profiles.find(function(p){return p.id===u});DB.reviews.push({id:++DB.seq,user_id:u,name:p.name,stars:this.o.stars,text:this.o.text,approved:false,created_at:new Date().toISOString()});save();return {data:null,error:null};
  }
+ if(this.op==='insert'&&t==='waitlist'){if(!u)return E('rls');if(DB.waitlist.some(function(w){return w.user_id===u&&w.day===this.o.day},this))return E('duplicate key value violates unique constraint');DB.waitlist.push({id:++DB.seq,user_id:u,day:this.o.day,created_at:new Date().toISOString()});save();return {data:null,error:null}}
  if(this.op==='insert'&&t==='messages'){var o=this.o;if(!u)return E('rls');
   if(!((o.customer_id===u&&!o.from_admin)||(isAdmin()&&o.from_admin)))return E('new row violates row-level security policy');
   DB.messages.push({id:++DB.seq,customer_id:o.customer_id,from_admin:!!o.from_admin,body:o.body,created_at:new Date().toISOString(),read_at:null});save();return {data:null,error:null}}
  if(this.op==='insert'&&['services','gallery','slots'].indexOf(t)>-1){if(!isAdmin())return E('new row violates row-level security policy');[].concat(this.o).forEach(function(o){var r=Object.assign({},o);if(t!=='services')r.id=++DB.seq;if(t==='slots'){r.time=r.time.length===5?r.time+':00':r.time;r.booked=false}DB[t].push(r)});save();return {data:null,error:null}}
  if(this.op==='upsert'&&t==='slots'){if(!isAdmin())return E('rls');this.o.forEach(function(o){if(!DB.slots.some(function(s){return s.day===o.day&&s.time.slice(0,5)===o.time}))DB.slots.push({id:++DB.seq,day:o.day,time:o.time+':00',booked:false})});save();return {data:null,error:null}}
  if(this.op==='update'){if(!isAdmin()&&!(t==='profiles'&&rows.every(function(r){return r.id===u})))return {data:null,error:null};var o=this.o;rows.forEach(function(r){Object.assign(r,o)});save();return {data:null,error:null}}
- if(this.op==='delete'){var del=rows.filter(function(r){return isAdmin()||(t==='reviews'&&r.user_id===u)});DB[t]=DB[t].filter(function(r){return del.indexOf(r)<0});save();return {data:null,error:null}}
+ if(this.op==='delete'){var del=rows.filter(function(r){return isAdmin()||((t==='reviews'||t==='waitlist')&&r.user_id===u)});DB[t]=DB[t].filter(function(r){return del.indexOf(r)<0});save();return {data:null,error:null}}
  return E('unsupported');
 };
 function rpc(n,a){
@@ -50,6 +52,7 @@ function rpc(n,a){
  if(n==='save_push_subscription'||n==='delete_push_subscription'||n==='push_test'){window.__pushCalls=(window.__pushCalls||[]).concat([n+':'+(a&&a.p_endpoint||'')]);return Promise.resolve({data:null,error:null})}
  if(n==='admin_set_password'){if(!isAdmin())return Promise.resolve(E('forbidden'));if(DB.admins.indexOf(a.p_user)>-1)return Promise.resolve(E('not_for_admins'));var u2=DB.users.find(function(x){return x.id===a.p_user});if(!u2)return Promise.resolve(E('not_found'));u2.pw=a.p_password;u2.temp_pw=true;save();return Promise.resolve({data:null,error:null})}
  if(n==='admin_set_discount'){if(!isAdmin())return Promise.resolve(E('forbidden'));var bd=DB.bookings.find(function(x){return x.id===a.p_id});if(!bd)return Promise.resolve(E('not_found'));bd.paid=a.p_amount;bd.discount_note=a.p_amount==null?null:(a.p_note||null);save();return Promise.resolve({data:null,error:null})}
+ if(n==='admin_calendar_token'){if(!isAdmin())return Promise.resolve(E('forbidden'));if(!DB.calTok||a.p_new)DB.calTok='tok'+Math.random().toString(36).slice(2);save();return Promise.resolve({data:DB.calTok,error:null})}
  if(n==='admin_set_paid'){if(!isAdmin())return Promise.resolve(E('forbidden'));var bk=DB.bookings.find(function(x){return x.id===a.p_id});if(!bk)return Promise.resolve(E('not_found'));bk.paid=a.p_amount;save();return Promise.resolve({data:null,error:null})}
  if(n==='admin_book'){if(!isAdmin())return Promise.resolve(E('forbidden'));var sv=DB.services.find(function(x){return x.id===a.p_service});
   var sl=DB.slots.find(function(x){return x.day===a.p_day&&x.time.slice(0,5)===a.p_time});
