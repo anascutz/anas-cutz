@@ -137,6 +137,8 @@ button.card.mi{border:3px solid var(--line);border-radius:18px;padding:0 18px}
 .phitem .pa{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(7,3,15,.8)}
 .phitem .pa button{flex:1;min-height:40px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
 .phitem .pa button:disabled{opacity:.3}
+.disced{margin-top:10px;border-color:var(--gold)}.dchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.dchips .chip{cursor:pointer;font:inherit;font-size:18px;min-height:40px}.dchips .chip.on{border-color:var(--gold);color:var(--gold)}
+.badge2.disc{background:#7CE0A3}
 .ba{--p:50%;position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;border:3px solid var(--line);box-shadow:0 0 28px rgba(168,85,247,.4);background:#000;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
 .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .ba .bav{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
@@ -1073,7 +1075,7 @@ function renderMe(){
  list.forEach(function(b){
   var r=el('div','row'),info=el('div','info');
   info.appendChild(el('b',null,dayLabel(b.slots.day)+' · '+hm(b.slots.time)+' Uhr'));
-  var fr=isReward(b,myBookings);info.appendChild(el('span',null,T(b.service)+' · '+(fr?'0 €':b.price+' €')));if(fr)info.appendChild(el('span','badge2',T('🎁 Kostenlos (Stempelkarte)')));r.appendChild(info);
+  var fr=isReward(b,myBookings),sp=b.paid!=null&&b.discount_note;info.appendChild(el('span',null,T(b.service)+' · '+(sp?fmtEur(b.paid)+' '+T('(statt')+' '+b.price+' €)':(fr?'0 €':b.price+' €'))));if(fr)info.appendChild(el('span','badge2',T('🎁 Kostenlos (Stempelkarte)')));r.appendChild(info);
   var ac=el('div','acts');ac.appendChild(btn('📅 KALENDER','ghost',function(){addToCalendar(b)}));
   if(canCancel(b)){
    ac.appendChild(btn('STORNIEREN','ghost',async function(){
@@ -1307,7 +1309,8 @@ function renderEList(done){
   var info=el('span','ei');info.appendChild(el('b',null,(b.profiles&&b.profiles.name)||'Kunde'));
   info.appendChild(el('span',null,bStart(b).toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'})+' · '+hm(b.slots.time)+' · '+T(b.service)));row.appendChild(info);
   var am=el('span','ea');am.appendChild(el('b',null,eur(amt(b))));
-  if(b.paid!=null&&Number(b.paid)!==Number(b.price))am.appendChild(el('span',null,Number(b.paid)===0?T('nicht erschienen'):T('gebucht ')+eur(Number(b.price))));
+  if(b.paid!=null&&b.discount_note)am.appendChild(el('span',null,'💸 '+b.discount_note+' · '+T('statt ')+eur(Number(b.price))));
+  else if(b.paid!=null&&Number(b.paid)!==Number(b.price))am.appendChild(el('span',null,Number(b.paid)===0?T('nicht erschienen'):T('gebucht ')+eur(Number(b.price))));
   else if(b.paid==null&&isReward(b,adminBookings))am.appendChild(el('span',null,T('🎁 Stempelkarte')));
   row.appendChild(am);row.onclick=function(){eOpen=eOpen===b.id?null:b.id;renderEList(done)};box.appendChild(row);
   if(eOpen===b.id){
@@ -1324,6 +1327,33 @@ function renderEList(done){
   }
  });
  if(list.length>eShow){var m=btn('MEHR ANZEIGEN','ghost',function(){eShow+=15;renderEList(done)});var w=el('div','acts');w.appendChild(m);box.appendChild(w)}
+}
+function fmtEur(v){var n=Math.round(Number(v)*100)/100;return (n%1?n.toFixed(2):String(n)).replace('.',',')+' €'}
+function discEditor(b,row){
+ var old=row.querySelector('.disced');if(old){old.remove();return}
+ var base=Number(b.price)||0,c=el('div','card disced');
+ c.appendChild(el('b',null,T('Sonderpreis für diesen Termin')));
+ c.appendChild(el('p','sub small',T('Normal:')+' '+fmtEur(base)+'. '+T('Wähle einen Rabatt oder tippe den Preis ein – er zählt so in deinen Einnahmen.')));
+ var chips=el('div','dchips'),inp=el('input'),note=el('input');
+ [[10,'−10 %'],[20,'−20 %'],[50,'−50 %'],[100,'Gratis']].forEach(function(x){var q=el('button','chip',T(x[1]));q.type='button';q.onclick=function(){inp.value=fmtEur(base*(100-x[0])/100).replace(' €','');[].forEach.call(chips.children,function(k){k.classList.remove('on')});q.classList.add('on')};chips.appendChild(q)});
+ c.appendChild(chips);
+ var l1=el('label',null,T('Preis in €'));l1.htmlFor='dAmt'+b.id;inp.id='dAmt'+b.id;inp.inputMode='decimal';inp.value=b.paid!=null?String(b.paid).replace('.',','):String(base).replace('.',',');
+ var l2=el('label',null,T('Grund (nur für dich)'));l2.htmlFor='dNote'+b.id;note.id='dNote'+b.id;note.maxLength=40;note.placeholder=T('z. B. Kollege');note.value=b.discount_note||T('Kollege');
+ [l1,inp,l2,note].forEach(function(x){c.appendChild(x)});
+ var a=el('div','acts');
+ a.appendChild(btn('SPEICHERN','',async function(){
+  var v=Math.round(Number(String(inp.value).replace(',','.'))*100)/100;
+  if(!isFinite(v)||v<0||v>1000||String(inp.value).trim()==='')return showErr('Bitte einen Betrag zwischen 0 und 1000 € eingeben.');
+  if(!note.value.trim()&&v===0)return showErr('Bitte einen Grund eingeben (z. B. Kollege), sonst zählt 0 € als „nicht erschienen“.');
+  if(await setDisc(b,v,note.value.trim()))await refresh();
+ }));
+ if(b.paid!=null)a.appendChild(btn('NORMALER PREIS','ghost',async function(){if(await setDisc(b,null,null))await refresh()}));
+ c.appendChild(a);row.appendChild(c);setTimeout(function(){inp.focus();inp.select()},50);
+}
+async function setDisc(b,v,n){
+ var r=await sb.rpc('admin_set_discount',{p_id:b.id,p_amount:v,p_note:n});
+ if(r.error){showErr(/admin_set_discount|schema cache|does not exist|discount_note/i.test((r.error.message||'')+r.error.code)?'Die Rabatt-Funktion fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':errText(r.error),12000);return false}
+ b.paid=v;b.discount_note=v==null?null:(n||null);return true;
 }
 async function saveAmt(b,val,done){
  var v=null;
@@ -1419,7 +1449,7 @@ function applyGallery(){
 /* ---------------- Stornierungsfrist, Stempelkarte, Kalender ---------------- */
 function cancelHours(){return shop&&shop.cancel_hours!=null?Number(shop.cancel_hours):0}
 function canCancel(b){return when(b.slots.day,b.slots.time).getTime()-cancelHours()*3600000>Date.now()}
-function isNoShow(b){return b.paid!=null&&Number(b.paid)===0}
+function isNoShow(b){return b.paid!=null&&Number(b.paid)===0&&!b.discount_note}
 function stampsNeeded(){return shop&&shop.stamps_needed?Number(shop.stamps_needed):10}
 function renderStamps(){
  var c=$('stampCard');c.hidden=isAdmin||!(shop&&shop.stamps_needed);if(c.hidden)return;
@@ -1548,7 +1578,7 @@ function csvCell(v){v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace
 $('exGo').onclick=function(){
  var now=Date.now(),rows=[['Datum','Uhrzeit','Kunde','Telefon','E-Mail','Service','Preis gebucht (EUR)','Betrag (EUR)','Status']];
  adminBookings.slice().sort(function(a,b){return bStart(a)-bStart(b)}).forEach(function(b){var p=b.profiles||{},done=bDone(b,now);
-  rows.push([b.slots.day,hm(b.slots.time),p.name||'',p.phone||'',p.email||'',b.service,String(b.price).replace('.',','),done?String(amt(b)).replace('.',','):'',(done?(isNoShow(b)?'nicht erschienen':'abgeschlossen'):'geplant')+(isReward(b,adminBookings)&&b.paid==null?' (Stempelkarte, kostenlos)':'')])});
+  rows.push([b.slots.day,hm(b.slots.time),p.name||'',p.phone||'',p.email||'',b.service,String(b.price).replace('.',','),done?String(amt(b)).replace('.',','):'',(done?(isNoShow(b)?'nicht erschienen':'abgeschlossen'):'geplant')+(isReward(b,adminBookings)&&b.paid==null?' (Stempelkarte, kostenlos)':'')+(b.paid!=null&&b.discount_note?' (Sonderpreis: '+b.discount_note+')':'')])});
  var csv='\ufeff'+rows.map(function(r){return r.map(csvCell).join(';')}).join('\r\n');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='anas-cutz-buchungen-'+todayISO()+'.csv';
  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
@@ -1599,7 +1629,8 @@ async function loadAdmin(){
  renderShop();
  var old=new Date(Date.now()-365*86400000),oldISO=old.getFullYear()+'-'+pad(old.getMonth()+1)+'-'+pad(old.getDate());
  sb.from('slots').delete().lt('day',oldISO).then(function(){},function(){}); // Termine älter als 12 Monate löschen (DSGVO)
- var r=await sb.from('bookings').select('id,user_id,service,price,paid,minutes,slots(day,time),profiles(name,phone,email)');
+ var r=await sb.from('bookings').select('id,user_id,service,price,paid,discount_note,minutes,slots(day,time),profiles(name,phone,email)');
+ if(r.error)r=await sb.from('bookings').select('id,user_id,service,price,paid,minutes,slots(day,time),profiles(name,phone,email)');
  if(r.error)r=await sb.from('bookings').select('id,user_id,service,price,minutes,slots(day,time),profiles(name,phone,email)');
  adminBookings=(r.data||[]).filter(function(b){return b.slots});renderEarnings();
  var mp=await sb.from('profiles').select('id,name,phone,email,avatar_v,created_at').order('created_at',{ascending:false});
@@ -1612,7 +1643,8 @@ async function loadAdmin(){
  list.forEach(function(b){
   var row=el('div','row'),info=el('div','info'),p=b.profiles||{};
   info.appendChild(el('b',null,dayLabel(b.slots.day)+' · '+hm(b.slots.time)+' Uhr'));
-  info.appendChild(el('span',null,T(b.service)+' · '+(rewardDue(b)?'0 €':b.price+' €')+' · '+(p.name||'?')));
+  var pl=el('span',null,T(b.service)+' · ');if(b.paid!=null){var sx=el('s',null,b.price+' €');pl.appendChild(sx);pl.appendChild(document.createTextNode(' '+fmtEur(b.paid)))}else pl.appendChild(document.createTextNode(rewardDue(b)?'0 €':b.price+' €'));pl.appendChild(document.createTextNode(' · '+(p.name||'?')));info.appendChild(pl);
+  if(b.paid!=null)info.appendChild(el('span','badge2 disc',T('💸 Sonderpreis')+(b.discount_note?': '+b.discount_note:'')));
   var ns=noShows(b.user_id);if(ns)info.appendChild(el('span','badge2 warn',T('⚠️ '+ns+'× nicht erschienen')));
   if(rewardDue(b))info.appendChild(el('span','badge2',T('🎁 Kostenlos (Stempelkarte)')));
   var c=el('span');
@@ -1622,6 +1654,7 @@ async function loadAdmin(){
   info.appendChild(c);row.appendChild(info);
   var ba=el('div','acts');
   ba.appendChild(btn('NACHRICHT','',function(){openChatWith(b.user_id,p)}));
+  ba.appendChild(btn('💸 PREIS','ghost',function(){discEditor(b,row)}));
   ba.appendChild(btn('STORNIEREN','ghost',async function(){
    if(!confirm(T('Termin von '+(p.name||'Kunde')+' stornieren? Sag dem Kunden am besten vorher Bescheid.')))return;
    var x=await sb.rpc('cancel_booking',{p_id:b.id});if(x.error)return showErr(errText(x.error));await refresh();
