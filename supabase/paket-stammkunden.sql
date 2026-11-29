@@ -203,3 +203,14 @@ begin
 end $$;
 revoke execute on function public.calendar_feed(text, text) from public;
 grant execute on function public.calendar_feed(text, text) to anon, authenticated;
+
+-- ============ TEIL 4c: Kalender für jedes Gerät (immer als .ics) ============
+do $$ begin create domain "*/*" as bytea; exception when duplicate_object then null; end $$;
+create or replace function public.calendar_ics(token text, apikey text default null) returns "*/*"
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform set_config('response.headers', '[{"Content-Type": "text/calendar; charset=utf-8"}, {"Cache-Control": "no-cache"}]', true);
+  return convert_to(public.calendar_feed(token)::text, 'UTF8');
+end $$;
+revoke execute on function public.calendar_ics(text, text) from public;
+grant execute on function public.calendar_ics(text, text) to anon, authenticated;

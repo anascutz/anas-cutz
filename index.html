@@ -1469,7 +1469,7 @@ $('amSave').onclick=async function(){
 async function calUrl(fresh){
  var r=await sb.rpc('admin_calendar_token',{p_new:!!fresh});
  if(r.error){showErr(/admin_calendar_token|schema cache|does not exist/i.test((r.error.message||'')+r.error.code)?'Das Kalender-Abo fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':errText(r.error),12000);return null}
- return SUPABASE_URL.replace(/^https:/,'webcal:')+'/rest/v1/rpc/calendar_feed?token='+encodeURIComponent(r.data)+'&apikey='+encodeURIComponent(SUPABASE_KEY);
+ return SUPABASE_URL.replace(/^https:/,'webcal:')+'/rest/v1/rpc/calendar_ics?token='+encodeURIComponent(r.data)+'&apikey='+encodeURIComponent(SUPABASE_KEY);
 }
 $('calSub').onclick=async function(){var u=await calUrl(false);if(u)location.href=u};
 $('calCopy').onclick=async function(){var b=this,u=await calUrl(false);if(!u)return;u=u.replace(/^webcal:/,'https:');try{await navigator.clipboard.writeText(u);b.textContent=T('KOPIERT ✓')}catch(e){prompt(T('Link kopieren:'),u)}};
@@ -2258,7 +2258,7 @@ async function syncPush(){try{if(!session||!pushSupported()||Notification.permis
  window.addEventListener('appinstalled',function(){$('install').hidden=true});
  $('instX').onclick=function(){$('install').hidden=true;try{localStorage.setItem('ac_install_x','1')}catch(e){}};
  /* Neue Version automatisch laden: beim Zurückkehren in die App (und alle 30 Min) kurz prüfen */
-var BUILD='1795990471',verChecked=0;
+var BUILD='1795991032',verChecked=0;
 async function checkVersion(){
  if(location.protocol!=='https:'||Date.now()-verChecked<60000)return;verChecked=Date.now();
  try{var v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
