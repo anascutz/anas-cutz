@@ -1812,7 +1812,16 @@ async function syncPush(){try{if(!session||!pushSupported()||Notification.permis
  $('instBtn').onclick=async function(){if(!deferred)return;deferred.prompt();var c=null;try{c=await deferred.userChoice}catch(e){}deferred=null;$('instBtnWrap').hidden=true;if(c&&c.outcome==='accepted')$('install').hidden=true;else show()};
  window.addEventListener('appinstalled',function(){$('install').hidden=true});
  $('instX').onclick=function(){$('install').hidden=true;try{localStorage.setItem('ac_install_x','1')}catch(e){}};
- if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+ /* Neue Version automatisch laden: beim Zurückkehren in die App (und alle 30 Min) kurz prüfen */
+var BUILD='__BUILD__',verChecked=0;
+async function checkVersion(){
+ if(location.protocol!=='https:'||Date.now()-verChecked<60000)return;verChecked=Date.now();
+ try{var v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
+  if(/^\d+$/.test(v)&&v!==BUILD&&!document.querySelector('dialog[open]')&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))location.reload()}catch(e){}
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVersion()});
+setInterval(checkVersion,1800000);
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 })();
 
 /* ---------------- Start ---------------- */

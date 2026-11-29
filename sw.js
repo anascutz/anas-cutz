@@ -1,6 +1,6 @@
 // Anas Cutz – Offline-Speicher. Holt immer zuerst die neueste Version aus dem Netz,
 // ohne Internet wird die zuletzt gespeicherte Version angezeigt.
-const CACHE = 'anascutz-v3';
+const CACHE = 'anascutz-v4';
 const CORE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Supabase & Co. nie speichern
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req).then(m => m || caches.match('./')))

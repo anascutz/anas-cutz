@@ -5,7 +5,8 @@ Vorher einmal:  cd src && npm install
 Dann:           python3 src/build.py            -> index.html (live)
                 python3 src/build.py --test     -> src/test/test.html (mit nachgebautem Supabase aus test/mock.js)
 """
-import base64, json, os, re, sys
+import base64, json, os, re, sys, time
+BUILD = str(int(time.time()))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NM = os.path.join(HERE, 'node_modules')
@@ -21,6 +22,7 @@ for k, v in {
     '__F_B600__': b64(os.path.join(F, 'barlow-condensed/files/barlow-condensed-latin-600-normal.woff2')),
     '__F_B700__': b64(os.path.join(F, 'barlow-condensed/files/barlow-condensed-latin-700-normal.woff2')),
     '__IMGS__': json.dumps(imgs),
+    '__BUILD__': BUILD,
     '__OWNER_IMG__': 'data:image/jpeg;base64,' + b64(os.path.join(HERE, 'assets', 'owner.jpg')),
     '__I18N__': open(os.path.join(HERE, 'i18n.js'), encoding='utf-8').read(),
 }.items():
@@ -37,4 +39,5 @@ else:
     lib = open(os.path.join(NM, '@supabase/supabase-js/dist/umd/supabase.js'), encoding='utf-8').read()
     assert '</script' not in lib.lower()
     open(os.path.join(HERE, '..', 'index.html'), 'w', encoding='utf-8').write(t.replace('__SUPABASE_LIB__', lib))
+    open(os.path.join(HERE, '..', 'version.txt'), 'w').write(BUILD)
     print('index.html')
