@@ -15,7 +15,7 @@ var EN={
 'Lädt …':'Loading …','LÄDT …':'LOADING …','Schließen':'Close','SCHLIESSEN':'CLOSE','Abbrechen':'Cancel','Hinweis schließen':'Close notice',
 'Meine Haarschnitte':'My haircuts','18 Jahre':'18 years old','3 Jahre Erfahrung':'3 years of experience','★ Best Barber in Town':'★ Best Barber in Town',
 'Hi, ich bin Anas – Barber aus Düsseldorf mit 3 Jahren Erfahrung. Bei mir bekommst du die cleansten Fades der Stadt, ehrliche Beratung zu deinem Style und einen Service, bei dem du dich rundum wohlfühlst. 💈':'Hi, I’m Anas – a barber from Düsseldorf with 3 years of experience. With me you get the cleanest fades in town, honest advice on your style and service that makes you feel right at home. 💈',
-'Bewertung':'Rating','Bewertungen':'Reviews','Mitglieder':'Members','Mitglied':'Member','TERMIN BUCHEN':'BOOK NOW','Preise':'Prices',
+'Bewertung':'review','NEU':'NEW','Mitglieder · nur für dich sichtbar':'members · only visible to you','Bewertungen':'Reviews','Mitglieder':'Members','Mitglied':'Member','TERMIN BUCHEN':'BOOK NOW','Preise':'Prices',
 'Hol dir die App':'Get the app','Anas Cutz direkt auf deinem Homescreen':'Anas Cutz right on your home screen','APP INSTALLIEREN':'INSTALL APP',
 // Standort
 '📍 Standort':'📍 Location','📍 STANDORT':'📍 LOCATION','🍎 Apple Karten':'🍎 Apple Maps','🗺️ Google Maps':'🗺️ Google Maps','📋 Adresse kopieren':'📋 Copy address','✅ Kopiert':'✅ Copied',

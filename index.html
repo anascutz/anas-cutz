@@ -230,8 +230,9 @@ select{width:100%;min-height:48px;margin:6px 0 12px;border-radius:12px;border:2p
 button.hs{cursor:pointer}
 .hs+.hs::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:rgba(217,194,255,.25)}
 .hs b{display:block;font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:1px;color:#fff}
-.hs:nth-child(n+3) b{color:var(--gold)}
-.hs span{display:block;color:var(--soft);font-size:15px;font-weight:500;white-space:nowrap}
+.hs:nth-child(3) b{color:var(--gold)}
+.hmem{margin:6px 0 0;color:var(--soft);font-size:17px}.hmem b{color:var(--gold)}
+.hs>span{display:block;color:var(--soft);font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bio{list-style:none;margin:12px 0 0;padding:0;font-size:20px;line-height:1.45}
 .hero .chips{margin:14px 0 4px;justify-content:center}
 .hero .sub{text-align:left}
@@ -283,10 +284,9 @@ details[open] .mmore{transform:rotate(180deg)}
 <div class="hstats">
 <div class="hs"><b>2.871</b><span>Follower</span></div>
 <div class="hs"><b>97.050</b><span>Likes</span></div>
-<button type="button" class="hs" data-scroll="bew"><b id="sRating">–</b><span>★ Bewertung</span></button>
-<button type="button" class="hs" data-scroll="bew"><b id="sCount">0</b><span>Bewertungen</span></button>
-<div class="hs" id="sMembersTile" hidden><b id="sMembers">–</b><span>Mitglieder</span></div>
+<button type="button" class="hs" data-scroll="bew"><b id="sRating">★ –</b><span><span id="sCount">0</span> <span id="sCountL">Bewertungen</span></span></button>
 </div>
+<p class="hmem" id="sMembersTile" hidden>👥 <b id="sMembers">–</b> <span>Mitglieder · nur für dich sichtbar</span></p>
 <ul class="bio">
 <li>✂️ Professioneller Barber &amp; Fade-Spezialist</li>
 <li>📅 Nur mit Termin</li>
@@ -561,7 +561,7 @@ var EN={
 'Lädt …':'Loading …','LÄDT …':'LOADING …','Schließen':'Close','SCHLIESSEN':'CLOSE','Abbrechen':'Cancel','Hinweis schließen':'Close notice',
 'Meine Haarschnitte':'My haircuts','18 Jahre':'18 years old','3 Jahre Erfahrung':'3 years of experience','★ Best Barber in Town':'★ Best Barber in Town',
 'Hi, ich bin Anas – Barber aus Düsseldorf mit 3 Jahren Erfahrung. Bei mir bekommst du die cleansten Fades der Stadt, ehrliche Beratung zu deinem Style und einen Service, bei dem du dich rundum wohlfühlst. 💈':'Hi, I’m Anas – a barber from Düsseldorf with 3 years of experience. With me you get the cleanest fades in town, honest advice on your style and service that makes you feel right at home. 💈',
-'Bewertung':'Rating','Bewertungen':'Reviews','Mitglieder':'Members','Mitglied':'Member','TERMIN BUCHEN':'BOOK NOW','Preise':'Prices',
+'Bewertung':'review','NEU':'NEW','Mitglieder · nur für dich sichtbar':'members · only visible to you','Bewertungen':'Reviews','Mitglieder':'Members','Mitglied':'Member','TERMIN BUCHEN':'BOOK NOW','Preise':'Prices',
 'Hol dir die App':'Get the app','Anas Cutz direkt auf deinem Homescreen':'Anas Cutz right on your home screen','APP INSTALLIEREN':'INSTALL APP',
 // Standort
 '📍 Standort':'📍 Location','📍 STANDORT':'📍 LOCATION','🍎 Apple Karten':'🍎 Apple Maps','🗺️ Google Maps':'🗺️ Google Maps','📋 Adresse kopieren':'📋 Copy address','✅ Kopiert':'✅ Copied',
@@ -1056,7 +1056,7 @@ function renderReviews(){
  var box=$('revlist');box.textContent='';
  var pub=reviews.filter(function(r){return r.approved}),sum=0;
  pub.forEach(function(r){sum+=r.stars});
- $('sRating').textContent=pub.length?(Math.round(sum/pub.length*10)/10).toString().replace('.',','):'–';$('sCount').textContent=pub.length;
+ $('sRating').textContent=pub.length?'★ '+(Math.round(sum/pub.length*10)/10).toFixed(1).replace('.',LANG==='en'?'.':','):T('NEU');$('sCount').textContent=pub.length;$('sCountL').textContent=T(pub.length===1?'Bewertung':'Bewertungen');
  $('avg').textContent=pub.length?(Math.round(sum/pub.length*10)/10).toString().replace('.',',')+' von 5 · '+pub.length+(pub.length>1?' Bewertungen':' Bewertung'):'Noch keine Bewertungen.';
  pub.forEach(function(r){
   var c=el('div','card rev'),h=el('div','rh');h.appendChild(el('b',null,r.name));h.appendChild(el('span','st',stars(r.stars)));c.appendChild(h);
