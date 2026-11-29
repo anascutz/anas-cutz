@@ -36,6 +36,10 @@ var EN={
 'Letzte 8 Wochen':'Last 8 weeks','Letzte 12 Monate':'Last 12 months','Wochen':'Weeks','Monate':'Months','Zeitraum':'Period','Als Tabelle anzeigen':'Show as table','Einnahmen':'Earnings',
 'Nach Service':'By service','Ø pro Termin':'Avg. per appointment','Geplant':'Booked ahead','noch keine Termine':'no appointments yet','Noch keine abgeschlossenen Termine.':'No completed appointments yet.',
 '1 Termin':'1 appointment','aus 1 Termin':'from 1 appointment','1 kommender Termin':'1 upcoming appointment',
+// Betrag anpassen
+'Abgeschlossene Termine':'Completed appointments','Antippen, um den tatsächlichen Betrag einzutragen – z. B. Trinkgeld, Extras oder „nicht erschienen“.':'Tap to enter the actual amount – e.g. tips, extras or “no-show”.',
+'Tatsächlicher Betrag (€)':'Actual amount (€)','Nicht erschienen':'No-show','nicht erschienen':'no-show','ZURÜCKSETZEN':'RESET','MEHR ANZEIGEN':'SHOW MORE',
+'Bitte einen Betrag zwischen 0 und 1000 € eingeben.':'Please enter an amount between 0 and 1000 €.','gebucht ':'booked ',
 // Buchen
 'Termin buchen':'Book an appointment','Wähle deinen Service und einen freien Slot.':'Choose your service and a free slot.',
 '1. Service':'1. Service','2. Slot':'2. Time slot','3. Bestätigen':'3. Confirm','Wähle zuerst einen Service.':'Choose a service first.',
@@ -131,7 +135,7 @@ var EN={
 'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).':'The picture couldn’t be read. Try another photo (JPG or PNG).','Das Bild ist zu groß.':'The picture is too large.'
 };
 var RULES=[
- [/^aus (\d+) Terminen$/,'from $1 appointments'],[/^(\d+) kommende Termine$/,'$1 upcoming appointments'],[/^KW (\d+)$/,'Wk $1'],
+ [/^gebucht (.+)$/,'booked $1'],[/^aus (\d+) Terminen$/,'from $1 appointments'],[/^(\d+) kommende Termine$/,'$1 upcoming appointments'],[/^KW (\d+)$/,'Wk $1'],
  [/^(.+): (.+) · (\d+) Termine?$/,function(m,a,b,n){return a.replace(/^KW /,'Wk ')+': '+b+' · '+n+(n==='1'?' appointment':' appointments')}],
  [/^Termin eingetragen ✅ (.*) · (\d\d:\d\d) Uhr$/,'Appointment booked ✅ $1 · $2'],
  [/^Hallo (.+?)( \(Admin\))? 👋$/,function(m,n,a){return 'Hi '+n+(a||'')+' 👋'}],

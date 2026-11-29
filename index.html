@@ -139,6 +139,11 @@ button.card.mi{border:3px solid var(--line);border-radius:18px;padding:0 18px}
 .eplot .bar,.eplot .val,.eplot .ax{pointer-events:none}
 .eplot .hit:focus{outline:none}.eplot .hit:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .etip{position:absolute;pointer-events:none;background:#0C041A;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font:600 17px/1.2 'Barlow Condensed',sans-serif;color:#fff;white-space:nowrap;transform:translate(-50%,-100%);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.erow{display:flex;gap:10px;align-items:center;width:100%;padding:10px 0;background:none;border:0;border-bottom:1px solid #2A1150;color:var(--txt);font:inherit;text-align:left;cursor:pointer;min-height:58px}
+.erow.open{border-bottom-color:transparent}
+.erow .ei{flex:1;min-width:0}.erow .ei b{display:block}.erow .ei span{display:block;color:var(--soft);font-size:17px;overflow-wrap:anywhere}
+.erow .ea{text-align:right;flex:none}.erow .ea b{display:block;font:400 26px/1 'Bebas Neue',sans-serif;letter-spacing:1px}.erow .ea span{display:block;color:var(--gold);font-size:15px}
+.eedit{padding:4px 0 14px;border-bottom:1px solid #2A1150}
 .etable{margin-top:8px}.etable summary{color:var(--gold);cursor:pointer;font-size:18px;min-height:40px;display:flex;align-items:center}
 .etable table{width:100%;border-collapse:collapse;font-size:18px}.etable td,.etable th{padding:6px 4px;border-bottom:1px solid #2A1150;text-align:left}.etable td:last-child,.etable th:last-child{text-align:right}
 .esvc{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid #2A1150}
@@ -313,6 +318,7 @@ details[open] .mmore{transform:rotate(180deg)}
 </div>
 <div class="card" style="margin-top:14px"><b>Nach Service</b><div id="eSvc"></div></div>
 <div class="etiles two" id="eMore"></div>
+<div class="card" style="margin-top:14px"><b>Abgeschlossene Termine</b><p class="sub small" style="margin:2px 0 6px">Antippen, um den tatsächlichen Betrag einzutragen – z. B. Trinkgeld, Extras oder „nicht erschienen“.</p><div id="eList"></div></div>
 </section>
 <button type="button" class="card mi" style="margin-top:14px" data-menu="notif"><span>🔔</span><span class="mt">Benachrichtigungen</span><span class="chev">›</span></button>
 <h2>Meine Termine</h2>
@@ -483,6 +489,10 @@ var EN={
 'Letzte 8 Wochen':'Last 8 weeks','Letzte 12 Monate':'Last 12 months','Wochen':'Weeks','Monate':'Months','Zeitraum':'Period','Als Tabelle anzeigen':'Show as table','Einnahmen':'Earnings',
 'Nach Service':'By service','Ø pro Termin':'Avg. per appointment','Geplant':'Booked ahead','noch keine Termine':'no appointments yet','Noch keine abgeschlossenen Termine.':'No completed appointments yet.',
 '1 Termin':'1 appointment','aus 1 Termin':'from 1 appointment','1 kommender Termin':'1 upcoming appointment',
+// Betrag anpassen
+'Abgeschlossene Termine':'Completed appointments','Antippen, um den tatsächlichen Betrag einzutragen – z. B. Trinkgeld, Extras oder „nicht erschienen“.':'Tap to enter the actual amount – e.g. tips, extras or “no-show”.',
+'Tatsächlicher Betrag (€)':'Actual amount (€)','Nicht erschienen':'No-show','nicht erschienen':'no-show','ZURÜCKSETZEN':'RESET','MEHR ANZEIGEN':'SHOW MORE',
+'Bitte einen Betrag zwischen 0 und 1000 € eingeben.':'Please enter an amount between 0 and 1000 €.','gebucht ':'booked ',
 // Buchen
 'Termin buchen':'Book an appointment','Wähle deinen Service und einen freien Slot.':'Choose your service and a free slot.',
 '1. Service':'1. Service','2. Slot':'2. Time slot','3. Bestätigen':'3. Confirm','Wähle zuerst einen Service.':'Choose a service first.',
@@ -578,7 +588,7 @@ var EN={
 'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).':'The picture couldn’t be read. Try another photo (JPG or PNG).','Das Bild ist zu groß.':'The picture is too large.'
 };
 var RULES=[
- [/^aus (\d+) Terminen$/,'from $1 appointments'],[/^(\d+) kommende Termine$/,'$1 upcoming appointments'],[/^KW (\d+)$/,'Wk $1'],
+ [/^gebucht (.+)$/,'booked $1'],[/^aus (\d+) Terminen$/,'from $1 appointments'],[/^(\d+) kommende Termine$/,'$1 upcoming appointments'],[/^KW (\d+)$/,'Wk $1'],
  [/^(.+): (.+) · (\d+) Termine?$/,function(m,a,b,n){return a.replace(/^KW /,'Wk ')+': '+b+' · '+n+(n==='1'?' appointment':' appointments')}],
  [/^Termin eingetragen ✅ (.*) · (\d\d:\d\d) Uhr$/,'Appointment booked ✅ $1 · $2'],
  [/^Hallo (.+?)( \(Admin\))? 👋$/,function(m,n,a){return 'Hi '+n+(a||'')+' 👋'}],
@@ -1018,7 +1028,7 @@ function renderMe(){
  list.forEach(function(b){
   var r=el('div','row'),info=el('div','info');
   info.appendChild(el('b',null,dayLabel(b.slots.day)+' · '+hm(b.slots.time)+' Uhr'));
-  info.appendChild(el('span',null,b.service+' · '+b.price+' €'));r.appendChild(info);
+  info.appendChild(el('span',null,T(b.service)+' · '+b.price+' €'));r.appendChild(info);
   r.appendChild(btn('STORNIEREN','ghost',async function(){
    if(!confirm(T('Termin wirklich stornieren?')))return;
    var x=await sb.rpc('cancel_booking',{p_id:b.id});
@@ -1146,7 +1156,8 @@ function sow(d){var x=sod(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/86400000+1)/7)}
 function bStart(b){return when(b.slots.day,b.slots.time)}
 function bDone(b,now){return bStart(b).getTime()+b.minutes*60000<=now}
-function sumIn(list,from,to){var s=0,n=0;list.forEach(function(b){var t=bStart(b);if(t>=from&&t<to){s+=Number(b.price)||0;n++}});return {s:s,n:n}}
+function amt(b){return b.paid!=null?Number(b.paid):(Number(b.price)||0)}
+function sumIn(list,from,to){var s=0,n=0;list.forEach(function(b){var t=bStart(b);if(t>=from&&t<to){s+=amt(b);n++}});return {s:s,n:n}}
 function eTile(label,o,extra){var d=el('div','etile');d.appendChild(el('span','l',label));d.appendChild(el('span','v',eur(o.s)));d.appendChild(el('span','c',extra!=null?extra:(o.n===1?'1 Termin':o.n+' Termine')));return d}
 function eBuckets(){
  var now=new Date(),out=[];
@@ -1199,12 +1210,47 @@ function renderEarnings(){
  bs.slice().reverse().forEach(function(x){var r=el('tr');r.appendChild(el('td',null,x.long));r.appendChild(el('td',null,String(x.n)));r.appendChild(el('td',null,eur(x.s)));tb.appendChild(r)});
  var et=$('eTable');et.textContent='';et.appendChild(tb);
  // Nach Service
- var by={};done.forEach(function(b){var k=b.service;by[k]=by[k]||{s:0,n:0};by[k].s+=Number(b.price)||0;by[k].n++});
+ var by={};done.forEach(function(b){var k=b.service;by[k]=by[k]||{s:0,n:0};by[k].s+=amt(b);by[k].n++});
  var keys=Object.keys(by).sort(function(a,b){return by[b].s-by[a].s}),mx=keys.length?by[keys[0]].s:0,sb2=$('eSvc');sb2.textContent='';
  if(!keys.length)sb2.appendChild(el('p','sub small','Noch keine abgeschlossenen Termine.'));
+ renderEList(done);
  keys.forEach(function(k){var r=el('div','esvc');r.appendChild(el('span','n',k));r.appendChild(el('span','s',eur(by[k].s)));r.appendChild(el('span','m',by[k].n===1?'1 Termin':by[k].n+' Termine'));var tr=el('span','track'),f=el('i');f.style.width=(mx?Math.max(3,by[k].s/mx*100):0)+'%';tr.appendChild(f);r.appendChild(tr);sb2.appendChild(r)});
 }
 [].forEach.call(document.querySelectorAll('[data-eper]'),function(b){b.onclick=function(){ePer=b.getAttribute('data-eper');eSel=null;renderEarnings()}});
+var eOpen=null,eShow=15;
+function renderEList(done){
+ var box=$('eList');box.textContent='';
+ var list=done.slice().sort(function(a,b){return bStart(b)-bStart(a)});
+ if(!list.length){box.appendChild(el('p','sub small','Noch keine abgeschlossenen Termine.'));return}
+ list.slice(0,eShow).forEach(function(b){
+  var row=el('button','erow'+(eOpen===b.id?' open':''));row.type='button';row.setAttribute('aria-expanded',eOpen===b.id?'true':'false');
+  var info=el('span','ei');info.appendChild(el('b',null,(b.profiles&&b.profiles.name)||'Kunde'));
+  info.appendChild(el('span',null,bStart(b).toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'})+' · '+hm(b.slots.time)+' · '+T(b.service)));row.appendChild(info);
+  var am=el('span','ea');am.appendChild(el('b',null,eur(amt(b))));
+  if(b.paid!=null&&Number(b.paid)!==Number(b.price))am.appendChild(el('span',null,Number(b.paid)===0?T('nicht erschienen'):T('gebucht ')+eur(Number(b.price))));
+  row.appendChild(am);row.onclick=function(){eOpen=eOpen===b.id?null:b.id;renderEList(done)};box.appendChild(row);
+  if(eOpen===b.id){
+   var ed=el('div','eedit'),lab=el('label',null,'Tatsächlicher Betrag (€)'),inp=el('input');
+   inp.type='number';inp.inputMode='decimal';inp.min='0';inp.max='1000';inp.step='0.5';inp.value=String(amt(b));inp.id='eAmt';lab.htmlFor='eAmt';
+   ed.appendChild(lab);ed.appendChild(inp);
+   var q=el('div','acts');
+   [['+5 €',5],['+10 €',10]].forEach(function(x){q.appendChild(btn(x[0],'ghost',function(){inp.value=String(Math.round((Number(inp.value)||0)*100)/100+x[1])}))});
+   q.appendChild(btn('Nicht erschienen','ghost',function(){inp.value='0'}));ed.appendChild(q);
+   var a2=el('div','acts');
+   a2.appendChild(btn('SPEICHERN','',function(){saveAmt(b,inp.value.replace(',','.'),done)}));
+   if(b.paid!=null)a2.appendChild(btn('ZURÜCKSETZEN','ghost',function(){saveAmt(b,null,done)}));
+   ed.appendChild(a2);box.appendChild(ed);setTimeout(function(){inp.focus();inp.select()},50);
+  }
+ });
+ if(list.length>eShow){var m=btn('MEHR ANZEIGEN','ghost',function(){eShow+=15;renderEList(done)});var w=el('div','acts');w.appendChild(m);box.appendChild(w)}
+}
+async function saveAmt(b,val,done){
+ var v=null;
+ if(val!==null){v=Math.round(Number(val)*100)/100;if(!isFinite(v)||v<0||v>1000||String(val).trim()==='')return showErr('Bitte einen Betrag zwischen 0 und 1000 € eingeben.')}
+ var r=await sb.rpc('admin_set_paid',{p_id:b.id,p_amount:v});
+ if(r.error)return showErr(/admin_set_paid|schema cache|does not exist/i.test(r.error.message||'')?'Diese Funktion fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':errText(r.error));
+ b.paid=v;eOpen=null;renderEarnings();
+}
 
 /* ---------------- Mitglieder (Admin) ---------------- */
 function renderMembers(){
@@ -1235,7 +1281,8 @@ async function loadAdmin(){
  renderShop();
  var old=new Date(Date.now()-365*86400000),oldISO=old.getFullYear()+'-'+pad(old.getMonth()+1)+'-'+pad(old.getDate());
  sb.from('slots').delete().lt('day',oldISO).then(function(){},function(){}); // Termine älter als 12 Monate löschen (DSGVO)
- var r=await sb.from('bookings').select('id,user_id,service,price,minutes,slots(day,time),profiles(name,phone,email)');
+ var r=await sb.from('bookings').select('id,user_id,service,price,paid,minutes,slots(day,time),profiles(name,phone,email)');
+ if(r.error)r=await sb.from('bookings').select('id,user_id,service,price,minutes,slots(day,time),profiles(name,phone,email)');
  adminBookings=(r.data||[]).filter(function(b){return b.slots});renderEarnings();
  var mp=await sb.from('profiles').select('id,name,phone,email,avatar_v,created_at').order('created_at',{ascending:false});
  bookCount={};(r.data||[]).forEach(function(b){bookCount[b.user_id]=(bookCount[b.user_id]||0)+1});
@@ -1247,7 +1294,7 @@ async function loadAdmin(){
  list.forEach(function(b){
   var row=el('div','row'),info=el('div','info'),p=b.profiles||{};
   info.appendChild(el('b',null,dayLabel(b.slots.day)+' · '+hm(b.slots.time)+' Uhr'));
-  info.appendChild(el('span',null,b.service+' · '+b.price+' € · '+(p.name||'?')));
+  info.appendChild(el('span',null,T(b.service)+' · '+b.price+' € · '+(p.name||'?')));
   var c=el('span');
   if(p.phone){var t=el('a',null,p.phone);t.href='tel:'+p.phone;c.appendChild(t);c.appendChild(document.createTextNode(' · '));
    var w=el('a',null,'WhatsApp');w.href='https://wa.me/'+p.phone.replace(/^\+/,'').replace(/^0/,'49');w.rel='noopener';c.appendChild(w);c.appendChild(document.createTextNode(' · '))}

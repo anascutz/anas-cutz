@@ -46,6 +46,7 @@ function rpc(n,a){
  if(n==='owner_profile'){var p=DB.profiles.find(function(p){return p.id===DB.admins[0]});return Promise.resolve({data:p?[{id:p.id,name:p.name,avatar_v:p.avatar_v||null}]:[],error:null})}
  if(n==='member_count')return Promise.resolve({data:DB.profiles.filter(function(p){return DB.admins.indexOf(p.id)<0}).length,error:null});
  if(n==='save_push_subscription'||n==='delete_push_subscription'||n==='push_test'){window.__pushCalls=(window.__pushCalls||[]).concat([n+':'+(a&&a.p_endpoint||'')]);return Promise.resolve({data:null,error:null})}
+ if(n==='admin_set_paid'){if(!isAdmin())return Promise.resolve(E('forbidden'));var bk=DB.bookings.find(function(x){return x.id===a.p_id});if(!bk)return Promise.resolve(E('not_found'));bk.paid=a.p_amount;save();return Promise.resolve({data:null,error:null})}
  if(n==='admin_book'){if(!isAdmin())return Promise.resolve(E('forbidden'));var sv=DB.services.find(function(x){return x.id===a.p_service});
   var sl=DB.slots.find(function(x){return x.day===a.p_day&&x.time.slice(0,5)===a.p_time});
   if(sl&&sl.booked)return Promise.resolve(E('slot_taken'));
