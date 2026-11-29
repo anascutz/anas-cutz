@@ -12,6 +12,7 @@ Q.prototype.select=function(){return this};Q.prototype.limit=function(){return t
 Q.prototype.eq=function(c,v){this.f.push(function(r){return r[c]===v});return this};
 Q.prototype.gte=function(c,v){this.f.push(function(r){return r[c]>=v});return this};
 Q.prototype.lt=function(c,v){this.f.push(function(r){return r[c]<v});return this};
+Q.prototype.in=function(c,v){this.f.push(function(r){return v.indexOf(r[c])>-1});return this};
 Q.prototype.maybeSingle=function(){this.one=1;return this};
 Q.prototype.insert=function(o){this.op='insert';this.o=o;return this};
 Q.prototype.upsert=function(o){this.op='upsert';this.o=o;return this};
