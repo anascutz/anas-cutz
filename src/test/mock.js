@@ -48,6 +48,7 @@ function rpc(n,a){
  if(n==='owner_profile'){var p=DB.profiles.find(function(p){return p.id===DB.admins[0]});return Promise.resolve({data:p?[{id:p.id,name:p.name,avatar_v:p.avatar_v||null}]:[],error:null})}
  if(n==='member_count')return Promise.resolve({data:DB.profiles.filter(function(p){return DB.admins.indexOf(p.id)<0}).length,error:null});
  if(n==='save_push_subscription'||n==='delete_push_subscription'||n==='push_test'){window.__pushCalls=(window.__pushCalls||[]).concat([n+':'+(a&&a.p_endpoint||'')]);return Promise.resolve({data:null,error:null})}
+ if(n==='admin_set_password'){if(!isAdmin())return Promise.resolve(E('forbidden'));if(DB.admins.indexOf(a.p_user)>-1)return Promise.resolve(E('not_for_admins'));var u2=DB.users.find(function(x){return x.id===a.p_user});if(!u2)return Promise.resolve(E('not_found'));u2.pw=a.p_password;u2.temp_pw=true;save();return Promise.resolve({data:null,error:null})}
  if(n==='admin_set_paid'){if(!isAdmin())return Promise.resolve(E('forbidden'));var bk=DB.bookings.find(function(x){return x.id===a.p_id});if(!bk)return Promise.resolve(E('not_found'));bk.paid=a.p_amount;save();return Promise.resolve({data:null,error:null})}
  if(n==='admin_book'){if(!isAdmin())return Promise.resolve(E('forbidden'));var sv=DB.services.find(function(x){return x.id===a.p_service});
   var sl=DB.slots.find(function(x){return x.day===a.p_day&&x.time.slice(0,5)===a.p_time});
@@ -78,9 +79,9 @@ window.supabase={createClient:function(){return {
    var id='u'+(++DB.seq);DB.users.push({id:id,email:o.email,pw:o.password});DB.profiles.push({id:id,name:o.options.data.name,phone:o.options.data.phone,email:o.email,created_at:new Date().toISOString(),notify_slots:true});
    if(DB.users.length===1)DB.admins.push(id);save();var s={user:{id:id,email:o.email}};setS(s,'SIGNED_IN');return Promise.resolve({data:{user:{id:id,identities:[{}]},session:s},error:null})},
   signInWithPassword:function(o){var x=DB.users.find(function(x){return x.email===o.email&&x.pw===o.password});if(!x)return Promise.resolve(E('Invalid login credentials'));
-   var s={user:{id:x.id,email:x.email}};setS(s,'SIGNED_IN');return Promise.resolve({data:{session:s},error:null})},
+   var s={user:{id:x.id,email:x.email,user_metadata:{temp_pw:!!x.temp_pw}}};setS(s,'SIGNED_IN');return Promise.resolve({data:{session:s},error:null})},
   signOut:function(){setS(null,'SIGNED_OUT');return Promise.resolve({error:null})},
   resetPasswordForEmail:function(){return Promise.resolve({error:null})},
-  updateUser:function(){return Promise.resolve({error:null})}
+  updateUser:function(o){var ss=JSON.parse(localStorage.getItem('mocksess')||'null');var x=ss&&DB.users.find(function(y){return y.id===ss.user.id});if(x&&o&&o.password){x.pw=o.password;x.temp_pw=false;save()}return Promise.resolve({data:{user:ss?Object.assign({},ss.user,{user_metadata:{temp_pw:false}}):null},error:null})}
  }}}};
 })();

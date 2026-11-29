@@ -15,7 +15,12 @@ var EN={
 'Lädt …':'Loading …','LÄDT …':'LOADING …','Schließen':'Close','SCHLIESSEN':'CLOSE','Abbrechen':'Cancel','Hinweis schließen':'Close notice',
 'Meine Haarschnitte':'My haircuts','18 Jahre':'18 years old','3 Jahre Erfahrung':'3 years of experience','★ Best Barber in Town':'★ Best Barber in Town',
 'Hi, ich bin Anas – Barber aus Düsseldorf mit 3 Jahren Erfahrung. Bei mir bekommst du die cleansten Fades der Stadt, ehrliche Beratung zu deinem Style und einen Service, bei dem du dich rundum wohlfühlst. 💈':'Hi, I’m Anas – a barber from Düsseldorf with 3 years of experience. With me you get the cleanest fades in town, honest advice on your style and service that makes you feel right at home. 💈',
-'Bewertung':'review','NEU':'NEW','Vorher / Nachher':'Before / After','Vorher/Nachher':'Before/After','VORHER':'BEFORE','NACHHER':'AFTER','Vorher/Nachher-Vergleich':'Before/after comparison',
+'Bewertung':'review','NEU':'NEW','Passwort vergessen?':'Forgot your password?','Kein Problem!':'No problem!','Schreib mir kurz – ich setze dein Passwort zurück und schicke dir ein neues.':'Send me a quick message – I’ll reset your password and send you a new one.','WHATSAPP':'WHATSAPP',
+'Hi Anas, ich habe mein Passwort für die Anas-Cutz-App vergessen.':'Hi Anas, I forgot my password for the Anas Cutz app.','Meine E-Mail:':'My email:',
+'🔑 NEUES PASSWORT':'🔑 NEW PASSWORD','Neues Passwort für':'New password for','erstellen? Das alte Passwort funktioniert danach nicht mehr.':'? The old password will stop working.',
+'Schick es dem Kunden. Beim nächsten Anmelden wird er gebeten, ein eigenes Passwort zu wählen.':'Send it to the customer. Next time they log in, they’ll be asked to choose their own password.',
+'PER WHATSAPP SENDEN':'SEND VIA WHATSAPP','KOPIEREN':'COPY','KOPIERT ✓':'COPIED ✓',
+'🔑 Du hast dich mit einem vorläufigen Passwort angemeldet. Wähle jetzt bitte dein eigenes.':'🔑 You logged in with a temporary password. Please choose your own now.','Vorher / Nachher':'Before / After','Vorher/Nachher':'Before/After','VORHER':'BEFORE','NACHHER':'AFTER','Vorher/Nachher-Vergleich':'Before/after comparison',
 'Zieh den Regler nach links und rechts 👆':'Drag the slider left and right 👆','Vorheriges Paar':'Previous pair','Nächstes Paar':'Next pair','🔁 Vorher / Nachher':'🔁 Before / After',
 'Lade ein Foto von vorher und eins von nachher hoch (am besten gleicher Winkel). Kunden sehen sie auf der Startseite mit einem Schieberegler.':'Upload one photo from before and one from after (ideally the same angle). Customers see them on the start page with a slider.',
 '1. VORHER-FOTO':'1. BEFORE PHOTO','2. NACHHER-FOTO':'2. AFTER PHOTO','VORHER ✓':'BEFORE ✓','NACHHER ✓':'AFTER ✓','PAAR SPEICHERN':'SAVE PAIR','🗑 Löschen':'🗑 Delete',
@@ -167,7 +172,7 @@ var EN={
 'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).':'The picture couldn’t be read. Try another photo (JPG or PNG).','Das Bild ist zu groß.':'The picture is too large.'
 };
 var RULES=[
- [/^gebucht (.+)$/,'booked $1'],[/^(\d+) frei$/,'$1 free'],[/^Stornieren nur bis (\d+) Std\. vorher – schreib mir im Chat$/,'Cancellation only up to $1 h before – message me in the chat'],[/^⚠️ (\d+)× nicht erschienen$/,'⚠️ $1× no-show'],
+ [/^gebucht (.+)$/,'booked $1'],[/^Neues Passwort für (.+)$/,'New password for $1'],[/^(\d+) frei$/,'$1 free'],[/^Stornieren nur bis (\d+) Std\. vorher – schreib mir im Chat$/,'Cancellation only up to $1 h before – message me in the chat'],[/^⚠️ (\d+)× nicht erschienen$/,'⚠️ $1× no-show'],
  [/^Noch (\d+) Termine bis:$/,function(m,n){return n+(n==='1'?' more appointment until:':' more appointments until:')}],[/^(\d+) neue Slots erstellt ✅$/,'$1 new slots created ✅'],[/^aus (\d+) Terminen$/,'from $1 appointments'],[/^(\d+) kommende Termine$/,'$1 upcoming appointments'],[/^KW (\d+)$/,'Wk $1'],
  [/^(.+): (.+) · (\d+) Termine?$/,function(m,a,b,n){return a.replace(/^KW /,'Wk ')+': '+b+' · '+n+(n==='1'?' appointment':' appointments')}],
  [/^Termin eingetragen ✅ (.*) · (\d\d:\d\d) Uhr$/,'Appointment booked ✅ $1 · $2'],

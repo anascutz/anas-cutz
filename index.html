@@ -581,7 +581,8 @@ details[open] .mmore{transform:rotate(180deg)}
 <label class="chk" id="regChk"><input type="checkbox" id="uok"><span>Ich habe die <a href="#" id="dsLink">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Daten für die Terminbuchung gespeichert werden.</span></label>
 <p class="ferr" id="ferr" hidden role="alert"></p>
 <button class="btn" type="submit" id="asub">ANMELDEN</button>
-<a class="lnk" id="forgot" href="https://ig.me/m/anas.cutzz" rel="noopener" style="display:block;text-align:center">Passwort vergessen? Schreib mir auf Instagram</a>
+<a class="lnk" id="forgot" href="https://ig.me/m/anas.cutzz" target="_blank" rel="noopener" style="display:block;text-align:center">Passwort vergessen?</a>
+<div id="forgotBox" class="card forgot" hidden><b>Kein Problem!</b><p class="sub small" style="margin:4px 0 10px">Schreib mir kurz – ich setze dein Passwort zurück und schicke dir ein neues.</p><div class="acts"><a class="btn sm" id="fWa" target="_blank" rel="noopener">WHATSAPP</a><a class="btn sm ghost" href="https://ig.me/m/anas.cutzz" target="_blank" rel="noopener">INSTAGRAM</a></div></div>
 <button class="lnk" type="button" id="acancel" style="width:100%">Abbrechen</button>
 </form>
 </dialog>
@@ -641,7 +642,12 @@ var EN={
 'Lädt …':'Loading …','LÄDT …':'LOADING …','Schließen':'Close','SCHLIESSEN':'CLOSE','Abbrechen':'Cancel','Hinweis schließen':'Close notice',
 'Meine Haarschnitte':'My haircuts','18 Jahre':'18 years old','3 Jahre Erfahrung':'3 years of experience','★ Best Barber in Town':'★ Best Barber in Town',
 'Hi, ich bin Anas – Barber aus Düsseldorf mit 3 Jahren Erfahrung. Bei mir bekommst du die cleansten Fades der Stadt, ehrliche Beratung zu deinem Style und einen Service, bei dem du dich rundum wohlfühlst. 💈':'Hi, I’m Anas – a barber from Düsseldorf with 3 years of experience. With me you get the cleanest fades in town, honest advice on your style and service that makes you feel right at home. 💈',
-'Bewertung':'review','NEU':'NEW','Vorher / Nachher':'Before / After','Vorher/Nachher':'Before/After','VORHER':'BEFORE','NACHHER':'AFTER','Vorher/Nachher-Vergleich':'Before/after comparison',
+'Bewertung':'review','NEU':'NEW','Passwort vergessen?':'Forgot your password?','Kein Problem!':'No problem!','Schreib mir kurz – ich setze dein Passwort zurück und schicke dir ein neues.':'Send me a quick message – I’ll reset your password and send you a new one.','WHATSAPP':'WHATSAPP',
+'Hi Anas, ich habe mein Passwort für die Anas-Cutz-App vergessen.':'Hi Anas, I forgot my password for the Anas Cutz app.','Meine E-Mail:':'My email:',
+'🔑 NEUES PASSWORT':'🔑 NEW PASSWORD','Neues Passwort für':'New password for','erstellen? Das alte Passwort funktioniert danach nicht mehr.':'? The old password will stop working.',
+'Schick es dem Kunden. Beim nächsten Anmelden wird er gebeten, ein eigenes Passwort zu wählen.':'Send it to the customer. Next time they log in, they’ll be asked to choose their own password.',
+'PER WHATSAPP SENDEN':'SEND VIA WHATSAPP','KOPIEREN':'COPY','KOPIERT ✓':'COPIED ✓',
+'🔑 Du hast dich mit einem vorläufigen Passwort angemeldet. Wähle jetzt bitte dein eigenes.':'🔑 You logged in with a temporary password. Please choose your own now.','Vorher / Nachher':'Before / After','Vorher/Nachher':'Before/After','VORHER':'BEFORE','NACHHER':'AFTER','Vorher/Nachher-Vergleich':'Before/after comparison',
 'Zieh den Regler nach links und rechts 👆':'Drag the slider left and right 👆','Vorheriges Paar':'Previous pair','Nächstes Paar':'Next pair','🔁 Vorher / Nachher':'🔁 Before / After',
 'Lade ein Foto von vorher und eins von nachher hoch (am besten gleicher Winkel). Kunden sehen sie auf der Startseite mit einem Schieberegler.':'Upload one photo from before and one from after (ideally the same angle). Customers see them on the start page with a slider.',
 '1. VORHER-FOTO':'1. BEFORE PHOTO','2. NACHHER-FOTO':'2. AFTER PHOTO','VORHER ✓':'BEFORE ✓','NACHHER ✓':'AFTER ✓','PAAR SPEICHERN':'SAVE PAIR','🗑 Löschen':'🗑 Delete',
@@ -793,7 +799,7 @@ var EN={
 'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).':'The picture couldn’t be read. Try another photo (JPG or PNG).','Das Bild ist zu groß.':'The picture is too large.'
 };
 var RULES=[
- [/^gebucht (.+)$/,'booked $1'],[/^(\d+) frei$/,'$1 free'],[/^Stornieren nur bis (\d+) Std\. vorher – schreib mir im Chat$/,'Cancellation only up to $1 h before – message me in the chat'],[/^⚠️ (\d+)× nicht erschienen$/,'⚠️ $1× no-show'],
+ [/^gebucht (.+)$/,'booked $1'],[/^Neues Passwort für (.+)$/,'New password for $1'],[/^(\d+) frei$/,'$1 free'],[/^Stornieren nur bis (\d+) Std\. vorher – schreib mir im Chat$/,'Cancellation only up to $1 h before – message me in the chat'],[/^⚠️ (\d+)× nicht erschienen$/,'⚠️ $1× no-show'],
  [/^Noch (\d+) Termine bis:$/,function(m,n){return n+(n==='1'?' more appointment until:':' more appointments until:')}],[/^(\d+) neue Slots erstellt ✅$/,'$1 new slots created ✅'],[/^aus (\d+) Terminen$/,'from $1 appointments'],[/^(\d+) kommende Termine$/,'$1 upcoming appointments'],[/^KW (\d+)$/,'Wk $1'],
  [/^(.+): (.+) · (\d+) Termine?$/,function(m,a,b,n){return a.replace(/^KW /,'Wk ')+': '+b+' · '+n+(n==='1'?' appointment':' appointments')}],
  [/^Termin eingetragen ✅ (.*) · (\d\d:\d\d) Uhr$/,'Appointment booked ✅ $1 · $2'],
@@ -1041,9 +1047,11 @@ function renderFb(id,prefix,ph,label){
  }));
  c.appendChild(ok);box.appendChild(c);
 }
+function isTempPw(){return !!(session&&session.user&&session.user.user_metadata&&session.user.user_metadata.temp_pw)}
 function renderSec(){
  var box=$('secBox');box.textContent='';
  if(!(session&&profile))return needLogin(box,'Melde dich an, um dein Passwort und dein Konto zu verwalten.');
+ if(isTempPw())box.appendChild(el('div','msg',T('🔑 Du hast dich mit einem vorläufigen Passwort angemeldet. Wähle jetzt bitte dein eigenes.')));
  var c=el('div','card');c.appendChild(el('b',null,'Passwort ändern'));
  var l1=el('label',null,'Neues Passwort (mind. 8 Zeichen)'),p1=el('input');p1.type='password';p1.autocomplete='new-password';p1.maxLength=72;p1.id='np1';l1.htmlFor='np1';
  var l2=el('label',null,'Neues Passwort wiederholen'),p2=el('input');p2.type='password';p2.autocomplete='new-password';p2.maxLength=72;p2.id='np2';l2.htmlFor='np2';
@@ -1052,8 +1060,9 @@ function renderSec(){
  c.appendChild(btn('PASSWORT SPEICHERN','',async function(){
   if(p1.value.length<8)return showErr('Das Passwort braucht mindestens 8 Zeichen.');
   if(p1.value!==p2.value)return showErr('Die beiden Passwörter sind nicht gleich.');
-  var r=await sb.auth.updateUser({password:p1.value});if(r.error)return showErr(errText(r.error));
-  p1.value=p2.value='';ok.textContent='Passwort geändert ✅';ok.hidden=false;
+  var r=await sb.auth.updateUser({password:p1.value,data:{temp_pw:false}});if(r.error)return showErr(errText(r.error));
+  if(r.data&&r.data.user&&session)session.user=r.data.user;
+  p1.value=p2.value='';ok.textContent='Passwort geändert ✅';ok.hidden=false;var w=box.querySelector('.msg');if(w)w.remove();
  }));c.appendChild(ok);box.appendChild(c);
  var c2=el('div','card');c2.style.marginTop='14px';c2.appendChild(el('b',null,'Angemeldete Geräte'));
  c2.appendChild(el('p','sub small','Meldet dich auf allen Handys und Computern ab, z. B. wenn du ein Gerät verloren hast.'));
@@ -1226,7 +1235,7 @@ async function delReview(id){
 /* ---------------- Anmelden / Registrieren ---------------- */
 function setMode(m){
  mode=m;$('tReg').className=m==='reg'?'on':'';$('tLog').className=m==='log'?'on':'';
- $('regOnly').hidden=m!=='reg';$('regChk').hidden=m!=='reg';$('forgot').hidden=m!=='log';
+ $('regOnly').hidden=m!=='reg';$('regChk').hidden=m!=='reg';$('forgot').hidden=m!=='log';$('forgotBox').hidden=true;
  $('tabs').hidden=false;$('pwWrap').hidden=false;$('dlgt').textContent=m==='reg'?'REGISTRIEREN':'ANMELDEN';
  $('asub').textContent=m==='reg'?'REGISTRIEREN':'ANMELDEN';
  $('upw').autocomplete=m==='reg'?'new-password':'current-password';
@@ -1236,8 +1245,12 @@ function setMode(m){
 function openLogin(next){pending=next;setMode('reg');openD($('dlg'));setTimeout(function(){$('un').focus()},50)}
 function ferr(t){var e=$('ferr');e.textContent=t;e.hidden=false}
 function requireLogin(fn){if(session&&profile)fn();else openLogin(fn)}
+function waNum(ph){var d=String(ph||'').replace(/[^\d+]/g,'');if(d.indexOf('+')===0)return d.slice(1);if(d.indexOf('00')===0)return d.slice(2);if(d.indexOf('0')===0)return '49'+d.slice(1);return d}
 $('forgot').addEventListener('click',async function(e){
- if(!PASSWORD_RESET_EMAIL)return;e.preventDefault();
+ if(!PASSWORD_RESET_EMAIL){e.preventDefault();
+  var em=$('ue').value.trim(),txt=T('Hi Anas, ich habe mein Passwort für die Anas-Cutz-App vergessen.')+(em?' '+T('Meine E-Mail:')+' '+em:'');
+  $('fWa').href='https://wa.me/'+waNum(IMPRESSUM.telefon)+'?text='+encodeURIComponent(txt);$('forgotBox').hidden=false;return}
+ e.preventDefault();
  var em=$('ue').value.trim();if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em))return ferr('Gib oben deine E-Mail ein, dann schicken wir dir einen Link.');
  var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/'});if(r.error)return ferr(errText(r.error));
  ferr('Falls ein Konto existiert, bekommst du gleich eine E-Mail mit einem Link.');
@@ -1272,6 +1285,7 @@ $('af').onsubmit=async function(ev){
  session=r.data.session;$('upw').value='';
  await refresh();closeD($('dlg'));
  var f=pending;pending=null;if(f&&profile)f();
+ if(isTempPw()&&profile)setTimeout(function(){openMenu('security')},300);
 };
 $('pwf').onsubmit=async function(ev){
  ev.preventDefault();var pw=$('npw').value;
@@ -1768,12 +1782,27 @@ function renderMembers(){
    var ns2=noShows(m.id);if(ns2){d.appendChild(el('span','badge2 warn',T('⚠️ '+ns2+'× nicht erschienen')));d.appendChild(el('br'))}
    var t=el('a',null,m.phone);t.href='tel:'+m.phone;d.appendChild(t);d.appendChild(el('br'));
    var e=el('a',null,m.email);e.href='mailto:'+m.email;d.appendChild(e);
-   var a=el('div','acts');a.appendChild(btn('TERMIN EINTRAGEN','',function(){abFor(m.id)}));a.appendChild(btn('NACHRICHT','ghost',function(){openChatWith(m.id,m)}));d.appendChild(a);
+   var a=el('div','acts');a.appendChild(btn('TERMIN EINTRAGEN','',function(){abFor(m.id)}));a.appendChild(btn('NACHRICHT','ghost',function(){openChatWith(m.id,m)}));a.appendChild(btn('🔑 NEUES PASSWORT','ghost',function(){resetPw(m,d)}));d.appendChild(a);
    box.appendChild(d);
   }
  });
 }
 $('mSearch').addEventListener('input',renderMembers);
+function tempPw(){var a='abcdefghkmnpqrstuvwxyz',r=new Uint32Array(6);crypto.getRandomValues(r);var w='';for(var i=0;i<4;i++)w+=a[r[i]%a.length];return 'Cutz-'+(1000+r[4]%9000)+'-'+w}
+async function resetPw(m,box){
+ if(!confirm(T('Neues Passwort für ')+m.name+T(' erstellen? Das alte Passwort funktioniert danach nicht mehr.')))return;
+ var pw=tempPw(),r=await sb.rpc('admin_set_password',{p_user:m.id,p_password:pw});
+ if(r.error){var msg=String(r.error.message||'');return showErr(/admin_set_password|schema cache|does not exist|404/i.test(msg+r.error.code)?'Die Passwort-Funktion fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':/not_for_admins/.test(msg)?'Dein eigenes Admin-Passwort kannst du hier nicht zurücksetzen.':errText(r.error),12000)}
+ var old=box.querySelector('.pwres');if(old)old.remove();
+ var c=el('div','card pwres');c.appendChild(el('b',null,T('Neues Passwort für ')+m.name));
+ var code=el('div','pwcode',pw);c.appendChild(code);
+ c.appendChild(el('p','sub small',T('Schick es dem Kunden. Beim nächsten Anmelden wird er gebeten, ein eigenes Passwort zu wählen.')));
+ var txt=T('Hi ')+m.name+T(', hier ist dein neues Passwort für die Anas-Cutz-App:')+' '+pw+' – '+T('melde dich damit auf anascutz.de an und wähle danach ein eigenes Passwort.');
+ var ac=el('div','acts');
+ if(m.phone){var wa=el('a','btn sm',T('PER WHATSAPP SENDEN'));wa.href='https://wa.me/'+waNum(m.phone)+'?text='+encodeURIComponent(txt);wa.target='_blank';wa.rel='noopener';ac.appendChild(wa)}
+ ac.appendChild(btn('KOPIEREN','ghost',async function(){try{await navigator.clipboard.writeText(pw);this.textContent=T('KOPIERT ✓')}catch(e){var rg=document.createRange();rg.selectNodeContents(code);var sel=getSelection();sel.removeAllRanges();sel.addRange(rg)}}));
+ c.appendChild(ac);box.appendChild(c);
+}
 
 /* ---------------- Admin ---------------- */
 async function loadAdmin(){
@@ -2054,7 +2083,7 @@ async function syncPush(){try{if(!session||!pushSupported()||Notification.permis
  window.addEventListener('appinstalled',function(){$('install').hidden=true});
  $('instX').onclick=function(){$('install').hidden=true;try{localStorage.setItem('ac_install_x','1')}catch(e){}};
  /* Neue Version automatisch laden: beim Zurückkehren in die App (und alle 30 Min) kurz prüfen */
-var BUILD='1795972437',verChecked=0;
+var BUILD='1795974396',verChecked=0;
 async function checkVersion(){
  if(location.protocol!=='https:'||Date.now()-verChecked<60000)return;verChecked=Date.now();
  try{var v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
