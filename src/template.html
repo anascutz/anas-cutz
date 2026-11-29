@@ -117,6 +117,35 @@ button.card.mi{border:3px solid var(--line);border-radius:18px;padding:0 18px}
 .mi .mt{flex:1}
 .mi .chev{color:var(--soft);font-size:26px;line-height:1}
 .mi:active{background:#1E0B3D}
+.etiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.etiles.two{margin-top:14px}
+.etile{background:var(--card);border:2px solid #2A1150;border-radius:16px;padding:12px 14px}
+.etile .v{display:block;font:400 34px/1.05 'Bebas Neue',sans-serif;color:#fff;letter-spacing:1px}
+.etile .l{display:block;color:var(--soft);font-size:18px}
+.etile .c{display:block;color:#9C86C8;font-size:16px}
+.ehead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{min-height:40px;padding:0 14px;background:none;border:0;color:var(--soft);font:700 18px 'Barlow Condensed',sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--line);color:#fff}
+.eplot{position:relative}
+.eplot svg{display:block;width:100%;height:auto;overflow:visible}
+.eplot .gl{stroke:#2A1150;stroke-width:1}
+.eplot .ax{fill:#9C86C8;font:500 13px 'Barlow Condensed',sans-serif}
+.eplot .bar{fill:var(--glow)}
+.eplot .bar.cur{fill:#C084FC}
+.eplot .hit{fill:transparent;cursor:pointer}
+.eplot .hit:hover+.bar,.eplot .col.on .bar{fill:#D8B4FE}
+.eplot .val{fill:#fff;font:700 13px 'Barlow Condensed',sans-serif}
+.eplot .bar,.eplot .val,.eplot .ax{pointer-events:none}
+.eplot .hit:focus{outline:none}.eplot .hit:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.etip{position:absolute;pointer-events:none;background:#0C041A;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font:600 17px/1.2 'Barlow Condensed',sans-serif;color:#fff;white-space:nowrap;transform:translate(-50%,-100%);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.etable{margin-top:8px}.etable summary{color:var(--gold);cursor:pointer;font-size:18px;min-height:40px;display:flex;align-items:center}
+.etable table{width:100%;border-collapse:collapse;font-size:18px}.etable td,.etable th{padding:6px 4px;border-bottom:1px solid #2A1150;text-align:left}.etable td:last-child,.etable th:last-child{text-align:right}
+.esvc{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid #2A1150}
+.esvc:last-child{border-bottom:0}
+.esvc .n{font-weight:700}.esvc .s{text-align:right;font-weight:700}
+.esvc .m{grid-column:1/3;color:var(--soft);font-size:17px}
+.esvc .track{grid-column:1/3;height:8px;border-radius:4px;background:#2A1150;overflow:hidden}.esvc .track i{display:block;height:100%;background:var(--glow);border-radius:4px}
 select{width:100%;min-height:48px;margin:6px 0 12px;border-radius:12px;border:2px solid var(--line);background:#0C041A;color:var(--txt);font:600 22px 'Barlow Condensed',sans-serif;padding:8px 14px}
 .abrow{display:flex;gap:10px}.abrow>div{flex:1;min-width:0}
 .swrow{border:3px solid var(--line);border-radius:18px;padding:12px 18px;min-height:72px}
@@ -273,6 +302,18 @@ details[open] .mmore{transform:rotate(180deg)}
 <div class="card"><div class="mehead"><span id="meAv"></span><div id="meinfo" class="sub"></div></div>
 <div class="acts"><label class="btn sm" for="avFile" id="avLabel">PROFILBILD HINZUFÜGEN</label><button class="btn sm ghost" type="button" id="avDel" hidden>ENTFERNEN</button></div>
 <input type="file" id="avFile" accept="image/*" hidden></div>
+<section id="earn" hidden aria-labelledby="earnT">
+<h2 id="earnT">💰 Einnahmen</h2>
+<p class="sub small" style="margin:-6px 0 12px">Nur für dich sichtbar · abgeschlossene Termine</p>
+<div class="etiles" id="eTiles"></div>
+<div class="card echart">
+<div class="ehead"><b id="eChartT">Letzte 8 Wochen</b><div class="seg" role="group" aria-label="Zeitraum"><button type="button" data-eper="w" aria-pressed="true">Wochen</button><button type="button" data-eper="m" aria-pressed="false">Monate</button></div></div>
+<div class="eplot" id="ePlot"></div>
+<details class="etable"><summary>Als Tabelle anzeigen</summary><div id="eTable"></div></details>
+</div>
+<div class="card" style="margin-top:14px"><b>Nach Service</b><div id="eSvc"></div></div>
+<div class="etiles two" id="eMore"></div>
+</section>
 <button type="button" class="card mi" style="margin-top:14px" data-menu="notif"><span>🔔</span><span class="mt">Benachrichtigungen</span><span class="chev">›</span></button>
 <h2>Meine Termine</h2>
 <div class="card" id="mybook"></div>
@@ -760,6 +801,7 @@ $('pwf').onsubmit=async function(ev){
 
 /* ---------------- Mein Konto ---------------- */
 function renderMe(){
+ $('earn').hidden=!isAdmin;if(isAdmin)renderEarnings();
  setAv('meAv',avatar(profile.name,profile.id,profile.avatar_v,'md'));
  $('avLabel').textContent=profile.avatar_v?'BILD ÄNDERN':'PROFILBILD HINZUFÜGEN';$('avDel').hidden=!profile.avatar_v;
  renderPush();
@@ -892,6 +934,74 @@ $('slotPush').onclick=async function(){
  profile.notify_slots=v;
 };
 
+/* ---------------- Einnahmen (nur Admin) ---------------- */
+var adminBookings=[],ePer='w',eSel=null;
+function eur(n){try{return new Intl.NumberFormat(LOC,{style:'currency',currency:'EUR',maximumFractionDigits:n%1?2:0}).format(n)}catch(e){return n+' €'}}
+function sod(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function sow(d){var x=sod(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/86400000+1)/7)}
+function bStart(b){return when(b.slots.day,b.slots.time)}
+function bDone(b,now){return bStart(b).getTime()+b.minutes*60000<=now}
+function sumIn(list,from,to){var s=0,n=0;list.forEach(function(b){var t=bStart(b);if(t>=from&&t<to){s+=Number(b.price)||0;n++}});return {s:s,n:n}}
+function eTile(label,o,extra){var d=el('div','etile');d.appendChild(el('span','l',label));d.appendChild(el('span','v',eur(o.s)));d.appendChild(el('span','c',extra!=null?extra:(o.n===1?'1 Termin':o.n+' Termine')));return d}
+function eBuckets(){
+ var now=new Date(),out=[];
+ if(ePer==='w'){var w=sow(now);for(var i=7;i>=0;i--){var a=new Date(w);a.setDate(a.getDate()-7*i);var z=new Date(a);z.setDate(z.getDate()+7);out.push({from:a,to:z,label:'KW '+isoWeek(a),long:T('KW '+isoWeek(a))+' · '+a.toLocaleDateString(LOC,{day:'numeric',month:'short'}),cur:i===0})}}
+ else{for(var j=11;j>=0;j--){var m=new Date(now.getFullYear(),now.getMonth()-j,1),e=new Date(now.getFullYear(),now.getMonth()-j+1,1);out.push({from:m,to:e,label:m.toLocaleDateString(LOC,{month:'short'}).replace('.',''),long:m.toLocaleDateString(LOC,{month:'long',year:'numeric'}),cur:j===0})}}
+ return out;
+}
+function renderEarnings(){
+ if(!isAdmin||$('earn').hidden&&curPage!=='konto')return;
+ var now=Date.now(),done=adminBookings.filter(function(b){return bDone(b,now)}),up=adminBookings.filter(function(b){return !bDone(b,now)});
+ var d=new Date(),t0=sod(d),t1=new Date(t0);t1.setDate(t1.getDate()+1);
+ var w0=sow(d),w1=new Date(w0);w1.setDate(w1.getDate()+7);
+ var m0=new Date(d.getFullYear(),d.getMonth(),1),m1=new Date(d.getFullYear(),d.getMonth()+1,1),y0=new Date(d.getFullYear(),0,1),y1=new Date(d.getFullYear()+1,0,1);
+ var tl=$('eTiles');tl.textContent='';
+ tl.appendChild(eTile('Heute',sumIn(done,t0,t1)));tl.appendChild(eTile('Diese Woche',sumIn(done,w0,w1)));
+ tl.appendChild(eTile('Dieser Monat',sumIn(done,m0,m1)));tl.appendChild(eTile('Dieses Jahr',sumIn(done,y0,y1)));
+ var all=sumIn(done,new Date(0),new Date(8.64e15)),upS=sumIn(up,new Date(0),new Date(8.64e15)),mo=$('eMore');mo.textContent='';
+ mo.appendChild(eTile('Ø pro Termin',{s:all.n?Math.round(all.s/all.n*100)/100:0,n:all.n},all.n?(all.n===1?'aus 1 Termin':'aus '+all.n+' Terminen'):'noch keine Termine'));
+ mo.appendChild(eTile('Geplant',upS,upS.n===1?'1 kommender Termin':upS.n+' kommende Termine'));
+ // Diagramm
+ var bs=eBuckets();bs.forEach(function(x){var o=sumIn(done,x.from,x.to);x.s=o.s;x.n=o.n});
+ $('eChartT').textContent=ePer==='w'?'Letzte 8 Wochen':'Letzte 12 Monate';
+ [].forEach.call(document.querySelectorAll('[data-eper]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-eper')===ePer?'true':'false')});
+ var W=340,H=190,L=38,R=6,TP=18,B=26,pw=W-L-R,ph=H-TP-B,max=Math.max.apply(null,bs.map(function(x){return x.s}).concat([0]));
+ var step=max<=50?10:max<=100?25:max<=250?50:max<=500?100:max<=1000?250:max<=2500?500:1000,top=Math.max(step,Math.ceil(max/step)*step);
+ var ticks;
+ ticks=[0,top/2,top];
+ var bw=pw/bs.length,gap=Math.max(2,bw*0.28),NS='http://www.w3.org/2000/svg';
+ function sv(tag,at){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);return e}
+ var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':$('eChartT').textContent+': '+bs.map(function(x){return x.long+' '+eur(x.s)}).join(', ')});
+ ticks.forEach(function(v){var y=TP+ph-(v/top)*ph;svg.appendChild(sv('line',{x1:L,x2:W-R,y1:y,y2:y,class:'gl'}));var tx=sv('text',{x:L-6,y:y+4,'text-anchor':'end',class:'ax'});tx.textContent=eur(v);svg.appendChild(tx)});
+ var tip=$('ePlot').querySelector('.etip');
+ bs.forEach(function(x,i){
+  var g=sv('g',{class:'col'+(eSel===i?' on':'')}),bx=L+i*bw+gap/2,w=bw-gap,h=x.s?Math.max(3,(x.s/top)*ph):0,y=TP+ph-h,r=Math.min(4,w/2,h);
+  var hit=sv('rect',{x:L+i*bw,y:TP,width:bw,height:ph+B,class:'hit',tabindex:'0',role:'button','aria-label':x.long+': '+eur(x.s)});
+  g.appendChild(hit);
+  if(h>0)g.appendChild(sv('path',{class:'bar'+(x.cur?' cur':''),d:'M'+bx+','+(TP+ph)+' V'+(y+r)+' Q'+bx+','+y+' '+(bx+r)+','+y+' H'+(bx+w-r)+' Q'+(bx+w)+','+y+' '+(bx+w)+','+(y+r)+' V'+(TP+ph)+' Z'}));
+  if(x.cur&&x.s){var vl=sv('text',{x:bx+w/2,y:y-5,'text-anchor':'middle',class:'val'});vl.textContent=eur(x.s);g.appendChild(vl)}
+  if(ePer==='w'||i%2===(bs.length-1)%2){var lb=sv('text',{x:L+i*bw+bw/2,y:H-8,'text-anchor':'middle',class:'ax'});lb.textContent=ePer==='w'?String(isoWeek(x.from)):x.label;g.appendChild(lb)}
+  function show(){eSel=i;[].forEach.call(svg.querySelectorAll('.col'),function(c,j){c.classList.toggle('on',j===i)});
+   var t=$('ePlot').querySelector('.etip')||el('div','etip');t.textContent=x.long+': '+eur(x.s)+' · '+(x.n===1?T('1 Termin'):T(x.n+' Termine'));$('ePlot').appendChild(t);
+   var rect=svg.getBoundingClientRect(),sc=rect.width/W,cx=(L+i*bw+bw/2)*sc;t.style.left=Math.min(Math.max(cx,70),rect.width-70)+'px';t.style.top=(Math.max(y,TP)*sc-6)+'px'}
+  hit.addEventListener('mouseenter',show);hit.addEventListener('click',show);hit.addEventListener('focus',show);
+  svg.appendChild(g);
+ });
+ svg.addEventListener('mouseleave',function(){var t=$('ePlot').querySelector('.etip');if(t)t.remove();eSel=null;[].forEach.call(svg.querySelectorAll('.col'),function(c){c.classList.remove('on')})});
+ var pl=$('ePlot');pl.textContent='';pl.appendChild(svg);
+ // Tabelle
+ var tb=el('table'),hr=el('tr');['Zeitraum','Termine','Einnahmen'].forEach(function(h){hr.appendChild(el('th',null,h))});tb.appendChild(hr);
+ bs.slice().reverse().forEach(function(x){var r=el('tr');r.appendChild(el('td',null,x.long));r.appendChild(el('td',null,String(x.n)));r.appendChild(el('td',null,eur(x.s)));tb.appendChild(r)});
+ var et=$('eTable');et.textContent='';et.appendChild(tb);
+ // Nach Service
+ var by={};done.forEach(function(b){var k=b.service;by[k]=by[k]||{s:0,n:0};by[k].s+=Number(b.price)||0;by[k].n++});
+ var keys=Object.keys(by).sort(function(a,b){return by[b].s-by[a].s}),mx=keys.length?by[keys[0]].s:0,sb2=$('eSvc');sb2.textContent='';
+ if(!keys.length)sb2.appendChild(el('p','sub small','Noch keine abgeschlossenen Termine.'));
+ keys.forEach(function(k){var r=el('div','esvc');r.appendChild(el('span','n',k));r.appendChild(el('span','s',eur(by[k].s)));r.appendChild(el('span','m',by[k].n===1?'1 Termin':by[k].n+' Termine'));var tr=el('span','track'),f=el('i');f.style.width=(mx?Math.max(3,by[k].s/mx*100):0)+'%';tr.appendChild(f);r.appendChild(tr);sb2.appendChild(r)});
+}
+[].forEach.call(document.querySelectorAll('[data-eper]'),function(b){b.onclick=function(){ePer=b.getAttribute('data-eper');eSel=null;renderEarnings()}});
+
 /* ---------------- Mitglieder (Admin) ---------------- */
 function renderMembers(){
  $('mCount').textContent=members.length;$('sMembers').textContent=members.length;$('sMembersTile').hidden=false;$('mLabel').textContent=members.length===1?'Mitglied':'Mitglieder';
@@ -922,6 +1032,7 @@ async function loadAdmin(){
  var old=new Date(Date.now()-365*86400000),oldISO=old.getFullYear()+'-'+pad(old.getMonth()+1)+'-'+pad(old.getDate());
  sb.from('slots').delete().lt('day',oldISO).then(function(){},function(){}); // Termine älter als 12 Monate löschen (DSGVO)
  var r=await sb.from('bookings').select('id,user_id,service,price,minutes,slots(day,time),profiles(name,phone,email)');
+ adminBookings=(r.data||[]).filter(function(b){return b.slots});renderEarnings();
  var mp=await sb.from('profiles').select('id,name,phone,email,avatar_v,created_at').order('created_at',{ascending:false});
  bookCount={};(r.data||[]).forEach(function(b){bookCount[b.user_id]=(bookCount[b.user_id]||0)+1});
  members=(mp.data||[]).filter(function(m){return m.id!==session.user.id});renderMembers();fillAbForm();

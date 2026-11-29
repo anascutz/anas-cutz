@@ -31,6 +31,11 @@ var EN={
 '– Mitglied wählen –':'– Choose member –','Noch keine Mitglieder':'No members yet','Bitte wähle ein Mitglied.':'Please choose a member.','Bitte Tag und Uhrzeit wählen.':'Please choose a day and time.',
 'Diese Funktion fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'This feature is still missing in Supabase. Please run the SQL code first.',
 'Bei freien Terminen benachrichtigen':'Notify me about free slots','Wenn neue Slots frei werden oder jemand absagt':'When new slots open up or someone cancels',
+// Einnahmen
+'💰 Einnahmen':'💰 Earnings','Nur für dich sichtbar · abgeschlossene Termine':'Only visible to you · completed appointments','Heute':'Today','Diese Woche':'This week','Dieser Monat':'This month','Dieses Jahr':'This year',
+'Letzte 8 Wochen':'Last 8 weeks','Letzte 12 Monate':'Last 12 months','Wochen':'Weeks','Monate':'Months','Zeitraum':'Period','Als Tabelle anzeigen':'Show as table','Einnahmen':'Earnings',
+'Nach Service':'By service','Ø pro Termin':'Avg. per appointment','Geplant':'Booked ahead','noch keine Termine':'no appointments yet','Noch keine abgeschlossenen Termine.':'No completed appointments yet.',
+'1 Termin':'1 appointment','aus 1 Termin':'from 1 appointment','1 kommender Termin':'1 upcoming appointment',
 // Buchen
 'Termin buchen':'Book an appointment','Wähle deinen Service und einen freien Slot.':'Choose your service and a free slot.',
 '1. Service':'1. Service','2. Slot':'2. Time slot','3. Bestätigen':'3. Confirm','Wähle zuerst einen Service.':'Choose a service first.',
@@ -126,6 +131,8 @@ var EN={
 'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).':'The picture couldn’t be read. Try another photo (JPG or PNG).','Das Bild ist zu groß.':'The picture is too large.'
 };
 var RULES=[
+ [/^aus (\d+) Terminen$/,'from $1 appointments'],[/^(\d+) kommende Termine$/,'$1 upcoming appointments'],[/^KW (\d+)$/,'Wk $1'],
+ [/^(.+): (.+) · (\d+) Termine?$/,function(m,a,b,n){return a.replace(/^KW /,'Wk ')+': '+b+' · '+n+(n==='1'?' appointment':' appointments')}],
  [/^Termin eingetragen ✅ (.*) · (\d\d:\d\d) Uhr$/,'Appointment booked ✅ $1 · $2'],
  [/^Hallo (.+?)( \(Admin\))? 👋$/,function(m,n,a){return 'Hi '+n+(a||'')+' 👋'}],
  [/^Termin gebucht! (.+) am (.+) um (\d\d:\d\d) Uhr\. Bis dann!$/,'Booked! $1 on $2 at $3. See you then!'],
