@@ -216,6 +216,27 @@ select{width:100%;min-height:48px;margin:6px 0 12px;border-radius:12px;border:2p
 .av.md{width:64px;height:64px;font-size:34px;border:2px solid var(--gold)}
 .av.sm{width:44px;height:44px;font-size:24px}
 .brand{display:flex;align-items:center;gap:14px}
+.hero{position:relative;margin:0 -4px;padding:26px 16px 20px;border-radius:26px;background:linear-gradient(180deg,rgba(123,47,247,.38) 0,rgba(59,19,112,.3) 50%,rgba(20,8,41,0) 100%);overflow:hidden;text-align:center}
+.hero::before{content:"";position:absolute;left:-20%;right:-20%;top:-90px;height:280px;background:radial-gradient(closest-side,rgba(168,85,247,.55),transparent);pointer-events:none}
+.hero>*{position:relative}
+.hero-top{display:flex;flex-direction:column;align-items:center;gap:12px}
+.hero-av{flex:none;padding:4px;border-radius:50%;background:conic-gradient(from 210deg,var(--gold),var(--glow),var(--line),var(--gold));box-shadow:0 0 38px rgba(168,85,247,.65)}
+.hero-av .av.xl{width:118px;height:118px;border:3px solid var(--bg);box-shadow:none}
+.hero h1{font-size:56px}
+.hero-name{font-weight:700;font-size:22px;margin-top:4px}
+.hero-handle{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 14px;border-radius:999px;background:rgba(7,3,15,.45);border:1px solid rgba(217,194,255,.3);color:var(--soft);font-size:18px;text-decoration:none;min-height:34px}
+.hstats{display:flex;margin:18px -8px 4px}
+.hs{flex:1;min-width:0;text-align:center;background:none;border:0;padding:6px 2px;color:inherit;font:inherit;cursor:default;position:relative}
+button.hs{cursor:pointer}
+.hs+.hs::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:rgba(217,194,255,.25)}
+.hs b{display:block;font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:1px;color:#fff}
+.hs:nth-child(n+3) b{color:var(--gold)}
+.hs span{display:block;color:var(--soft);font-size:15px;font-weight:500;white-space:nowrap}
+.bio{list-style:none;margin:12px 0 0;padding:0;font-size:20px;line-height:1.45}
+.hero .chips{margin:14px 0 4px;justify-content:center}
+.hero .sub{text-align:left}
+.hero-acts{margin-top:16px}
+.galh{margin-top:26px}
 #ownerAv:empty,#chatAv:empty{display:none}
 .mehead{display:flex;align-items:center;gap:16px;margin-bottom:6px}
 .chathead{display:flex;align-items:center;gap:12px;margin:4px 0 4px}
@@ -252,14 +273,33 @@ details[open] .mmore{transform:rotate(180deg)}
 
 <!-- ============ START ============ -->
 <section class="page" id="p-start">
-<div id="gal" class="gal" role="region" aria-label="Meine Haarschnitte"></div>
-<div id="dots" class="dots"></div>
-<div class="brand"><span id="ownerAv"></span><h1>ANAS <span>CUTZ</span></h1></div>
+<header class="hero">
+<div class="hero-top">
+<div class="hero-av"><span id="ownerAv"><span class="av xl"><img src="__OWNER_IMG__" alt="Anas"></span></span></div>
+<div class="hero-id"><h1>ANAS <span>CUTZ</span></h1>
+<div class="hero-name">Düsseldorf Barber • Anas 💈💫</div>
+<a class="hero-handle" href="https://www.tiktok.com/@anascutz6" target="_blank" rel="noopener" aria-label="TikTok @anascutz6"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M16.6 2h-3.4v13.4a3 3 0 1 1-2.6-3v-3.5a6.5 6.5 0 1 0 6 6.5V8.6a8 8 0 0 0 4.6 1.5V6.7a4.6 4.6 0 0 1-4.6-4.7z"/></svg>@anascutz6</a></div>
+</div>
+<div class="hstats">
+<div class="hs"><b>2.871</b><span>Follower</span></div>
+<div class="hs"><b>97.050</b><span>Likes</span></div>
+<button type="button" class="hs" data-scroll="bew"><b id="sRating">–</b><span>★ Bewertung</span></button>
+<button type="button" class="hs" data-scroll="bew"><b id="sCount">0</b><span>Bewertungen</span></button>
+<div class="hs" id="sMembersTile" hidden><b id="sMembers">–</b><span>Mitglieder</span></div>
+</div>
+<ul class="bio">
+<li>✂️ Professioneller Barber &amp; Fade-Spezialist</li>
+<li>📅 Nur mit Termin</li>
+<li>📍 Düsseldorf</li>
+</ul>
 <div class="chips"><span class="chip">18 Jahre</span><span class="chip">3 Jahre Erfahrung</span><span class="chip gold">★ Best Barber in Town</span><button type="button" class="chip gold locchip" id="locBtn" hidden>📍 Standort</button></div>
 <p class="sub" id="hello" hidden></p>
 <p class="sub">Hi, ich bin Anas – Barber aus Düsseldorf mit 3 Jahren Erfahrung. Bei mir bekommst du die cleansten Fades der Stadt, ehrliche Beratung zu deinem Style und einen Service, bei dem du dich rundum wohlfühlst. 💈</p>
-<div class="stats"><button type="button" class="card stat" data-scroll="bew"><b id="sRating">–</b><span>Bewertung</span></button><button type="button" class="card stat" data-scroll="bew"><b id="sCount">0</b><span>Bewertungen</span></button><div class="card stat" id="sMembersTile" hidden><b id="sMembers">–</b><span>Mitglieder</span></div></div>
-<button class="btn" type="button" data-go="buchen">TERMIN BUCHEN</button>
+<div class="hero-acts"><button class="btn" type="button" data-go="buchen">TERMIN BUCHEN</button></div>
+</header>
+<h2 class="galh">Meine Cuts</h2>
+<div id="gal" class="gal" role="region" aria-label="Meine Haarschnitte"></div>
+<div id="dots" class="dots"></div>
 <div id="install" class="card install" hidden>
 <div class="ih"><img src="icons/icon-192.png" alt="" width="56" height="56"><div><b>Hol dir die App</b><div class="sub small" style="margin:2px 0 0">Anas Cutz direkt auf deinem Homescreen</div></div>
 <button type="button" class="x" id="instX" aria-label="Hinweis schließen">✕</button></div>
@@ -588,7 +628,7 @@ async function loadPublic(){
  gallery=(r[5]&&!r[5].error&&r[5].data)||[];applyGallery();
  shop=(r[4]&&!r[4].error&&r[4].data)||null;renderShop();
  owner=(r[3]&&!r[3].error&&r[3].data&&r[3].data[0])||null;
- setAv('ownerAv',owner&&owner.avatar_v?avatar(owner.name,owner.id,owner.avatar_v,'xl'):null);
+ if(owner&&owner.avatar_v)setAv('ownerAv',avatar(owner.name,owner.id,owner.avatar_v,'xl'));
  if(r[0].error||r[1].error||r[2].error){showErr('Daten konnten nicht geladen werden. Bitte Seite neu laden.');return}
  services=r[0].data;slots=r[1].data;reviews=r[2].data;
  if(svc)svc=services.find(function(s){return s.id===svc.id})||null;
