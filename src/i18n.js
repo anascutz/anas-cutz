@@ -26,6 +26,11 @@ var EN={
 'STANDORT SPEICHERN':'SAVE LOCATION','VORSCHAU':'PREVIEW','Bitte gib zuerst eine Adresse ein.':'Please enter an address first.','Bitte gib die vollständige Adresse ein.':'Please enter the full address.',
 'Der Standort-Speicher fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'The location storage is still missing in Supabase. Please run the SQL code first.',
 'Gespeichert ✅ Der Button „Standort“ ist jetzt auf deiner Startseite.':'Saved ✅ The “Location” button is now on your home page.','Gespeichert ✅ Der Standort-Button ist ausgeblendet.':'Saved ✅ The location button is hidden.',
+// Termin eintragen & freie Slots
+'📅 Termin für Mitglied eintragen':'📅 Book for a member','Mitglied':'Member','Service':'Service','Uhrzeit':'Time','TERMIN EINTRAGEN':'BOOK APPOINTMENT',
+'– Mitglied wählen –':'– Choose member –','Noch keine Mitglieder':'No members yet','Bitte wähle ein Mitglied.':'Please choose a member.','Bitte Tag und Uhrzeit wählen.':'Please choose a day and time.',
+'Diese Funktion fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'This feature is still missing in Supabase. Please run the SQL code first.',
+'Bei freien Terminen benachrichtigen':'Notify me about free slots','Wenn neue Slots frei werden oder jemand absagt':'When new slots open up or someone cancels',
 // Buchen
 'Termin buchen':'Book an appointment','Wähle deinen Service und einen freien Slot.':'Choose your service and a free slot.',
 '1. Service':'1. Service','2. Slot':'2. Time slot','3. Bestätigen':'3. Confirm','Wähle zuerst einen Service.':'Choose a service first.',
@@ -121,6 +126,7 @@ var EN={
 'Das Bild konnte nicht gelesen werden. Versuch ein anderes Foto (JPG oder PNG).':'The picture couldn’t be read. Try another photo (JPG or PNG).','Das Bild ist zu groß.':'The picture is too large.'
 };
 var RULES=[
+ [/^Termin eingetragen ✅ (.*) · (\d\d:\d\d) Uhr$/,'Appointment booked ✅ $1 · $2'],
  [/^Hallo (.+?)( \(Admin\))? 👋$/,function(m,n,a){return 'Hi '+n+(a||'')+' 👋'}],
  [/^Termin gebucht! (.+) am (.+) um (\d\d:\d\d) Uhr\. Bis dann!$/,'Booked! $1 on $2 at $3. See you then!'],
  [/^(.+) am (.+) um (\d\d:\d\d) Uhr – für (.+)\.$/,'$1 on $2 at $3 – for $4.'],

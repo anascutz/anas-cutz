@@ -117,6 +117,12 @@ button.card.mi{border:3px solid var(--line);border-radius:18px;padding:0 18px}
 .mi .mt{flex:1}
 .mi .chev{color:var(--soft);font-size:26px;line-height:1}
 .mi:active{background:#1E0B3D}
+select{width:100%;min-height:48px;margin:6px 0 12px;border-radius:12px;border:2px solid var(--line);background:#0C041A;color:var(--txt);font:600 22px 'Barlow Condensed',sans-serif;padding:8px 14px}
+.abrow{display:flex;gap:10px}.abrow>div{flex:1;min-width:0}
+.swrow{border:3px solid var(--line);border-radius:18px;padding:12px 18px;min-height:72px}
+.sw{flex:none;width:54px;height:32px;border-radius:16px;background:#3B1370;position:relative;transition:background .2s}
+.sw::after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.swrow[aria-pressed=true] .sw{background:var(--glow)}.swrow[aria-pressed=true] .sw::after{left:26px}
 .locchip{cursor:pointer;font:inherit;font-size:22px}
 .locaddr{font:700 24px/1.3 'Barlow Condensed',sans-serif;margin:6px 0 4px;white-space:pre-line}
 .locbtns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
@@ -295,6 +301,14 @@ details[open] .mmore{transform:rotate(180deg)}
 <div class="acts"><button class="btn sm" id="shopSave" type="button">STANDORT SPEICHERN</button><button class="btn sm ghost" id="shopPreview" type="button">VORSCHAU</button></div>
 <p class="sub small" id="shopMsg" hidden></p>
 </div>
+<div class="card admin" id="abCard" style="margin-bottom:16px">
+<h3 style="margin-top:4px">📅 Termin für Mitglied eintragen</h3>
+<label for="abMember">Mitglied</label><select id="abMember"></select>
+<label for="abSvc">Service</label><select id="abSvc"></select>
+<div class="abrow"><div><label for="abDay">Tag</label><input id="abDay" type="date"></div><div><label for="abTime">Uhrzeit</label><input id="abTime" type="time" step="300"></div></div>
+<button class="btn sm" id="abSave" type="button">TERMIN EINTRAGEN</button>
+<p class="sub small" id="abMsg" hidden></p>
+</div>
 <div class="card admin">
 <h3 style="margin-top:4px">Gebuchte Termine</h3>
 <div id="abook"></div>
@@ -323,7 +337,8 @@ details[open] .mmore{transform:rotate(180deg)}
 <div class="mgroup" id="mOut"><button type="button" class="mi" data-menu="logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></svg><span class="mt">Abmelden</span><span class="chev">›</span></button></div>
 <div class="mgroup" id="mIn" hidden><button type="button" class="mi" id="mLogin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="mt">Anmelden / Registrieren</span><span class="chev">›</span></button></div>
 </section>
-<section data-view="notif" hidden><h2>Benachrichtigungen</h2><div class="card"><p class="sub small" id="pushTxt" style="margin:0">…</p><div class="acts" id="pushActs"></div></div></section>
+<section data-view="notif" hidden><h2>Benachrichtigungen</h2><div class="card"><p class="sub small" id="pushTxt" style="margin:0">…</p><div class="acts" id="pushActs"></div></div>
+<button type="button" class="card mi swrow" id="slotPush" hidden aria-pressed="true" style="margin-top:14px"><span class="mt">Bei freien Terminen benachrichtigen<span class="sub small" style="display:block;font-weight:500">Wenn neue Slots frei werden oder jemand absagt</span></span><span class="sw" aria-hidden="true"></span></button></section>
 <section data-view="lang" hidden><h2>App-Sprache</h2><p class="sub small" style="margin-top:-6px">Wähle die Sprache der App.</p><div class="mgroup"><button type="button" class="mi" data-lang="de"><span class="mt">🇩🇪 Deutsch</span><span class="chev">✓</span></button><button type="button" class="mi" data-lang="en"><span class="mt">🇬🇧 English</span><span class="chev">✓</span></button></div><p class="sub small">Die rechtlichen Texte (Impressum, Datenschutz) sind auf Deutsch verbindlich.</p></section>
 <section data-view="feedback" hidden><h2>Feedback geben</h2><div id="fbBox"></div></section>
 <section data-view="problem" hidden><h2>Problem melden</h2><div id="pbBox"></div></section>
@@ -844,6 +859,39 @@ $('shopSave').onclick=async function(){
  shop={address:a,note:n};renderShop();m.textContent=a?'Gespeichert ✅ Der Button „Standort“ ist jetzt auf deiner Startseite.':'Gespeichert ✅ Der Standort-Button ist ausgeblendet.';m.hidden=false;
 };
 
+/* ---------------- Termin für Mitglied eintragen (Admin) ---------------- */
+function fillAbForm(){
+ var ms=$('abMember'),cur=ms.value;ms.textContent='';
+ var o=el('option',null,members.length?'– Mitglied wählen –':'Noch keine Mitglieder');o.value='';ms.appendChild(o);
+ members.slice().sort(function(a,b){return a.name.localeCompare(b.name)}).forEach(function(m){var x=el('option',null,m.name+' · '+m.phone);x.value=m.id;ms.appendChild(x)});
+ ms.value=cur;
+ var ss=$('abSvc'),cs=ss.value;ss.textContent='';
+ services.forEach(function(s){var x=el('option',null,s.name+' · '+s.price+' € · '+T(dur(s.minutes)));x.value=s.id;ss.appendChild(x)});
+ if(cs)ss.value=cs;
+ if(!$('abDay').value)$('abDay').value=todayISO();
+}
+function abFor(uid){fillAbForm();$('abMember').value=uid;$('abMsg').hidden=true;$('abCard').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){$('abTime').focus()},400)}
+$('abSave').onclick=async function(){
+ var u=$('abMember').value,sv=$('abSvc').value,d=$('abDay').value,t=$('abTime').value,b=$('abSave'),msg=$('abMsg');
+ if(!u)return showErr('Bitte wähle ein Mitglied.');
+ if(!d||!/^\d{1,2}:\d{2}/.test(t))return showErr('Bitte Tag und Uhrzeit wählen.');
+ busy(b,true);var r=await sb.rpc('admin_book',{p_user:u,p_day:d,p_time:t.slice(0,5),p_service:sv});busy(b,false);
+ if(r.error){return showErr(/admin_book|schema cache|does not exist/i.test(r.error.message||'')?'Diese Funktion fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':errText(r.error))}
+ var m=members.find(function(x){return x.id===u});
+ msg.textContent='Termin eingetragen ✅ '+(m?m.name:'')+' · '+dayLabel(d)+' · '+t.slice(0,5)+' Uhr';msg.hidden=false;
+ $('abTime').value='';await refresh();
+};
+function renderSlotPush(){
+ var b=$('slotPush'),show=!!(session&&profile&&!isAdmin&&profile.notify_slots!==undefined);
+ b.hidden=!show;if(show)b.setAttribute('aria-pressed',profile.notify_slots?'true':'false');
+}
+$('slotPush').onclick=async function(){
+ var v=!(profile.notify_slots);this.setAttribute('aria-pressed',v?'true':'false');
+ var r=await sb.from('profiles').update({notify_slots:v}).eq('id',profile.id);
+ if(r.error){this.setAttribute('aria-pressed',v?'false':'true');return showErr(errText(r.error))}
+ profile.notify_slots=v;
+};
+
 /* ---------------- Mitglieder (Admin) ---------------- */
 function renderMembers(){
  $('mCount').textContent=members.length;$('sMembers').textContent=members.length;$('sMembersTile').hidden=false;$('mLabel').textContent=members.length===1?'Mitglied':'Mitglieder';
@@ -861,7 +909,7 @@ function renderMembers(){
    var d=el('div','mdet');
    var t=el('a',null,m.phone);t.href='tel:'+m.phone;d.appendChild(t);d.appendChild(el('br'));
    var e=el('a',null,m.email);e.href='mailto:'+m.email;d.appendChild(e);
-   var a=el('div','acts');a.appendChild(btn('NACHRICHT','',function(){openChatWith(m.id,m)}));d.appendChild(a);
+   var a=el('div','acts');a.appendChild(btn('TERMIN EINTRAGEN','',function(){abFor(m.id)}));a.appendChild(btn('NACHRICHT','ghost',function(){openChatWith(m.id,m)}));d.appendChild(a);
    box.appendChild(d);
   }
  });
@@ -876,7 +924,7 @@ async function loadAdmin(){
  var r=await sb.from('bookings').select('id,user_id,service,price,minutes,slots(day,time),profiles(name,phone,email)');
  var mp=await sb.from('profiles').select('id,name,phone,email,avatar_v,created_at').order('created_at',{ascending:false});
  bookCount={};(r.data||[]).forEach(function(b){bookCount[b.user_id]=(bookCount[b.user_id]||0)+1});
- members=(mp.data||[]).filter(function(m){return m.id!==session.user.id});renderMembers();
+ members=(mp.data||[]).filter(function(m){return m.id!==session.user.id});renderMembers();fillAbForm();
  var box=$('abook');box.textContent='';
  var now=Date.now()-3600000,list=(r.data||[]).filter(function(b){return b.slots&&when(b.slots.day,b.slots.time)>now})
   .sort(function(a,b){return (a.slots.day+a.slots.time)<(b.slots.day+b.slots.time)?-1:1});
@@ -1097,6 +1145,7 @@ function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in w
 async function pushSub(){if(!('serviceWorker' in navigator))return null;var r=await navigator.serviceWorker.getRegistration();return r?await r.pushManager.getSubscription():null}
 async function savePush(s){var j=s.toJSON();var r=await sb.rpc('save_push_subscription',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(r.error)throw r.error}
 async function renderPush(){
+ renderSlotPush();
  var t=$('pushTxt'),a=$('pushActs');a.textContent='';
  t.parentNode.hidden=/^HIER_/.test(VAPID_PUBLIC);if(t.parentNode.hidden)return;
  var who=isAdmin?'bei neuen Buchungen, Stornierungen und Chat-Nachrichten':'wenn ich dir im Chat antworte, einen Tag vor deinem Termin oder wenn sich etwas an deinem Termin ändert';

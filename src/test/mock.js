@@ -46,6 +46,11 @@ function rpc(n,a){
  if(n==='owner_profile'){var p=DB.profiles.find(function(p){return p.id===DB.admins[0]});return Promise.resolve({data:p?[{id:p.id,name:p.name,avatar_v:p.avatar_v||null}]:[],error:null})}
  if(n==='member_count')return Promise.resolve({data:DB.profiles.filter(function(p){return DB.admins.indexOf(p.id)<0}).length,error:null});
  if(n==='save_push_subscription'||n==='delete_push_subscription'||n==='push_test'){window.__pushCalls=(window.__pushCalls||[]).concat([n+':'+(a&&a.p_endpoint||'')]);return Promise.resolve({data:null,error:null})}
+ if(n==='admin_book'){if(!isAdmin())return Promise.resolve(E('forbidden'));var sv=DB.services.find(function(x){return x.id===a.p_service});
+  var sl=DB.slots.find(function(x){return x.day===a.p_day&&x.time.slice(0,5)===a.p_time});
+  if(sl&&sl.booked)return Promise.resolve(E('slot_taken'));
+  if(!sl){sl={id:++DB.seq,day:a.p_day,time:a.p_time+':00',booked:true};DB.slots.push(sl)}else sl.booked=true;
+  DB.bookings.push({id:++DB.seq,slot_id:sl.id,user_id:a.p_user,service:sv.name,price:sv.price,minutes:sv.minutes});save();return Promise.resolve({data:DB.seq,error:null})}
  if(n==='is_admin')return Promise.resolve({data:isAdmin(),error:null});
  if(!u)return Promise.resolve(E('not_logged_in'));
  if(n==='mark_read'){DB.messages.forEach(function(m){if(isAdmin()?(m.customer_id===a.p_customer&&!m.from_admin):(m.customer_id===u&&m.from_admin))m.read_at=m.read_at||new Date().toISOString()});save();return Promise.resolve({data:null,error:null})}
@@ -67,7 +72,7 @@ window.supabase={createClient:function(){return {
   getSession:function(){return Promise.resolve({data:{session:sess}})},
   onAuthStateChange:function(c){cbs.push(c);return {data:{subscription:{unsubscribe:function(){}}}}},
   signUp:function(o){if(DB.users.some(function(x){return x.email===o.email}))return Promise.resolve(E('User already registered'));
-   var id='u'+(++DB.seq);DB.users.push({id:id,email:o.email,pw:o.password});DB.profiles.push({id:id,name:o.options.data.name,phone:o.options.data.phone,email:o.email,created_at:new Date().toISOString()});
+   var id='u'+(++DB.seq);DB.users.push({id:id,email:o.email,pw:o.password});DB.profiles.push({id:id,name:o.options.data.name,phone:o.options.data.phone,email:o.email,created_at:new Date().toISOString(),notify_slots:true});
    if(DB.users.length===1)DB.admins.push(id);save();var s={user:{id:id,email:o.email}};setS(s,'SIGNED_IN');return Promise.resolve({data:{user:{id:id,identities:[{}]},session:s},error:null})},
   signInWithPassword:function(o){var x=DB.users.find(function(x){return x.email===o.email&&x.pw===o.password});if(!x)return Promise.resolve(E('Invalid login credentials'));
    var s={user:{id:x.id,email:x.email}};setS(s,'SIGNED_IN');return Promise.resolve({data:{session:s},error:null})},
