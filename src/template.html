@@ -128,9 +128,6 @@ button.card.mi{border:3px solid var(--line);border-radius:18px;padding:0 18px}
 .mi .mt{flex:1}
 .mi .chev{color:var(--soft);font-size:26px;line-height:1}
 .mi:active{background:#1E0B3D}
-.wdays{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
-.wdays button{min-width:46px;min-height:44px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--soft);font:700 18px 'Barlow Condensed',sans-serif;cursor:pointer}
-.wdays button[aria-pressed=true]{background:var(--line);color:#fff}
 .svrow{display:grid;grid-template-columns:1fr 84px 84px;gap:6px;align-items:end;padding:8px 0;border-bottom:1px solid #2A1150}
 .svrow input{margin:2px 0 0;min-height:44px;padding:6px 10px;font-size:19px}
 .svrow label{font-size:15px}.svrow .acts{grid-column:1/4;margin-top:4px}
@@ -378,15 +375,6 @@ details[open] .mmore{transform:rotate(180deg)}
 <label for="shopNote">Hinweis (optional)</label><input id="shopNote" maxlength="200" placeholder="z. B. Hinterhof, 1. Etage, bitte klingeln">
 <div class="acts"><button class="btn sm" id="shopSave" type="button">STANDORT SPEICHERN</button><button class="btn sm ghost" id="shopPreview" type="button">VORSCHAU</button></div>
 <p class="sub small" id="shopMsg" hidden></p>
-</div>
-<div class="card admin" id="wkCard" style="margin-bottom:16px">
-<h3 style="margin-top:4px">🗓️ Wochenplan</h3>
-<p class="sub small" style="margin:0 0 8px">Lege deine festen Arbeitszeiten fest – die App erstellt daraus die Slots für die nächsten Wochen. Bestehende Slots und Buchungen bleiben unverändert.</p>
-<div class="wdays" id="wkDays" role="group" aria-label="Arbeitstage"></div>
-<div class="abrow"><div><label for="wkFrom">Von</label><input id="wkFrom" type="time" value="10:00"></div><div><label for="wkTo">Bis</label><input id="wkTo" type="time" value="18:00"></div></div>
-<div class="abrow"><div><label for="wkEvery">Abstand (Min.)</label><input id="wkEvery" type="number" min="10" max="240" step="5" value="40"></div><div><label for="wkWeeks">Wochen im Voraus</label><input id="wkWeeks" type="number" min="1" max="8" value="2"></div></div>
-<button class="btn sm" id="wkGo" type="button">SLOTS ERSTELLEN</button>
-<p class="sub small" id="wkMsg" hidden></p>
 </div>
 <div class="card admin" id="svCard" style="margin-bottom:16px">
 <h3 style="margin-top:4px">✂️ Services & Preise</h3>
@@ -1173,35 +1161,7 @@ var lastBooked=null;
 $('doneCal').onclick=function(){if(lastBooked)addToCalendar(lastBooked)};
 
 /* ---------------- Verwaltung: Wochenplan, Services, Fotos, Einstellungen, Export ---------------- */
-var WD=[[1,'Mo'],[2,'Di'],[3,'Mi'],[4,'Do'],[5,'Fr'],[6,'Sa'],[0,'So']],wkDays=[2,3,4,5,6];
-function renderAdminTools(){renderWeek();renderServicesAdmin();renderPhotos();renderSettings()}
-function renderWeek(){
- var t=shop&&shop.week_template;
- if(t&&!renderWeek.__done){renderWeek.__done=true;wkDays=t.days||wkDays;$('wkFrom').value=t.from||'10:00';$('wkTo').value=t.to||'18:00';$('wkEvery').value=t.every||40;$('wkWeeks').value=t.weeks||2}
- var box=$('wkDays');box.textContent='';
- WD.forEach(function(d){var b=el('button',null,T(d[1]));b.type='button';b.setAttribute('aria-pressed',wkDays.indexOf(d[0])>-1?'true':'false');
-  b.onclick=function(){var i=wkDays.indexOf(d[0]);if(i>-1)wkDays.splice(i,1);else wkDays.push(d[0]);renderWeek()};box.appendChild(b)});
-}
-function mins(t){var p=String(t).split(':');return (+p[0])*60+(+p[1])}
-$('wkGo').onclick=async function(){
- var f=$('wkFrom').value,to=$('wkTo').value,ev=Number($('wkEvery').value),wk=Math.min(8,Math.max(1,Number($('wkWeeks').value)||2)),b=$('wkGo'),m=$('wkMsg');
- if(!wkDays.length)return showErr('Bitte mindestens einen Arbeitstag wählen.');
- if(!/^\d\d:\d\d/.test(f)||!/^\d\d:\d\d/.test(to)||mins(to)<=mins(f))return showErr('Bitte gültige Zeiten wählen („Bis“ nach „Von“).');
- if(!(ev>=10&&ev<=240))return showErr('Bitte einen Abstand zwischen 10 und 240 Minuten wählen.');
- var tpl={days:wkDays.slice().sort(),from:f.slice(0,5),to:to.slice(0,5),every:ev,weeks:wk};
- var have={};slots.forEach(function(x){have[x.day+' '+hm(x.time)]=1});
- var rows=[],now=Date.now(),d0=sod(new Date());
- for(var i=0;i<wk*7;i++){var d=new Date(d0);d.setDate(d.getDate()+i);if(tpl.days.indexOf(d.getDay())<0)continue;
-  var iso=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-  for(var t=mins(tpl.from);t+ev<=mins(tpl.to);t+=ev){var tm=pad(Math.floor(t/60))+':'+pad(t%60);if(have[iso+' '+tm])continue;if(when(iso,tm).getTime()<=now)continue;rows.push({day:iso,time:tm})}}
- busy(b,true);
- await sb.from('shop_settings').update({week_template:tpl}).eq('id',1);
- var r=rows.length?await sb.from('slots').insert(rows):{error:null};
- busy(b,false);
- if(r.error)return showErr(errText(r.error));
- m.textContent=rows.length?T(rows.length+' neue Slots erstellt ✅'):T('Alle Slots für diesen Zeitraum gibt es schon ✅');m.hidden=false;
- if(shop)shop.week_template=tpl;await refresh();
-};
+function renderAdminTools(){renderServicesAdmin();renderPhotos();renderSettings()}
 function renderServicesAdmin(){
  var box=$('svList');box.textContent='';
  services.forEach(function(sv){
