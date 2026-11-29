@@ -250,6 +250,7 @@ select{width:100%;min-height:48px;margin:6px 0 12px;border-radius:12px;border:2p
 .hstats{display:flex;margin:12px -8px 0}
 .hs{flex:1;min-width:0;text-align:center;background:none;border:0;padding:6px 2px;color:inherit;font:inherit;cursor:default;position:relative}
 button.hs{cursor:pointer}
+.hs.editable{cursor:pointer}.hs.editable b::after{content:'✎';font:600 14px 'Barlow Condensed',sans-serif;color:var(--gold);margin-left:4px;vertical-align:top}
 .hs+.hs::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:rgba(217,194,255,.25)}
 .hs b{display:block;font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:1px;color:#fff}
 .hs:nth-child(3) b{color:var(--gold)}
@@ -333,8 +334,8 @@ details[open] .mmore{transform:rotate(180deg)}
 <a class="hero-handle" href="https://www.tiktok.com/@anascutz6" target="_blank" rel="noopener" aria-label="TikTok @anascutz6"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M16.6 2h-3.4v13.4a3 3 0 1 1-2.6-3v-3.5a6.5 6.5 0 1 0 6 6.5V8.6a8 8 0 0 0 4.6 1.5V6.7a4.6 4.6 0 0 1-4.6-4.7z"/></svg>@anascutz6</a></div>
 </div>
 <div class="hstats">
-<div class="hs"><b>2.871</b><span>Follower</span></div>
-<div class="hs"><b>97.050</b><span>Likes</span></div>
+<div class="hs" id="hsF"><b id="tkF">2.871</b><span>Follower</span></div>
+<div class="hs" id="hsL"><b id="tkL">97.050</b><span>Likes</span></div>
 <button type="button" class="hs" data-scroll="bew"><b id="sRating">★ –</b><span><span id="sCount">0</span> <span id="sCountL">Bewertungen</span></span></button>
 </div>
 <p class="hmem" id="sMembersTile" hidden>👥 <b id="sMembers">–</b> <span>Mitglieder · nur für dich sichtbar</span></p>
@@ -516,6 +517,14 @@ details[open] .mmore{transform:rotate(180deg)}
 <button class="btn sm" id="stSave" type="button">EINSTELLUNGEN SPEICHERN</button>
 <p class="sub small" id="stMsg" hidden></p>
 </div>
+<div class="card admin" id="tkCard" style="margin-bottom:16px">
+<h3 style="margin-top:4px">📱 TikTok-Zahlen im Titelbild</h3>
+<p class="sub small" style="margin:0 0 8px">Tipp: Du kannst als Admin auch direkt auf die Zahl im Titelbild tippen.</p>
+<label for="tkFollowers">Follower</label><input id="tkFollowers" inputmode="numeric" maxlength="12" placeholder="2871">
+<label for="tkLikes">Likes</label><input id="tkLikes" inputmode="numeric" maxlength="14" placeholder="97050">
+<button class="btn sm" id="tkSave" type="button">ZAHLEN SPEICHERN</button>
+<p class="sub small" id="tkMsg" hidden></p>
+</div>
 <div class="card admin" id="exCard" style="margin-bottom:16px">
 <h3 style="margin-top:4px">📥 Export & Sicherung</h3>
 <p class="sub small" style="margin:0 0 8px">Alle Buchungen der letzten 12 Monate als Tabelle (CSV) – z. B. für deinen Steuerberater oder als Sicherung.</p>
@@ -642,7 +651,7 @@ var EN={
 'Lädt …':'Loading …','LÄDT …':'LOADING …','Schließen':'Close','SCHLIESSEN':'CLOSE','Abbrechen':'Cancel','Hinweis schließen':'Close notice',
 'Meine Haarschnitte':'My haircuts','18 Jahre':'18 years old','3 Jahre Erfahrung':'3 years of experience','★ Best Barber in Town':'★ Best Barber in Town',
 'Hi, ich bin Anas – Barber aus Düsseldorf mit 3 Jahren Erfahrung. Bei mir bekommst du die cleansten Fades der Stadt, ehrliche Beratung zu deinem Style und einen Service, bei dem du dich rundum wohlfühlst. 💈':'Hi, I’m Anas – a barber from Düsseldorf with 3 years of experience. With me you get the cleanest fades in town, honest advice on your style and service that makes you feel right at home. 💈',
-'Bewertung':'review','NEU':'NEW','Passwort vergessen?':'Forgot your password?','Kein Problem!':'No problem!','Schreib mir kurz – ich setze dein Passwort zurück und schicke dir ein neues.':'Send me a quick message – I’ll reset your password and send you a new one.','WHATSAPP':'WHATSAPP',
+'Bewertung':'review','NEU':'NEW','📱 TikTok-Zahlen im Titelbild':'📱 TikTok numbers in the header','Tipp: Du kannst als Admin auch direkt auf die Zahl im Titelbild tippen.':'Tip: as admin you can also tap the number in the header directly.','ZAHLEN SPEICHERN':'SAVE NUMBERS','Neue Follower-Zahl:':'New follower count:','Neue Likes-Zahl:':'New likes count:','Bitte nur Zahlen eingeben, z. B. 3100.':'Please enter numbers only, e.g. 3100.','Die TikTok-Zahlen fehlen noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'The TikTok numbers are missing in Supabase. Please run the SQL code first.','Passwort vergessen?':'Forgot your password?','Kein Problem!':'No problem!','Schreib mir kurz – ich setze dein Passwort zurück und schicke dir ein neues.':'Send me a quick message – I’ll reset your password and send you a new one.','WHATSAPP':'WHATSAPP',
 'Hi Anas, ich habe mein Passwort für die Anas-Cutz-App vergessen.':'Hi Anas, I forgot my password for the Anas Cutz app.','Meine E-Mail:':'My email:',
 '🔑 NEUES PASSWORT':'🔑 NEW PASSWORD','Neues Passwort für':'New password for','erstellen? Das alte Passwort funktioniert danach nicht mehr.':'? The old password will stop working.',
 'Schick es dem Kunden. Beim nächsten Anmelden wird er gebeten, ein eigenes Passwort zu wählen.':'Send it to the customer. Next time they log in, they’ll be asked to choose their own password.',
@@ -1080,7 +1089,7 @@ function renderAcct(){
  var inn=!!(session&&profile);
  $('kout').hidden=inn;$('kin').hidden=!inn;
  $('kConn').hidden=!connecting;$('kOutTxt').hidden=connecting;$('kLogin').parentNode.hidden=connecting;
- $('t-admin').hidden=!isAdmin;if(!isAdmin)$('sMembersTile').hidden=true;
+ $('t-admin').hidden=!isAdmin;if(!isAdmin)$('sMembersTile').hidden=true;renderTikTok();
  var h=$('hello');h.hidden=!inn;if(inn)h.textContent='Hallo '+profile.name+(isAdmin?' (Admin)':'')+' 👋';
  if(inn)renderMe();
  if(!isAdmin&&curPage==='admin')showPage('start');
@@ -1376,7 +1385,34 @@ $('delacc').onclick=async function(){
 /* ---------------- Standort ---------------- */
 var shop=null;
 function mapLinks(a){var q=encodeURIComponent(a);return {apple:'https://maps.apple.com/?q='+q,google:'https://www.google.com/maps/search/?api=1&query='+q}}
+function fmtNum(n){return Number(n).toLocaleString('de-DE')}
+function parseNum(v){v=String(v==null?'':v).trim().replace(/[\s.]/g,'').replace(/,/g,'');return /^\d{1,10}$/.test(v)?parseInt(v,10):null}
+function renderTikTok(){
+ var f=shop&&shop.tiktok_followers!=null?shop.tiktok_followers:2871,l=shop&&shop.tiktok_likes!=null?shop.tiktok_likes:97050;
+ $('tkF').textContent=fmtNum(f);$('tkL').textContent=fmtNum(l);
+ ['hsF','hsL'].forEach(function(id){var t=$(id);t.classList.toggle('editable',!!isAdmin);if(isAdmin){t.setAttribute('role','button');t.tabIndex=0}else{t.removeAttribute('role');t.removeAttribute('tabindex')}});
+ if(isAdmin&&document.activeElement!==$('tkFollowers')&&document.activeElement!==$('tkLikes')){$('tkFollowers').value=f;$('tkLikes').value=l}
+}
+async function saveTikTok(f,l){
+ var x=await sb.from('shop_settings').update({tiktok_followers:f,tiktok_likes:l}).eq('id',1);
+ if(x.error){showErr(/tiktok|schema cache|column/i.test(x.error.message||'')?'Die TikTok-Zahlen fehlen noch in Supabase. Bitte führe zuerst den SQL-Code aus.':errText(x.error),12000);return false}
+ shop=shop||{};shop.tiktok_followers=f;shop.tiktok_likes=l;renderTikTok();return true;
+}
+$('tkSave').onclick=async function(){
+ var f=parseNum($('tkFollowers').value),l=parseNum($('tkLikes').value),m=$('tkMsg');
+ if(f==null||l==null)return showErr('Bitte nur Zahlen eingeben, z. B. 3100.');
+ busy(this,true);var ok=await saveTikTok(f,l);busy(this,false);if(ok){m.textContent=T('Gespeichert ✅');m.hidden=false}
+};
+function quickTk(which){
+ if(!isAdmin)return;var cur=which==='f'?(shop&&shop.tiktok_followers!=null?shop.tiktok_followers:2871):(shop&&shop.tiktok_likes!=null?shop.tiktok_likes:97050);
+ var v=prompt(which==='f'?T('Neue Follower-Zahl:'):T('Neue Likes-Zahl:'),cur);if(v==null)return;var n=parseNum(v);if(n==null)return showErr('Bitte nur Zahlen eingeben, z. B. 3100.');
+ var f=which==='f'?n:(shop&&shop.tiktok_followers!=null?shop.tiktok_followers:2871),l=which==='l'?n:(shop&&shop.tiktok_likes!=null?shop.tiktok_likes:97050);
+ saveTikTok(f,l);
+}
+$('hsF').addEventListener('click',function(){quickTk('f')});$('hsL').addEventListener('click',function(){quickTk('l')});
+['hsF','hsL'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(isAdmin&&(e.key==='Enter'||e.key===' ')){e.preventDefault();quickTk(id==='hsF'?'f':'l')}})});
 function renderShop(){
+ renderTikTok();
  var has=!!(shop&&shop.address&&shop.address.trim());
  $('locBtn').hidden=!has;$('storyLoc').hidden=!has;
  if(isAdmin&&document.activeElement!==$('shopAddr')&&document.activeElement!==$('shopNote')){$('shopAddr').value=(shop&&shop.address)||'';$('shopNote').value=(shop&&shop.note)||''}
@@ -1402,7 +1438,7 @@ $('shopSave').onclick=async function(){
  if(a&&a.length<6)return showErr('Bitte gib die vollständige Adresse ein.');
  busy(b,true);var r=await sb.from('shop_settings').update({address:a,note:n,updated_at:new Date().toISOString()}).eq('id',1);busy(b,false);
  if(r.error){return showErr(/shop_settings|does not exist|schema cache/i.test(r.error.message||'')?'Der Standort-Speicher fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':errText(r.error))}
- shop={address:a,note:n};renderShop();m.textContent=a?'Gespeichert ✅ Der Button „Standort“ ist jetzt auf deiner Startseite.':'Gespeichert ✅ Der Standort-Button ist ausgeblendet.';m.hidden=false;
+ shop=Object.assign(shop||{},{address:a,note:n});renderShop();m.textContent=a?'Gespeichert ✅ Der Button „Standort“ ist jetzt auf deiner Startseite.':'Gespeichert ✅ Der Standort-Button ist ausgeblendet.';m.hidden=false;
 };
 
 /* ---------------- Termin für Mitglied eintragen (Admin) ---------------- */
@@ -2083,7 +2119,7 @@ async function syncPush(){try{if(!session||!pushSupported()||Notification.permis
  window.addEventListener('appinstalled',function(){$('install').hidden=true});
  $('instX').onclick=function(){$('install').hidden=true;try{localStorage.setItem('ac_install_x','1')}catch(e){}};
  /* Neue Version automatisch laden: beim Zurückkehren in die App (und alle 30 Min) kurz prüfen */
-var BUILD='1795974396',verChecked=0;
+var BUILD='1795977118',verChecked=0;
 async function checkVersion(){
  if(location.protocol!=='https:'||Date.now()-verChecked<60000)return;verChecked=Date.now();
  try{var v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
