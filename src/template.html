@@ -977,7 +977,7 @@ function requestCard(sv){
  c.appendChild(el('p','sub small',T('Dieser Cut findet nach meiner Arbeitszeit statt. Wähl deinen Wunschtag – ich melde mich bei dir und wir machen die Uhrzeit aus.')));
  var l1=el('label',null,T('Wunschtag'));l1.htmlFor='rqDay';var d=el('input');d.type='date';d.id='rqDay';d.min=todayISO();
  var mx=new Date(Date.now()+90*86400000);d.max=mx.getFullYear()+'-'+pad(mx.getMonth()+1)+'-'+pad(mx.getDate());
- var l2=el('label',null,T('Nachricht (optional)'));l2.htmlFor='rqNote';var n=el('textarea');n.id='rqNote';n.rows=2;n.maxLength=300;n.placeholder=T('z. B. „ab 21 Uhr“ oder „mit Bart“');
+ var l2=el('label',null,T('Nachricht (optional)'));l2.htmlFor='rqNote';var n=el('textarea');n.id='rqNote';n.rows=2;n.maxLength=300;n.placeholder=T('z. B. „ab 21 Uhr“');
  [l1,d,l2,n].forEach(function(x){c.appendChild(x)});
  var a=el('div','acts');a.appendChild(btn('ANFRAGE SENDEN','',function(){
   if(!d.value)return showErr('Bitte wähle deinen Wunschtag.');
