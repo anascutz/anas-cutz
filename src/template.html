@@ -1151,12 +1151,13 @@ $('af').onsubmit=async function(ev){
   busy(b,false);
   if(r.error)return ferr(/Database error saving new user|phone_taken|phone_invalid|email_disposable/i.test(r.error.message||'')?'Registrierung nicht möglich – bitte prüfe Telefonnummer und E-Mail. Jede Telefonnummer kann nur einmal registriert werden.':errText(r.error));
   if(r.data&&r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)return ferr('Diese E-Mail ist schon registriert. Bitte melde dich an.');
-  if(!r.data.session){pending=null;return ferr('Fast geschafft! Wir haben dir eine E-Mail geschickt. Klick auf den Link darin, dann bist du angemeldet.')}
+  if(!r.data.session){pending=null;return ferr('Fast geschafft! Wir haben dir eine E-Mail geschickt. Klick auf den Link darin, dann bist du angemeldet. (Auch im Spam-Ordner schauen.)')}
  }else{
   if(!pw)return ferr('Bitte gib dein Passwort ein.');
   busy(b,true);
   r=await sb.auth.signInWithPassword({email:e,password:pw});
   busy(b,false);
+  if(r.error&&/email not confirmed/i.test(r.error.message||''))return ferrFix(T('Bitte bestätige zuerst deine E-Mail (Link im Postfach, auch im Spam-Ordner schauen).'),T('E-Mail nochmal senden'),async function(){var x=await sb.auth.resend({type:'signup',email:e,options:{emailRedirectTo:location.origin+location.pathname}});ferr(x.error?errText(x.error):T('Gesendet ✅ Schau in dein Postfach.'))});
   if(r.error)return ferr(errText(r.error));
  }
  session=r.data.session;$('upw').value='';
