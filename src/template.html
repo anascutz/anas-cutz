@@ -675,7 +675,7 @@ var IMPRESSUM = {
 /* ===================== ab hier nichts ändern ========================= */
 var IMGS=__IMGS__,IMGS_BUILTIN=IMGS.slice();
 // Auf true setzen, sobald Brevo (E-Mail-Versand) in Supabase eingerichtet ist
-var PASSWORD_RESET_EMAIL=false;
+var PASSWORD_RESET_EMAIL=true;
 var sb=null,session=null,profile=null,isAdmin=false;
 var services=[],slots=[],reviews=[],myBookings=[];
 var msgs=[],chatWith=null,chatProfile=null,chatCh=null,chatUid=null;
@@ -1127,7 +1127,8 @@ $('forgot').addEventListener('click',async function(e){
  e.preventDefault();
  var em=$('ue').value.trim();if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em))return ferr('Gib oben deine E-Mail ein, dann schicken wir dir einen Link.');
  var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/'});if(r.error)return ferr(errText(r.error));
- ferr('Falls ein Konto existiert, bekommst du gleich eine E-Mail mit einem Link.');
+ ferr('Falls ein Konto existiert, bekommst du gleich eine E-Mail mit einem Link (auch im Spam-Ordner schauen). Keine Mail bekommen? Schreib mir:');
+ $('fWa').href='https://wa.me/'+waNum(IMPRESSUM.telefon)+'?text='+encodeURIComponent(T('Hi Anas, ich habe mein Passwort für die Anas-Cutz-App vergessen.')+' '+T('Meine E-Mail:')+' '+em);$('forgotBox').hidden=false;
 });
 if(PASSWORD_RESET_EMAIL){$('forgot').textContent='Passwort vergessen?'}
 $('tReg').onclick=function(){setMode('reg')};$('tLog').onclick=function(){setMode('log')};
