@@ -680,7 +680,9 @@ var EN={
 'Lädt …':'Loading …','LÄDT …':'LOADING …','Schließen':'Close','SCHLIESSEN':'CLOSE','Abbrechen':'Cancel','Hinweis schließen':'Close notice',
 'Meine Haarschnitte':'My haircuts','18 Jahre':'18 years old','3 Jahre Erfahrung':'3 years of experience','★ Best Barber in Town':'★ Best Barber in Town',
 'Hi, ich bin Anas – Barber aus Düsseldorf mit 3 Jahren Erfahrung. Bei mir bekommst du die cleansten Fades der Stadt, ehrliche Beratung zu deinem Style und einen Service, bei dem du dich rundum wohlfühlst. 💈':'Hi, I’m Anas – a barber from Düsseldorf with 3 years of experience. With me you get the cleanest fades in town, honest advice on your style and service that makes you feel right at home. 💈',
-'Bewertung':'review','NEU':'NEW','🌙 Nach Feierabend · nur auf Anfrage':'🌙 After hours · on request only','Anfrage gesendet ✅':'Request sent ✅','Ich melde mich im Chat bei dir, um die Uhrzeit abzusprechen.':'I’ll get back to you in the chat to agree on a time.','ZUM CHAT':'TO CHAT','NEUE ANFRAGE':'NEW REQUEST',
+'Bewertung':'review','NEU':'NEW','Meintest du':'Did you mean','Ja, korrigieren':'Yes, fix it','Wegwerf-E-Mail-Adressen gehen leider nicht. Bitte nimm deine richtige E-Mail.':'Disposable email addresses don’t work. Please use your real email.',
+'Bitte gib eine echte Telefonnummer ein, z. B. 0151 2345678 oder +49 151 2345678.':'Please enter a real phone number, e.g. 0151 2345678 or +49 151 2345678.','Diese Telefonnummer ist schon registriert. Melde dich mit deinem Konto an – oder schreib mir, falls du dein Passwort vergessen hast.':'This phone number is already registered. Log in with your account – or message me if you forgot your password.',
+'Registrierung nicht möglich – bitte prüfe Telefonnummer und E-Mail. Jede Telefonnummer kann nur einmal registriert werden.':'Registration not possible – please check phone number and email. Each phone number can only be registered once.','🌙 Nach Feierabend · nur auf Anfrage':'🌙 After hours · on request only','Anfrage gesendet ✅':'Request sent ✅','Ich melde mich im Chat bei dir, um die Uhrzeit abzusprechen.':'I’ll get back to you in the chat to agree on a time.','ZUM CHAT':'TO CHAT','NEUE ANFRAGE':'NEW REQUEST',
 '🌙 Nach Feierabend – nur auf Anfrage':'🌙 After hours – on request only','Dieser Cut findet nach meiner Arbeitszeit statt. Wähl deinen Wunschtag – ich melde mich bei dir und wir machen die Uhrzeit aus.':'This cut happens after my working hours. Pick your preferred day – I’ll get back to you and we’ll agree on a time.',
 'Wunschtag':'Preferred day','Nachricht (optional)':'Message (optional)','z. B. „ab 21 Uhr“':'e.g. “after 9 pm”','ANFRAGE SENDEN':'SEND REQUEST','Bitte wähle deinen Wunschtag.':'Please pick your preferred day.','Der Wunschtag liegt in der Vergangenheit.':'That day is in the past.',
 'Nur auf Anfrage (keine Online-Buchung, Kunde schickt Wunschtag)':'On request only (no online booking, customer sends preferred day)','„Nur auf Anfrage“ fehlt noch in Supabase. Bitte führe zuerst den SQL-Code aus.':'“On request only” is missing in Supabase. Please run the SQL code first.','Ausgebucht':'Fully booked','Niemand auf der Warteliste.':'Nobody on the waitlist.','🔔 Du stehst auf der Warteliste':'🔔 You’re on the waitlist','Dieser Tag ist ausgebucht':'This day is fully booked',
@@ -993,6 +995,32 @@ function errText(e){
  return 'Etwas ist schiefgelaufen. Bitte versuch es nochmal.';
 }
 function normPhone(p){return p.trim().replace(/[\s\-\/().]/g,'').replace(/^00/,'+')}
+/* Telefonnummer prüfen: gibt +49… zurück oder null */
+function validPhone(raw){
+ var p=normPhone(raw||'');if(/^0[1-9]/.test(p))p='+49'+p.slice(1);
+ if(!/^\+[1-9]\d{7,14}$/.test(p))return null;
+ if(/^\+49/.test(p)&&!/^\+491[5-7]\d{8,9}$/.test(p)&&!/^\+49[2-9]\d{6,11}$/.test(p))return null;
+ if(/(\d)\1{6,}/.test(p))return null;
+ return p;
+}
+/* E-Mail prüfen: Tippfehler bei bekannten Anbietern + Wegwerf-Adressen */
+var MAIL_FIX={'gmial.com':'gmail.com','gmai.com':'gmail.com','gmal.com':'gmail.com','gamil.com':'gmail.com','gnail.com':'gmail.com','gmail.co':'gmail.com','gmail.con':'gmail.com','gmail.cm':'gmail.com','gmail.om':'gmail.com','gmaill.com':'gmail.com','googlemail.con':'googlemail.com',
+ 'hotmial.com':'hotmail.com','hotmal.com':'hotmail.com','hotmail.con':'hotmail.com','hotmail.co':'hotmail.com','hotmai.com':'hotmail.com','hotmail.dee':'hotmail.de',
+ 'gmx.dee':'gmx.de','gmx.d':'gmx.de','gmx.ed':'gmx.de','gmx.del':'gmx.de','gmx.nett':'gmx.net','gmx.ne':'gmx.net','web.dd':'web.de','web.ed':'web.de','web.dee':'web.de','we.de':'web.de',
+ 'icloud.co':'icloud.com','icloud.con':'icloud.com','icould.com':'icloud.com','iclod.com':'icloud.com','icloud.cm':'icloud.com','iclould.com':'icloud.com',
+ 'outlok.com':'outlook.com','outlook.con':'outlook.com','outllok.com':'outlook.com','outlook.co':'outlook.com','outlook.dee':'outlook.de','yahoo.con':'yahoo.com','yaho.com':'yahoo.com','yahoo.dee':'yahoo.de',
+ 't-onlin.de':'t-online.de','tonline.de':'t-online.de','t-online.dee':'t-online.de'};
+var MAIL_TRASH=['mailinator.com','yopmail.com','trashmail.com','trashmail.de','10minutemail.com','guerrillamail.com','temp-mail.org','tempmail.com','wegwerfmail.de','sharklasers.com','getnada.com','dispostable.com','maildrop.cc','mailnesia.com','throwawaymail.com','fakeinbox.com','spam4.me','emailondeck.com'];
+function checkEmail(e){
+ e=(e||'').trim().toLowerCase();
+ if(!/^[a-z0-9._%+\-]+@[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,24}$/.test(e)||/\.\.|@\.|\.@|^\./.test(e))return {err:'Bitte gib eine gültige E-Mail-Adresse ein.'};
+ var d=e.split('@')[1];
+ if(MAIL_TRASH.indexOf(d)>-1)return {err:'Wegwerf-E-Mail-Adressen gehen leider nicht. Bitte nimm deine richtige E-Mail.'};
+ var f=MAIL_FIX[d]||(/\.con$/.test(d)?d.replace(/\.con$/,'.com'):null);
+ if(f)return {fix:e.split('@')[0]+'@'+f};
+ return {ok:e};
+}
+function ferrFix(txt,label,fn){ferr(txt);var b=el('button','lnk',label);b.type='button';b.style.marginLeft='6px';b.onclick=function(){fn();$('ferr').hidden=true};$('ferr').appendChild(b)}
 
 /* ---------------- Laden ---------------- */
 async function loadPublic(){
@@ -1370,17 +1398,20 @@ $('af').onsubmit=async function(ev){
  ev.preventDefault();
  var e=$('ue').value.trim(),pw=$('upw').value,b=$('asub');
  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e))return ferr('Bitte gib eine gültige E-Mail-Adresse ein.');
+ if(mode==='reg'){var ce=checkEmail(e);if(ce.err)return ferr(ce.err);if(ce.fix)return ferrFix(T('Meintest du')+' '+ce.fix+'?',T('Ja, korrigieren'),function(){$('ue').value=ce.fix;$('ue').focus()});e=ce.ok}
  var r;
  if(mode==='reg'){
-  var n=$('un').value.trim(),p=normPhone($('up').value);
-  if(n.length<2)return ferr('Bitte gib deinen Namen ein.');
-  if(!/^\+?\d{8,15}$/.test(p))return ferr('Bitte gib eine gültige Telefonnummer ein, z. B. +49 151 2345678.');
+  var n=$('un').value.trim(),p=validPhone($('up').value);
+  if(n.length<2||!/[a-zA-ZÀ-ÿ]{2}/.test(n))return ferr('Bitte gib deinen Namen ein.');
+  if(!p)return ferr('Bitte gib eine echte Telefonnummer ein, z. B. 0151 2345678 oder +49 151 2345678.');
   if(pw.length<8)return ferr('Das Passwort braucht mindestens 8 Zeichen.');
   if(!$('uok').checked)return ferr('Bitte bestätige die Datenschutzerklärung.');
   busy(b,true);
+  var pa=await sb.rpc('phone_available',{p_phone:p});
+  if(!pa.error&&pa.data===false){busy(b,false);return ferr('Diese Telefonnummer ist schon registriert. Melde dich mit deinem Konto an – oder schreib mir, falls du dein Passwort vergessen hast.')}
   r=await sb.auth.signUp({email:e,password:pw,options:{data:{name:n,phone:p},emailRedirectTo:location.origin+location.pathname}});
   busy(b,false);
-  if(r.error)return ferr(errText(r.error));
+  if(r.error)return ferr(/Database error saving new user|phone_taken|phone_invalid|email_disposable/i.test(r.error.message||'')?'Registrierung nicht möglich – bitte prüfe Telefonnummer und E-Mail. Jede Telefonnummer kann nur einmal registriert werden.':errText(r.error));
   if(r.data&&r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)return ferr('Diese E-Mail ist schon registriert. Bitte melde dich an.');
   if(!r.data.session){pending=null;return ferr('Fast geschafft! Wir haben dir eine E-Mail geschickt. Klick auf den Link darin, dann bist du angemeldet.')}
  }else{
@@ -2292,7 +2323,7 @@ async function syncPush(){try{if(!session||!pushSupported()||Notification.permis
  window.addEventListener('appinstalled',function(){$('install').hidden=true});
  $('instX').onclick=function(){$('install').hidden=true;try{localStorage.setItem('ac_install_x','1')}catch(e){}};
  /* Neue Version automatisch laden: beim Zurückkehren in die App (und alle 30 Min) kurz prüfen */
-var BUILD='1796077423',verChecked=0;
+var BUILD='1796112237',verChecked=0;
 async function checkVersion(){
  if(location.protocol!=='https:'||Date.now()-verChecked<60000)return;verChecked=Date.now();
  try{var v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();

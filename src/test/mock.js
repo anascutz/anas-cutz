@@ -53,6 +53,7 @@ function rpc(n,a){
  if(n==='admin_set_password'){if(!isAdmin())return Promise.resolve(E('forbidden'));if(DB.admins.indexOf(a.p_user)>-1)return Promise.resolve(E('not_for_admins'));var u2=DB.users.find(function(x){return x.id===a.p_user});if(!u2)return Promise.resolve(E('not_found'));u2.pw=a.p_password;u2.temp_pw=true;save();return Promise.resolve({data:null,error:null})}
  if(n==='admin_set_discount'){if(!isAdmin())return Promise.resolve(E('forbidden'));var bd=DB.bookings.find(function(x){return x.id===a.p_id});if(!bd)return Promise.resolve(E('not_found'));bd.paid=a.p_amount;bd.discount_note=a.p_amount==null?null:(a.p_note||null);save();return Promise.resolve({data:null,error:null})}
  if(n==='admin_calendar_token'){if(!isAdmin())return Promise.resolve(E('forbidden'));if(!DB.calTok||a.p_new)DB.calTok='tok'+Math.random().toString(36).slice(2);save();return Promise.resolve({data:DB.calTok,error:null})}
+ if(n==='phone_available'){return Promise.resolve({data:a.p_phone!=='+491605550123',error:null})}
  if(n==='admin_set_paid'){if(!isAdmin())return Promise.resolve(E('forbidden'));var bk=DB.bookings.find(function(x){return x.id===a.p_id});if(!bk)return Promise.resolve(E('not_found'));bk.paid=a.p_amount;save();return Promise.resolve({data:null,error:null})}
  if(n==='admin_book'){if(!isAdmin())return Promise.resolve(E('forbidden'));var sv=DB.services.find(function(x){return x.id===a.p_service});
   var sl=DB.slots.find(function(x){return x.day===a.p_day&&x.time.slice(0,5)===a.p_time});
