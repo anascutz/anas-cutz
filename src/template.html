@@ -327,8 +327,17 @@ details[open] .mmore{transform:rotate(180deg)}
 .price:last-child{border-bottom:0}
 .price b{font-weight:700}.price span{color:#E4D2FF;font:400 28px/1 'Bebas Neue',sans-serif;flex:none}
 </style>
+<script>
+/* Notfall-Hinweis, falls die App auf einem Handy nicht startet (altes System, sehr langsames Internet) */
+setTimeout(function(){if(!window.__acReady){var b=document.getElementById('bootFail');if(b)b.style.display='block'}},12000);
+</script>
 </head>
 <body>
+<div id="bootFail" style="display:none;margin:12px;padding:14px 16px;border-radius:14px;border:2px solid #FFC93C;background:#2A0A4A;color:#fff;font:600 18px/1.35 sans-serif;position:relative;z-index:50">
+<b>Die Seite lädt nicht richtig?</b><br>Tippe auf „Neu laden“. Klappt es dann immer noch nicht: Öffne <b>anascutz.de</b> direkt in Safari oder Chrome (nicht in Instagram/TikTok) und prüfe, ob dein Handy-System aktuell ist.<br>
+<button type="button" onclick="location.reload()" style="margin-top:10px;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#A855F7;color:#12062A;font:700 18px sans-serif">NEU LADEN</button>
+<a href="https://ig.me/m/anas.cutzz" style="color:#FFC93C;margin-left:12px">Instagram</a>
+</div>
 <main>
 <div id="setup" class="msg" hidden>Die Website ist noch nicht mit Supabase verbunden. Trag oben im Code bei <b>SUPABASE_URL</b> und <b>SUPABASE_KEY</b> deine Daten ein.</div>
 <div id="err" class="msg" hidden role="alert"></div>
@@ -652,6 +661,7 @@ details[open] .mmore{transform:rotate(180deg)}
 <button class="btn sm" type="button" id="legclose" style="margin-top:16px">SCHLIESSEN</button>
 </dialog>
 
+<script>if(typeof globalThis==='undefined')window.globalThis=window;if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(p){o[p[0]]=p[1]});return o};</script>
 <script>__SUPABASE_LIB__</script>
 <script>__I18N__</script>
 <script>
@@ -762,6 +772,7 @@ function ferrFix(txt,label,fn){ferr(txt);var b=el('button','lnk',label);b.type='
 
 /* ---------------- Laden ---------------- */
 async function loadPublic(){
+ try{
  var r=await Promise.all([
   sb.from('services').select('*').order('sort'),
   sb.from('slots').select('*').gte('day',todayISO()).order('day').order('time'),
@@ -779,6 +790,7 @@ async function loadPublic(){
  if(svc)svc=services.find(function(s){return s.id===svc.id})||null;
  if(chosen)chosen=slots.find(function(s){return s.id===chosen.id&&!s.booked})||null;
  renderSvcs();renderSlots();renderReviews();
+ }finally{window.__acReady=true;var bf=document.getElementById('bootFail');if(bf)bf.style.display='none'}
 }
 /* ---------------- Angemeldet bleiben ----------------
    Wenn beim Öffnen der App kurz kein Internet da ist, kann die Anmeldung nicht
@@ -2077,6 +2089,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventLi
 /* ---------------- Start ---------------- */
 renderGallery();renderPick();showPage((location.hash.slice(1)||'start'),true);
 (async function(){
+ if(!window.supabase&&!/^HIER_/.test(SUPABASE_URL)){var bf=document.getElementById('bootFail');if(bf)bf.style.display='block';$('svcs').textContent='';$('svcs').appendChild(el('p','sub','Buchung gerade nicht möglich – bitte Seite neu laden.'));return}
  if(/^HIER_/.test(SUPABASE_URL)||/^HIER_/.test(SUPABASE_KEY)||!window.supabase){
   $('setup').hidden=false;$('svcs').textContent='';$('svcs').appendChild(el('p','sub','Buchung noch nicht verfügbar.'));$('revform').hidden=true;return;
  }
