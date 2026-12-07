@@ -1,7 +1,9 @@
+function __mockDay(n){var d=new Date(Date.now()+n*86400000);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+var MOCK_D1=__mockDay(5),MOCK_D2=__mockDay(6);
 (function(){
 var DB=JSON.parse(localStorage.getItem('mockdb')||'null')||{users:[],profiles:[],admins:[],services:[
  {id:'cut',name:'Anas Special Cut',price:27,minutes:40,sort:1},{id:'mod',name:'Anas ModCut ✂️',price:30,minutes:30,sort:2},{id:'ah',name:'Anas After Hour Special',price:35,minutes:40,sort:5,request_only:true}],
- slots:[{id:1,day:'2026-12-05',time:'10:00:00',booked:false},{id:2,day:'2026-12-05',time:'10:40:00',booked:false},{id:3,day:'2026-12-06',time:'12:00:00',booked:false}],bookings:[],reviews:[],messages:[],shop_settings:[{id:1,address:'',note:'',cancel_hours:12,stamps_needed:10,stamp_reward:'5 € Rabatt',week_template:null}],gallery:[],seq:100};
+ slots:[{id:1,day:MOCK_D1,time:'10:00:00',booked:false},{id:2,day:MOCK_D1,time:'10:40:00',booked:false},{id:3,day:MOCK_D2,time:'12:00:00',booked:false}],bookings:[],reviews:[],messages:[],shop_settings:[{id:1,address:'',note:'',cancel_hours:12,stamps_needed:10,stamp_reward:'5 € Rabatt',week_template:null}],gallery:[],seq:100};
 function save(){localStorage.setItem('mockdb',JSON.stringify(DB))}
 var sess=JSON.parse(localStorage.getItem('mocksess')||'null'),cbs=[];
 function uid(){return sess&&sess.user.id}
