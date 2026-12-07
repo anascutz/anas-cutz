@@ -33,7 +33,7 @@ Q.prototype.run=function(){
  }
  if(this.op==='insert'&&t==='reviews'){
   if(!u)return E('rls');if(!DB.bookings.some(function(b){var sl=DB.slots.find(function(x){return x.id===b.slot_id});return b.user_id===u&&new Date(sl.day+'T'+sl.time).getTime()+b.minutes*60000<=Date.now()}))return E('no_past_booking');if(DB.reviews.some(function(r){return r.user_id===u}))return E('duplicate key value violates unique constraint "reviews_user_id_key"');
-  var p=DB.profiles.find(function(p){return p.id===u});DB.reviews.push({id:++DB.seq,user_id:u,name:p.name,stars:this.o.stars,text:this.o.text,approved:false,created_at:new Date().toISOString()});save();return {data:null,error:null};
+  var p=DB.profiles.find(function(p){return p.id===u});DB.reviews.push({id:++DB.seq,user_id:u,name:p.name,stars:this.o.stars,text:this.o.text,approved:true,created_at:new Date().toISOString()});save();return {data:null,error:null};
  }
  if(this.op==='insert'&&t==='waitlist'){if(!u)return E('rls');if(DB.waitlist.some(function(w){return w.user_id===u&&w.day===this.o.day},this))return E('duplicate key value violates unique constraint');DB.waitlist.push({id:++DB.seq,user_id:u,day:this.o.day,created_at:new Date().toISOString()});save();return {data:null,error:null}}
  if(this.op==='insert'&&t==='messages'){var o=this.o;if(!u)return E('rls');

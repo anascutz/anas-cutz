@@ -137,6 +137,7 @@ button.card.mi{border:3px solid var(--line);border-radius:18px;padding:0 18px}
 .phitem .pa{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(7,3,15,.8)}
 .phitem .pa button{flex:1;min-height:40px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
 .phitem .pa button:disabled{opacity:.3}
+.pwhint{margin:6px 0 12px;padding:8px 12px;border-radius:10px;background:rgba(255,201,60,.1);border:1px solid rgba(255,201,60,.45);color:var(--txt);font-size:16px;line-height:1.35;font-weight:500}.pwhint b{color:var(--gold)}
 .reqc{border-color:var(--gold)}.reqc textarea{width:100%;box-sizing:border-box}.svreq{grid-column:1/-1;margin:6px 0 0}
 .wd.full{opacity:.75}.wd.full .wdf{color:var(--gold)}
 .waitc{margin-top:12px;border-color:var(--gold)}
@@ -492,6 +493,11 @@ setTimeout(function(){if(!window.__acReady){var b=document.getElementById('bootF
 <!-- ============ VERWALTUNG (nur für Anas) ============ -->
 <section class="page" id="p-admin" hidden>
 <h2>Verwaltung</h2>
+<div class="card admin" id="revCard" style="margin-bottom:16px">
+<h3 style="margin-top:4px">⭐ Bewertungen</h3>
+<p class="sub small" style="margin:0 0 6px">Neue Bewertungen erscheinen sofort auf der Startseite – du bekommst dazu eine Push-Nachricht. Unpassende kannst du ausblenden oder löschen.</p>
+<div id="arev"></div>
+</div>
 <details class="card admin" id="members" style="margin-bottom:16px">
 <summary class="msum"><span class="mcount" id="mCount">0</span><span class="mlabel" id="mLabel">Mitglieder</span><span class="mmore" aria-hidden="true">▾</span></summary>
 <label for="mSearch" style="position:absolute;left:-9999px">Mitglied suchen</label><input id="mSearch" type="search" placeholder="Name suchen …" style="margin-top:12px">
@@ -585,8 +591,6 @@ setTimeout(function(){if(!window.__acReady){var b=document.getElementById('bootF
 <button class="btn sm" id="addslots" type="button">SLOTS HINZUFÜGEN</button>
 <h3>Alle kommenden Slots</h3>
 <div id="aslots"></div>
-<h3>Bewertungen freischalten</h3>
-<div id="arev"></div>
 </div>
 </section>
 </main>
@@ -624,7 +628,8 @@ setTimeout(function(){if(!window.__acReady){var b=document.getElementById('bootF
 <label for="up">Telefonnummer</label><input id="up" type="tel" autocomplete="tel" maxlength="25" placeholder="+49 151 2345678">
 </div>
 <label for="ue">E-Mail</label><input id="ue" type="email" autocomplete="email" maxlength="120">
-<div id="pwWrap"><label for="upw">Passwort</label><input id="upw" type="password" autocomplete="current-password" maxlength="72"></div>
+<div id="pwWrap"><label for="upw">Passwort</label><input id="upw" type="password" autocomplete="current-password" maxlength="72" aria-describedby="pwHint">
+<p class="pwhint" id="pwHint">🔑 <b>Merk dir dein Passwort gut!</b> Lass es am besten von deinem Handy speichern (das iPhone fragt dich danach) oder schreib es dir auf.</p></div>
 <label class="chk" id="regChk"><input type="checkbox" id="uok"><span>Ich habe die <a href="#" id="dsLink">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Daten für die Terminbuchung gespeichert werden.</span></label>
 <p class="ferr" id="ferr" hidden role="alert"></p>
 <button class="btn" type="submit" id="asub">ANMELDEN</button>
@@ -680,7 +685,9 @@ var EN={
 'Lädt …':'Loading …','LÄDT …':'LOADING …','Schließen':'Close','SCHLIESSEN':'CLOSE','Abbrechen':'Cancel','Hinweis schließen':'Close notice',
 'Meine Haarschnitte':'My haircuts','18 Jahre':'18 years old','3 Jahre Erfahrung':'3 years of experience','★ Best Barber in Town':'★ Best Barber in Town',
 'Hi, ich bin Anas – Barber aus Düsseldorf mit 3 Jahren Erfahrung. Bei mir bekommst du die cleansten Fades der Stadt, ehrliche Beratung zu deinem Style und einen Service, bei dem du dich rundum wohlfühlst. 💈':'Hi, I’m Anas – a barber from Düsseldorf with 3 years of experience. With me you get the cleanest fades in town, honest advice on your style and service that makes you feel right at home. 💈',
-'Bewertung':'review','NEU':'NEW','melde dich damit auf':'log in with it at','an und wähle danach ein eigenes Passwort.':'and then choose your own password.','Falls ein Konto existiert, bekommst du gleich eine E-Mail mit einem Link (auch im Spam-Ordner schauen). Keine Mail bekommen? Schreib mir:':'If an account exists, you’ll get an email with a link shortly (also check spam). No email? Message me:','Gib oben deine E-Mail ein, dann schicken wir dir einen Link.':'Enter your email above and we’ll send you a link.','Bitte bestätige zuerst deine E-Mail (Link im Postfach, auch im Spam-Ordner schauen).':'Please confirm your email first (link in your inbox, also check spam).','E-Mail nochmal senden':'Resend email','Gesendet ✅ Schau in dein Postfach.':'Sent ✅ Check your inbox.','Fast geschafft! Wir haben dir eine E-Mail geschickt. Klick auf den Link darin, dann bist du angemeldet. (Auch im Spam-Ordner schauen.)':'Almost done! We sent you an email. Click the link in it to log in. (Also check your spam folder.)','Meintest du':'Did you mean','Ja, korrigieren':'Yes, fix it','Wegwerf-E-Mail-Adressen gehen leider nicht. Bitte nimm deine richtige E-Mail.':'Disposable email addresses don’t work. Please use your real email.',
+'Bewertung':'review','NEU':'NEW','Merk dir dein Passwort gut!':'Remember your password!','Lass es am besten von deinem Handy speichern (das iPhone fragt dich danach) oder schreib es dir auf.':'Best let your phone save it (your iPhone will ask) or write it down.',
+'⭐ Bewertungen':'⭐ Reviews','Neue Bewertungen erscheinen sofort auf der Startseite – du bekommst dazu eine Push-Nachricht. Unpassende kannst du ausblenden oder löschen.':'New reviews appear on the start page right away – you get a push notification. You can hide or delete unsuitable ones.',
+'Noch keine Bewertungen.':'No reviews yet.','Ausgeblendet':'Hidden','AUSBLENDEN':'HIDE','EINBLENDEN':'SHOW','Ist auf der Startseite sichtbar. Danke!':'It’s visible on the start page. Thanks!','Wird gerade nicht angezeigt.':'Currently not shown.','Danke für deine Bewertung! ⭐':'Thanks for your review! ⭐','melde dich damit auf':'log in with it at','an und wähle danach ein eigenes Passwort.':'and then choose your own password.','Falls ein Konto existiert, bekommst du gleich eine E-Mail mit einem Link (auch im Spam-Ordner schauen). Keine Mail bekommen? Schreib mir:':'If an account exists, you’ll get an email with a link shortly (also check spam). No email? Message me:','Gib oben deine E-Mail ein, dann schicken wir dir einen Link.':'Enter your email above and we’ll send you a link.','Bitte bestätige zuerst deine E-Mail (Link im Postfach, auch im Spam-Ordner schauen).':'Please confirm your email first (link in your inbox, also check spam).','E-Mail nochmal senden':'Resend email','Gesendet ✅ Schau in dein Postfach.':'Sent ✅ Check your inbox.','Fast geschafft! Wir haben dir eine E-Mail geschickt. Klick auf den Link darin, dann bist du angemeldet. (Auch im Spam-Ordner schauen.)':'Almost done! We sent you an email. Click the link in it to log in. (Also check your spam folder.)','Meintest du':'Did you mean','Ja, korrigieren':'Yes, fix it','Wegwerf-E-Mail-Adressen gehen leider nicht. Bitte nimm deine richtige E-Mail.':'Disposable email addresses don’t work. Please use your real email.',
 'Bitte gib eine echte Telefonnummer ein, z. B. 0151 2345678 oder +49 151 2345678.':'Please enter a real phone number, e.g. 0151 2345678 or +49 151 2345678.','Diese Telefonnummer ist schon registriert. Melde dich mit deinem Konto an – oder schreib mir, falls du dein Passwort vergessen hast.':'This phone number is already registered. Log in with your account – or message me if you forgot your password.',
 'Registrierung nicht möglich – bitte prüfe Telefonnummer und E-Mail. Jede Telefonnummer kann nur einmal registriert werden.':'Registration not possible – please check phone number and email. Each phone number can only be registered once.','🌙 Nach Feierabend · nur auf Anfrage':'🌙 After hours · on request only','Anfrage gesendet ✅':'Request sent ✅','Ich melde mich im Chat bei dir, um die Uhrzeit abzusprechen.':'I’ll get back to you in the chat to agree on a time.','ZUM CHAT':'TO CHAT','NEUE ANFRAGE':'NEW REQUEST',
 '🌙 Nach Feierabend – nur auf Anfrage':'🌙 After hours – on request only','Dieser Cut findet nach meiner Arbeitszeit statt. Wähl deinen Wunschtag – ich melde mich bei dir und wir machen die Uhrzeit aus.':'This cut happens after my working hours. Pick your preferred day – I’ll get back to you and we’ll agree on a time.',
@@ -1349,7 +1356,7 @@ function renderReviews(){
   else{tx.textContent='Sobald dein erster Termin bei mir vorbei ist, kannst du hier eine Bewertung abgeben.';ac.appendChild(btn('TERMIN BUCHEN','',function(){showPage('buchen')}))}
  }
  if(mine){var m=$('revmine');m.textContent='';m.appendChild(el('div',null,'Deine Bewertung: '+stars(mine.stars)+(mine.text?' – '+mine.text:'')));
-  m.appendChild(el('div','sub small',mine.approved?'Ist freigeschaltet. Danke!':'Wartet noch auf Freischaltung. Danke!'));
+  m.appendChild(el('div','sub small',mine.approved?'Ist auf der Startseite sichtbar. Danke!':'Wird gerade nicht angezeigt.'));
   var a=el('div','acts');a.appendChild(btn('LÖSCHEN','ghost',function(){delReview(mine.id)}));m.appendChild(a)}
 }
 $('rbtn').onclick=function(){
@@ -1360,7 +1367,7 @@ $('rbtn').onclick=function(){
   var r=await sb.from('reviews').insert({stars:rating,text:$('rt').value.trim()});
   busy(b,false);
   if(r.error)return showErr(errText(r.error));
-  $('rt').value='';rating=0;renderPick();await loadPublic();
+  $('rt').value='';rating=0;renderPick();await loadPublic();showErr('Danke für deine Bewertung! ⭐');
  });
 };
 async function delReview(id){
@@ -2093,13 +2100,15 @@ async function loadAdmin(){
   sbox.appendChild(row);
  });
  var rbox=$('arev');rbox.textContent='';
- var pend=reviews.filter(function(r){return !r.approved});
- if(!pend.length)rbox.appendChild(el('p','sub','Keine neuen Bewertungen.'));
- pend.forEach(function(rv){
+ var all=reviews.slice(0,30);
+ if(!all.length)rbox.appendChild(el('p','sub','Noch keine Bewertungen.'));
+ all.forEach(function(rv){
   var row=el('div','row'),info=el('div','info');
-  info.appendChild(el('b',null,rv.name+' '+stars(rv.stars)));if(rv.text)info.appendChild(el('span',null,rv.text));row.appendChild(info);
+  info.appendChild(el('b',null,rv.name+' '+stars(rv.stars)));if(rv.text)info.appendChild(el('span',null,rv.text));
+  info.appendChild(el('span','sub small',new Date(rv.created_at).toLocaleDateString(LOC,{day:'numeric',month:'short',year:'numeric'})));
+  if(!rv.approved)info.appendChild(el('span','badge2 warn',T('Ausgeblendet')));row.appendChild(info);
   var a=el('div','acts');
-  a.appendChild(btn('FREISCHALTEN','',async function(){var x=await sb.from('reviews').update({approved:true}).eq('id',rv.id);if(x.error)return showErr(errText(x.error));await loadPublic();loadAdmin()}));
+  a.appendChild(btn(rv.approved?'AUSBLENDEN':'EINBLENDEN',rv.approved?'ghost':'',async function(){var x=await sb.from('reviews').update({approved:!rv.approved}).eq('id',rv.id);if(x.error)return showErr(errText(x.error));await loadPublic();loadAdmin()}));
   a.appendChild(btn('LÖSCHEN','ghost',function(){delReview(rv.id)}));
   row.appendChild(a);rbox.appendChild(row);
  });
@@ -2327,7 +2336,7 @@ async function syncPush(){try{if(!session||!pushSupported()||Notification.permis
  window.addEventListener('appinstalled',function(){$('install').hidden=true});
  $('instX').onclick=function(){$('install').hidden=true;try{localStorage.setItem('ac_install_x','1')}catch(e){}};
  /* Neue Version automatisch laden: beim Zurückkehren in die App (und alle 30 Min) kurz prüfen */
-var BUILD='1796198135',verChecked=0;
+var BUILD='1796644400',verChecked=0;
 async function checkVersion(){
  if(location.protocol!=='https:'||Date.now()-verChecked<60000)return;verChecked=Date.now();
  try{var v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();
