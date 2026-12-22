@@ -1,6 +1,6 @@
 // Anas Cutz – Offline-Speicher. Holt immer zuerst die neueste Version aus dem Netz,
 // ohne Internet wird die zuletzt gespeicherte Version angezeigt.
-const CACHE = 'anascutz-v5';
+const CACHE = 'anascutz-v6';
 const CORE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -52,4 +52,12 @@ self.addEventListener('notificationclick', e => {
     }
     return self.clients.openWindow(url);
   }));
+});
+
+// Push-Adresse vom Handy erneuert -> neu abonnieren (die App meldet sie beim nächsten Öffnen an den Server)
+self.addEventListener('pushsubscriptionchange', e => {
+  e.waitUntil((async () => {
+    const key = e.oldSubscription && e.oldSubscription.options && e.oldSubscription.options.applicationServerKey;
+    if (key) await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  })().catch(() => {}));
 });

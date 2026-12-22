@@ -84,8 +84,10 @@ window.supabase={createClient:function(){return {
   onAuthStateChange:function(c){cbs.push(c);return {data:{subscription:{unsubscribe:function(){}}}}},
   signUp:function(o){if(DB.users.some(function(x){return x.email===o.email}))return Promise.resolve(E('User already registered'));
    var id='u'+(++DB.seq);DB.users.push({id:id,email:o.email,pw:o.password});DB.profiles.push({id:id,name:o.options.data.name,phone:o.options.data.phone,email:o.email,created_at:new Date().toISOString(),notify_slots:true});
-   if(DB.users.length===1)DB.admins.push(id);save();var s={user:{id:id,email:o.email}};setS(s,'SIGNED_IN');return Promise.resolve({data:{user:{id:id,identities:[{}]},session:s},error:null})},
-  signInWithPassword:function(o){var x=DB.users.find(function(x){return x.email===o.email&&x.pw===o.password});if(!x)return Promise.resolve(E('Invalid login credentials'));
+   if(DB.users.length===1)DB.admins.push(id);if(localStorage.getItem('mock_confirm')==='1'&&DB.users.length>1){DB.users[DB.users.length-1].unconfirmed=true;save();return Promise.resolve({data:{user:{id:id,identities:[{}]},session:null},error:null})}save();var s={user:{id:id,email:o.email}};setS(s,'SIGNED_IN');return Promise.resolve({data:{user:{id:id,identities:[{}]},session:s},error:null})},
+  verifyOtp:function(o){var x=DB.users.find(function(u){return u.email===o.email});if(!x||o.token!=='123456')return Promise.resolve(E('Token has expired or is invalid'));x.unconfirmed=false;save();var s={user:{id:x.id,email:x.email,user_metadata:{}}};setS(s,'SIGNED_IN');return Promise.resolve({data:{session:s,user:s.user},error:null})},
+  resend:function(){window.__resent=(window.__resent||0)+1;return Promise.resolve({data:{},error:null})},
+  signInWithPassword:function(o){var x=DB.users.find(function(x){return x.email===o.email&&x.pw===o.password});if(!x)return Promise.resolve(E('Invalid login credentials'));if(x.unconfirmed)return Promise.resolve(E('Email not confirmed'));
    var s={user:{id:x.id,email:x.email,user_metadata:{temp_pw:!!x.temp_pw}}};setS(s,'SIGNED_IN');return Promise.resolve({data:{session:s},error:null})},
   signOut:function(){setS(null,'SIGNED_OUT');return Promise.resolve({error:null})},
   resetPasswordForEmail:function(){return Promise.resolve({error:null})},
