@@ -1,1 +1,33 @@
-{"skill": "f578aba9.d7f49b2f", "harness": "1.1", "name": "Anas Cutz Termine", "prompt": "Kannst du aus meiner App (Anas Cutz, Termin-Buchung) ein Widget für meinen Homescreen machen", "look": {"level": 3, "style": "Comb of slots", "idea": "Next appointment, and which times are free", "hero": "Time of the next booked appointment", "archetype": "picture", "palette": "the app's deep violet, white ink, gold comb", "type": "default, hero 34, rows 13 over 13"}, "hosts": ["grnpodeijxjksjqhpjcj.supabase.co"], "location": false, "settings": [], "connector": null, "updates": [{"kind": "poll", "origin": "inferred", "minutes": 30}, {"kind": "clock", "origin": "inferred", "every": 60}]}
+{
+ "skill": "f578aba9.215c10a2",
+ "harness": "1.1",
+ "name": "Anas Cutz Termine",
+ "prompt": "Kannst du aus meiner App (Anas Cutz, Termin-Buchung) ein Widget für meinen Homescreen machen",
+ "look": {
+  "level": 3,
+  "style": "Two times",
+  "idea": "Next appointment and next free time",
+  "hero": "Time of the next booked appointment",
+  "archetype": "number",
+  "palette": "the app's deep violet, white ink, gold for free",
+  "type": "condensed bold time 48, words 15 and 17"
+ },
+ "hosts": [
+  "grnpodeijxjksjqhpjcj.supabase.co"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 30
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 60
+  }
+ ]
+}

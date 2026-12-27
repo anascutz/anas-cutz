@@ -37,49 +37,34 @@ const viewOf = ctx => {
     if (ahead.length) days.push({ day, slots, free: ahead.filter(s => !s[1]).map(s => s[0]), next: ahead.find(s => s[1])?.[0] });
   }
   const hit = days.find(d => d.next !== undefined);
-  return { today, min, days, hit, shown: hit ?? days[0], open: days.filter(d => d.free.length) };
+  return { today, min, days, hit, open: days.filter(d => d.free.length) };
 };
-const freeWord = d => (d.free.length ? d.free.length + " frei" : "voll");
-// "Frei 10, 14, 16–18". Too long for the row: the count and the first time.
+// "10, 14, 16–18". Too long for the row: the count and the first time.
 const freeLine = (free, max) => {
-  if (!free.length) return "Ausgebucht";
   const runs = [];
   for (const m of free) { const r = runs[runs.length - 1]; if (r && m - r[r.length - 1] === 60) r.push(m); else runs.push([m]); }
-  const s = "Frei " + runs.flatMap(r => (r.length > 2 ? [short(r[0]) + "–" + short(r[r.length - 1])] : r.map(short))).join(", ");
-  return s.length <= max ? s : free.length + " frei ab " + short(free[0]);
-};
-
-// The comb: a long tooth is a booked time, a short pale one is free.
-const comb = (w, h, d, view) => {
-  const n = d.slots.length, tw = Math.min(w / n * 0.56, h * 0.22), sw = Math.max(4, h * 0.2), top = sw / 2 / h;
-  const x = i => (n > 1 ? (tw / 2 + i * (w - tw) / (n - 1)) / w : 0.5), long = 1 - tw / 2 / h, low = (sw + (h - sw) * 0.4) / h;
-  const past = s => d.day === view.today && s[0] <= view.min;
-  const teeth = (test, end) => d.slots.flatMap((s, i) => (test(s) ? [["M", x(i), top], ["L", x(i), end]] : []));
-  const part = (path, color, lineWidth) => (path.length ? Path({ d: path, width: w, height: h, stroke: color, lineWidth, lineCap: "round" }) : null);
-  const booked = d.slots.filter(s => s[1]).length;
-  return ZStack({ align: "topLeading", width: w, height: h, label: booked + " von " + n + " Zeiten gebucht" },
-    part(teeth(s => !s[1], low), "#8F78BD", tw), part(teeth(s => s[1] && past(s), long), "#9C7B3A", tw), part(teeth(s => s[1] && !past(s), long), gold, tw),
-    part([["M", sw / 2 / w, top], ["L", 1 - sw / 2 / w, top]], gold, sw));
+  const s = runs.flatMap(r => (r.length > 2 ? [short(r[0]) + "–" + short(r[r.length - 1])] : r.map(short))).join(", ");
+  return s.length <= max ? s : free.length + " ab " + short(free[0]);
 };
 const refresh = side => Button({ action: "refresh" }, Icon("arrow-clockwise", { label: "Aktualisieren", font: 17, color: gray, width: 32, height: 32, frameAlign: side }));
 
-const hero = (ctx, v, font) => {
-  const old = ctx.state.at && ctx.now - ctx.state.at > STALE;
-  const [value, note] = !ctx.state.at ? ["Lädt", "Einen Moment"] : v.hit ? [hm(v.hit.next), nearOf(v.hit.day, v.today) + " · " + freeWord(v.hit)] : v.shown ? ["Keiner", nearOf(v.shown.day, v.today) + " · " + freeWord(v.shown)] : ["Keiner", "Keine Zeiten offen"];
-  const words = VStack({ align: "leading", spacing: 2, ...LEFT }, second("Nächster Termin", font),
-    t(value, 34, "bold", { contentTransition: "numericText", accentable: true, minScale: 0.8 }),
-    second(old ? "Stand " + WD[partsOf(dayOf(ctx.state.at, ZONE)).weekday] + " " + hm(minuteOf(ctx.state.at)) : note, font, { minScale: 0.8 }));
-  return ctx.family === "small" ? words : Link(APP, words); // in small the comb is the link
+// One time, its label and its day. The two in medium and large look the same: only the color tells booked from free.
+const block = (label, value, note, color, link = true) => {
+  const top = [second(label, 15, { minScale: 0.8 }), t(value, 48, "bold", { color, fontWidth: "condensed", contentTransition: "numericText", accentable: true, minScale: 0.6 })], day = t(note, 17, "semibold", { minScale: 0.8 });
+  const stack = kids => VStack({ align: "leading", spacing: 2, ...LEFT }, kids);
+  return link ? Link(APP, stack([...top, day])) : stack([...top, Link(APP, HStack({ height: 32, ...LEFT }, day))]);
 };
-const combBlock = (w, h, v) => (v.shown ? VStack({ spacing: 6, width: w }, comb(w, h, v.shown, v),
-  HStack({ maxWidth: "infinity" }, second(hm(v.shown.slots[0][0]), 13), Spacer(), v.shown.slots.length > 1 ? second(hm(v.shown.slots[v.shown.slots.length - 1][0]), 13) : null)) : null);
-const row = (v, d, height, max, combW) => Link(APP, HStack({ height, spacing: 12, ...LEFT },
-  VStack({ align: "leading", spacing: 4, ...LEFT }, t(nearOf(d.day, v.today), 13, "semibold"), t(freeLine(d.free, max), 13, "regular", { color: d.free.length ? gray : muted })),
-  combW ? comb(combW, 24, d, v) : null));
+const booked = (ctx, v, link) => {
+  const at = ctx.state.at, old = at && ctx.now - at > STALE;
+  return block("Nächster Termin", !at ? "Lädt" : v.hit ? hm(v.hit.next) : "Keiner", old ? "Stand " + WD[partsOf(dayOf(at, ZONE)).weekday] + " " + hm(minuteOf(at)) : !at ? "Einen Moment" : v.hit ? nearOf(v.hit.day, v.today) : "Nichts gebucht", ink, link);
+};
+const open = (ctx, v) => block("Nächste freie Zeit", !ctx.state.at ? "Lädt" : v.open[0] ? hm(v.open[0].free[0]) : "Keine", !ctx.state.at ? "Einen Moment" : v.open[0] ? nearOf(v.open[0].day, v.today) : "Alles voll", gold);
+const pair = (ctx, v) => HStack({ align: "top", spacing: 16, maxWidth: "infinity" }, booked(ctx, v), open(ctx, v));
+const row = (v, d, height) => Link(APP, HStack({ height, spacing: 12, ...LEFT }, t(nearOf(d.day, v.today), 15, "semibold", LEFT), second(freeLine(d.free, 20), 15, { fixedSize: true })));
 const none = ctx => VStack({ ...FULL, spacing: 8 }, Icon("calendar", { font: 28, style: "duotone", color: gray, fill: gold }), second(!ctx.state.at ? "Lädt" : ctx.state.days.length ? "Nichts mehr frei" : "Keine Zeiten offen", 15));
-const dayList = (ctx, v, room, n) => (v.open.length ? ZStack({ align: "topTrailing", ...FULL },
-  List({ id: "days", spacing: 0 }, Header({ height: 32, padding: { trailing: 32 } }, t("Freie Zeiten", 17, "semibold", { ...LEFT, minScale: 0.8 })),
-    v.open.map(d => row(v, d, Math.floor((room - 32) / n), 26, 104))), refresh("trailing")) : ZStack({ align: "topTrailing", ...FULL }, none(ctx), refresh("trailing")));
+const dayList = (ctx, v, room, most) => { const n = Math.min(most, Math.max(4, v.open.length));
+  return ZStack({ align: "topTrailing", ...FULL }, v.open.length ? List({ id: "days", spacing: 0 }, Header({ height: 32, padding: { trailing: 32 } }, t("Noch frei", 17, "semibold", { ...LEFT, minScale: 0.8 })),
+    v.open.map(d => row(v, d, Math.min(56, Math.floor((room - 32) / n))))) : none(ctx), refresh("trailing")); };
 const hoursChart = (ctx, height) => {
   const h = ctx.state.hours, keys = Object.keys(h).map(Number).sort((a, b) => a - b);
   if (!keys.length) return null;
@@ -91,7 +76,7 @@ const hoursChart = (ctx, height) => {
 widget = {
   layout: 2,
   initialState: { days: [], hours: {}, at: 0 }, refreshMinutes: EVERY,
-  leftOut: { small: ["refresh"] },
+  leftOut: { small: ["refresh"], medium: ["refresh"] },
   async load(ctx) {
     const from = new Date((dayOf(ctx.now, ZONE) - 28) * DAY).toISOString().slice(0, 10);
     const r = await fetch(API + "?select=day,time,booked&order=day,time&limit=600&day=gte." + from, { headers: { apikey: PUBLIC_ID } });
@@ -115,21 +100,16 @@ widget = {
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   render(ctx) {
     const f = ctx.family, v = viewOf(ctx), W = ctx.width - 40, H = ctx.height - 40;
-    if (f === "small") return VStack({ ...ROOT, align: "leading", spacing: 0 }, hero(ctx, v, 13), Spacer({ minLength: 4 }), v.shown ? Link(APP, comb(W, 34, v.shown, v)) : Icon("calendar", { font: 28, style: "duotone", color: gray, fill: gold }));
-    if (f === "medium") return HStack({ ...ROOT, align: "top", spacing: 8 },
-      VStack({ align: "leading", spacing: 0, width: 126, maxHeight: "infinity", margin: { trailing: 8 } }, hero(ctx, v, 15), Spacer({ minLength: 4 }), v.shown ? comb(126, 32, v.shown, v) : null),
-      v.open.length ? List({ id: "days", spacing: 0 }, v.open.map(d => row(v, d, Math.floor((H - (v.open.length > 2 ? 24 : 0)) / 2), 18))) : none(ctx),
-      HStack({ margin: { top: -8 } }, refresh("trailing")));
-    const top = w => HStack({ align: "top", spacing: 16, height: 82, maxWidth: "infinity" }, hero(ctx, v, 15), combBlock(w, 60, v));
-    if (f === "extraWide") { const w = (W - 32) / 2;
-      return HStack({ ...ROOT, align: "top", spacing: 32 }, VStack({ align: "leading", spacing: 24, width: w, maxHeight: "infinity" }, top(w - 150), hoursChart(ctx, H - 110)), dayList(ctx, v, H, 5)); }
-    const big = f === "extraLarge", chart = big ? hoursChart(ctx, 132) : null;
-    return VStack({ ...ROOT, align: "leading", spacing: 12 }, top(W - 146), dayList(ctx, v, H - 94 - (chart ? 144 : 0), big ? 5 : 4), chart);
+    if (f === "small") return VStack({ ...ROOT, align: "leading", frameAlign: "leading" }, booked(ctx, v, false));
+    if (f === "medium") return HStack({ ...ROOT, frameAlign: "leading" }, pair(ctx, v));
+    if (f === "extraWide") return HStack({ ...ROOT, align: "top", spacing: 32 }, VStack({ align: "leading", spacing: 24, width: (W - 32) / 2, maxHeight: "infinity" }, pair(ctx, v), hoursChart(ctx, H - 130)), dayList(ctx, v, H, 6));
+    const chart = f === "extraLarge" ? hoursChart(ctx, 150) : null;
+    return VStack({ ...ROOT, align: "leading", spacing: 16 }, pair(ctx, v), dayList(ctx, v, H - 120 - (chart ? 166 : 0), 5), chart);
   },
   lockScreen: {
     circular: ctx => { const { hit } = viewOf(ctx); return VStack({ spacing: 0 }, hit ? Text(WD[partsOf(hit.day).weekday], { font: 13 }) : Icon("calendar", { font: 17, label: "Termine" }), Text(hit ? hm(hit.next) : "frei", { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 })); },
     rectangular: ctx => { const v = viewOf(ctx); return VStack({ align: "leading", spacing: 0, ...LEFT }, Text("Nächster Termin", { font: 15, weight: "semibold", lineLimit: 1 }),
-      Text(v.hit ? nearOf(v.hit.day, v.today) + " " + hm(v.hit.next) : "Keiner gebucht", { font: 15, lineLimit: 1 }), v.shown ? Text(freeWord(v.shown), { font: 15, color: "secondary", lineLimit: 1 }) : null); },
+      Text(v.hit ? nearOf(v.hit.day, v.today) + " " + hm(v.hit.next) : "Keiner gebucht", { font: 15, lineLimit: 1 }), v.open[0] ? Text("Frei: " + nearOf(v.open[0].day, v.today), { font: 15, color: "secondary", lineLimit: 1, minScale: 0.8 }) : null); },
     inline: ctx => { const { hit } = viewOf(ctx); return Text(hit ? "Termin " + WD[partsOf(hit.day).weekday] + " " + hm(hit.next) : "Kein Termin", { lineLimit: 1 }); },
   },
   extraWide: ctx => widget.render(ctx),
